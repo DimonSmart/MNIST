@@ -1,0 +1,71 @@
+name: MNIST wide HOG exact checkpoint continuation
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-hog-wide-continue-*'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  continuation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 205
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        seed: [98765, 45678]
+    name: wide-continue-${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: hog-long-cli
+          github-token: ${{ github.token }}
+          run-id: 52388043674
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: hog-long-wide-${{ matrix.seed }}
+          github-token: ${{ github.token }}
+          run-id: 52388043674
+          path: runs/previous
+      - name: Validate exact 100k checkpoint and continue on validation only
+        env:
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/long
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          sha256sum "${archives[0]}"
+          unzip -q "${archives[0]}" -d runs/long
+          python3 - <<'PY'
+          import json, os
+          s=json.load(open("runs/long/summary.json"))
+          assert s["completedGenerations"] == 100000 and s["status"] == "complete"
+          c=s["config"]
+          assert c["seed"] == int(os.environ["SEED"]) and c["features"]=="DeskewHog"
+          assert c["trainCount"] == 50000 and c["validationCount"] == 10000 and c["population"] == 96 and c["batchSize"] == 750
+          assert c["limits"] == {"initialFanIn":32,"maxHidden":2048,"maxLinks":8192,"maxFanIn":96}
+          assert c["linkPenalty"] == 0.000025
+          print("SOURCE_WIDE_CHECKPOINT",s["completedGenerations"],s["evolvedGraph"]["validation"]["accuracy"])
+          PY
+          dotnet src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll resume --output runs/long --generations 250000 --hours 3 --workers 0 --report-every 1000 --checkpoint-every 5000 --checkpoint-seconds 120 --validation-only | tee runs/long/console.log
+          echo "FINAL_HOG_WIDE_CONTINUE_VALIDATION $(cat runs/long/summary.json)"
+      - name: Evaluate frozen checkpoint after the declared budget
+        run: |
+          set -euo pipefail
+          gen=$(python3 -c 'import json; print(json.load(open("runs/long/summary.json"))["completedGenerations"])')
+          dotnet src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll resume --output runs/long --generations "$gen" --download-test | tee runs/long/test-console.log
+          echo "FINAL_HOG_WIDE_CONTINUE_SUMMARY $(cat runs/long/summary.json)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hog-wide-continue-${{ matrix.seed }}
+          retention-days: 7
+          path: runs/long/
