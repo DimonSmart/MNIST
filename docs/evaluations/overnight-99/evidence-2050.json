@@ -1,0 +1,148 @@
+[
+  {
+    "run": 52365245869,
+    "job": 161980345785,
+    "name": "long small-deskew-hog-14-98765",
+    "results": [],
+    "lines": [
+      "2026-12-28T20:29:04.4722989Z Status: complete-validation-only; completed generations 100000.",
+      "2026-12-28T20:29:04.4728077Z evolved sparse DAG: validation acc=95.40 % P=95.49 % R=95.41 % F1=95.43 %; nodes=14 links=200 train=1979.47s"
+    ]
+  },
+  {
+    "run": 52365245869,
+    "job": 161980345722,
+    "name": "long small-deskew-hog-14-45678",
+    "results": [],
+    "lines": [
+      "2026-12-28T20:21:35.8545538Z Status: complete-validation-only; completed generations 100000.",
+      "2026-12-28T20:21:35.8550768Z evolved sparse DAG: validation acc=97.70 % P=97.69 % R=97.69 % F1=97.69 %; nodes=38 links=204 train=1707.92s"
+    ]
+  },
+  {
+    "run": 52365247939,
+    "job": 161967490976,
+    "name": "screen genetic-14-seed-wide-45678",
+    "results": [
+      {
+        "label": "FINAL_GENETIC_SUMMARY",
+        "data": {
+          "phase": "screen",
+          "case": {
+            "id": "genetic-14-seed-wide-45678",
+            "name": "seed-wide",
+            "resolution": 14,
+            "seed": 45678,
+            "args": {
+              "train-count": 6000,
+              "validation-count": 1000,
+              "population": 96,
+              "batch-size": 750,
+              "initial-fan-in": 24,
+              "max-hidden": 512,
+              "max-links": 4096,
+              "max-fan-in": 96,
+              "link-penalty": 0.00002,
+              "weight-step": 0.08,
+              "large-weight-step": 0.28,
+              "weight-edit-divisor": 12,
+              "structure-rate": 0.65,
+              "baseline-hidden": 32,
+              "baseline-epochs": 8,
+              "activation": "tanh",
+              "aggregation": "sum",
+              "initial-hidden": 32,
+              "uniform-link-edits": "true",
+              "resolution": 14,
+              "seed": 45678
+            }
+          },
+          "summary": {
+            "status": "complete-validation-only",
+            "completedGenerations": 10000,
+            "config": {
+              "seed": 45678,
+              "resolution": 14,
+              "trainCount": 6000,
+              "validationCount": 1000,
+              "population": 96,
+              "batchSize": 750,
+              "linkPenalty": 0.00002,
+              "baselineHidden": 32,
+              "baselineEpochs": 8,
+              "limits": {
+                "initialFanIn": 24,
+                "maxHidden": 512,
+                "maxLinks": 4096,
+                "maxFanIn": 96,
+                "initialHidden": 32
+              },
+              "mutation": {
+                "weightStep": 0.08,
+                "largeWeightStep": 0.28,
+                "weightEditDivisor": 12,
+                "structureRate": 0.65,
+                "hiddenActivation": "Tanh",
+                "uniformLinkEdits": true
+              }
+            },
+            "runtime": ".NET 10.0.16",
+            "os": "Ubuntu 26.04.1 LTS",
+            "buildVersion": "1.0.0+e94619dad550ea3e242347a99b00b1528ca3ce2d",
+            "logicalProcessors": 4,
+            "workers": 4,
+            "reportEvery": 100,
+            "runWallSeconds": 910.9040421,
+            "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+            "testFingerprint": null,
+            "evolvedGraph": {
+              "name": "evolved sparse DAG",
+              "validation": {
+                "samples": 1000,
+                "correct": 883,
+                "loss": 0.3969965505701467,
+                "accuracy": 0.883,
+                "macroPrecision": 0.8823236645002341,
+                "macroRecall": 0.8822391820496733,
+                "macroF1": 0.8817291405907891
+              },
+              "test": null,
+              "activeNeurons": 166,
+              "activeLinks": 749,
+              "inferenceMsPerImage": null,
+              "trainingSeconds": 909.0335701999986
+            },
+            "denseBaseline": {
+              "name": "dense MLP baseline",
+              "validation": {
+                "samples": 1000,
+                "correct": 949,
+                "loss": 0.1590230033250587,
+                "accuracy": 0.949,
+                "macroPrecision": 0.9493748181405863,
+                "macroRecall": 0.949124172895073,
+                "macroF1": 0.9487034273027982
+              },
+              "test": null,
+              "activeNeurons": 42,
+              "activeLinks": 6592,
+              "inferenceMsPerImage": null,
+              "trainingSeconds": 0.7799387
+            },
+            "reference": {
+              "name": "Kaggle CNN example",
+              "accuracy": 0.995,
+              "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+              "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+              "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+            }
+          }
+        }
+      }
+    ],
+    "lines": [
+      "2026-12-28T20:23:33.7775670Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T20:23:33.7781977Z evolved sparse DAG: validation acc=88.30 % P=88.23 % R=88.22 % F1=88.17 %; nodes=166 links=749 train=909.03s"
+    ]
+  }
+]
