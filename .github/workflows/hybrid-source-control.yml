@@ -1,0 +1,79 @@
+name: MNIST unchanged source champion held-out controls
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-source-control-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-source-control-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  control:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        include:
+          - {"label":"source-compact-14-98765","res":14,"seed":98765,"run":52355282845,"artifact":"formula-fanin-24-hidden-512-98765"}
+          - {"label":"source-compact-14-45678","res":14,"seed":45678,"run":52355282845,"artifact":"formula-fanin-24-hidden-512-45678"}
+          - {"label":"source-compact-28-98765","res":28,"seed":98765,"run":52359968650,"artifact":"resolution28-long-fanin-24-hidden-512-98765"}
+          - {"label":"source-compact-28-45678","res":28,"seed":45678,"run":52359968650,"artifact":"resolution28-long-fanin-24-hidden-512-45678"}
+          - {"label":"source-linear-14-98765","res":14,"seed":98765,"run":52354709534,"artifact":"formula-control-no-hidden-98765"}
+          - {"label":"source-linear-28-98765","res":28,"seed":98765,"run":52359968650,"artifact":"resolution28-long-control-no-hidden-98765"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ matrix.run }}
+          name: ${{ matrix.artifact }}
+          path: runs/previous
+      - name: Evaluate unchanged source once on official test
+        shell: bash
+        env:
+          RESOLUTION: ${{ matrix.res }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/control
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/control
+          cp runs/control/checkpoint.json runs/before.json
+          python3 - <<'PY'
+          import json,os,pathlib
+          s=json.loads(pathlib.Path("runs/control/summary.json").read_text())
+          assert s["completedGenerations"]==10000 and s["status"]=="complete-validation-only"
+          assert s["config"]["resolution"]==int(os.environ["RESOLUTION"])
+          assert s["config"]["seed"]==int(os.environ["SEED"])
+          PY
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/control --generations 10000 --download-test
+          python3 - <<'PY'
+          import json,pathlib
+          a=json.loads(pathlib.Path("runs/before.json").read_text())
+          b=json.loads(pathlib.Path("runs/control/checkpoint.json").read_text())
+          assert a["nextGeneration"]==b["nextGeneration"]==10000
+          assert a["champion"]==b["champion"] and a["population"]==b["population"]
+          s=json.loads(pathlib.Path("runs/control/summary.json").read_text())
+          assert s["evolvedGraph"]["test"]["samples"]==10000
+          print("FINAL_SOURCE_CONTROL "+json.dumps(s,separators=(",",":")))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.label }}
+          retention-days: 7
+          path: |
+            runs/control/summary.json
+            runs/control/progress.csv
+            runs/control/result.zip

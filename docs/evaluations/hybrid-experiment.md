@@ -64,3 +64,7 @@ the absolute epoch target and set an additional time budget; omit
 
 The target of 99% is aspirational. No quality result is claimed until the
 workflow produces the actual validation and official test measurements.
+
+## Prespecified unchanged-source official controls
+
+The separate `MNIST unchanged source champion held-out controls` workflow evaluates six exact source checkpoints (same cases as the six fixed-topology hybrid jobs) at their already-completed 10,000 generations on official test. It asserts the genome and population did not change. This gives a held-out pure evolutionary control for each fixed gradient condition without any new selection on the test. The original source archives remain immutable.
