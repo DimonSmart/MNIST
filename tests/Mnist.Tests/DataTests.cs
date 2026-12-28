@@ -51,6 +51,28 @@ public sealed class DataTests
         finally { Directory.Delete(directory, recursive: true); }
     }
 
+    [Fact]
+    public void ExpandedValidationNeverContainsImagesUsedToSelectTopology()
+    {
+        string directory = Directory.CreateTempSubdirectory("mnist-fresh-split-").FullName;
+        try
+        {
+            string images = Path.Combine(directory, "images.gz"), labels = Path.Combine(directory, "labels.gz");
+            Write(images, [2051, 50, 1, 1], Enumerable.Range(0, 50).Select(i => (byte)i).ToArray());
+            Write(labels, [2049, 50], Enumerable.Range(0, 50).Select(i => (byte)(i % 10)).ToArray());
+            var dataset = MnistDataset.Read(images, labels);
+            var prior = dataset.Split(20, 10, 1, 42);
+            var expanded = dataset.ExtendTopologySplit(20, 10, 40, 10, 1, 42);
+            var used = prior.Train.Concat(prior.Validation).Select(x => x.Pixels.Span[0]).ToHashSet();
+            var validation = expanded.Validation.Select(x => x.Pixels.Span[0]).ToHashSet();
+            var train = expanded.Train.Select(x => x.Pixels.Span[0]).ToHashSet();
+            Assert.Equal(40,train.Count);Assert.Equal(10,validation.Count);
+            Assert.Empty(validation.Intersect(used)); Assert.Empty(validation.Intersect(train)); Assert.True(used.IsSubsetOf(train));
+            Assert.Equal(10,expanded.Validation.Select(x=>x.Label).Distinct().Count());
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
     private static void Write(string file, int[] header, byte[] bytes)
     {
         using var output = new GZipStream(File.Create(file), CompressionMode.Compress);

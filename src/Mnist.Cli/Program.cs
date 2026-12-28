@@ -14,6 +14,7 @@ internal static class Program
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancel.Cancel(); };
         try
         {
+            if (args.Length > 0 && args[0] == "hybrid") return await HybridExperiment.Run(args[1..], cancel.Token);
             var options = new Options(args);
             if (options.Command == "help")
             {
@@ -21,6 +22,7 @@ internal static class Program
                     MNIST sparse graph evolution (.NET 10).
                     train --output runs/experiment --generations 1000 --workers 0 --download-test
                     resume --output runs/experiment --generations 2000 --workers 0 --download-test
+                    hybrid --source runs/experiment/checkpoint.json --output runs/hybrid --epochs 30 --download-test
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
                        --batch-size 1000 --population 128 --seed 12345 --initial-fan-in 8

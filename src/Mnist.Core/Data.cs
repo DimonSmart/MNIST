@@ -105,6 +105,42 @@ public sealed class MnistDataset
 
     public DataSplit Split(int trainCount, int validationCount, int resolution, ulong seed)
     {
+        var ids = SplitIndices(trainCount, validationCount, seed);
+        return new DataSplit(ids.Train.Select(i => Get(i, resolution)).ToArray(),
+            ids.Validation.Select(i => Get(i, resolution)).ToArray(), Fingerprint);
+    }
+
+    /// <summary>Reserve new validation images outside both data subsets used to select the source topology.</summary>
+    public DataSplit ExtendTopologySplit(int oldTrain, int oldValidation, int trainCount, int validationCount,
+        int resolution, ulong seed)
+    {
+        var old = SplitIndices(oldTrain, oldValidation, seed);
+        if (trainCount < oldTrain + oldValidation || validationCount < Genome.Classes ||
+            trainCount + (long)validationCount > Count)
+            throw new ArgumentException("Expanded split must hold prior examples and fresh validation.");
+        var used = old.Train.Concat(old.Validation).ToHashSet();
+        int[][] remaining = Enumerable.Range(0, Genome.Classes)
+            .Select(digit => Enumerable.Range(0, Count).Where(i => _labels[i] == digit && !used.Contains(i)).ToArray()).ToArray();
+        int[] validationSizes = Allocate(validationCount, remaining.Select(x => x.Length).ToArray());
+        var random = RandomSource.For(seed, -73);
+        var validation = new List<int>(validationCount);
+        for (int digit = 0; digit < Genome.Classes; digit++)
+        {
+            random.Shuffle(remaining[digit].AsSpan());
+            validation.AddRange(remaining[digit].Take(validationSizes[digit]));
+        }
+        var heldOut = validation.ToHashSet();
+        var extra = Enumerable.Range(0, Count).Where(i => !used.Contains(i) && !heldOut.Contains(i)).ToArray();
+        random.Shuffle(extra.AsSpan());
+        int[] trainIds = old.Train.Concat(old.Validation).Concat(extra.Take(trainCount - used.Count)).ToArray();
+        int[] valIds = validation.ToArray();
+        random.Shuffle(trainIds.AsSpan()); random.Shuffle(valIds.AsSpan());
+        return new DataSplit(trainIds.Select(i => Get(i, resolution)).ToArray(),
+            valIds.Select(i => Get(i, resolution)).ToArray(), Fingerprint);
+    }
+
+    private (int[] Train, int[] Validation) SplitIndices(int trainCount, int validationCount, ulong seed)
+    {
         if (trainCount < Genome.Classes || validationCount < Genome.Classes || trainCount + (long)validationCount > Count)
             throw new ArgumentException("Train and validation require disjoint examples of every class.");
         var train = new List<int>(trainCount);
@@ -126,8 +162,7 @@ public sealed class MnistDataset
         }
         int[] trainIds = train.ToArray(), validationIds = validation.ToArray();
         random.Shuffle(trainIds.AsSpan()); random.Shuffle(validationIds.AsSpan());
-        return new DataSplit(trainIds.Select(i => Get(i, resolution)).ToArray(),
-            validationIds.Select(i => Get(i, resolution)).ToArray(), Fingerprint);
+        return (trainIds, validationIds);
     }
 
     // At least one of every class, then proportional allocation with largest remainders.

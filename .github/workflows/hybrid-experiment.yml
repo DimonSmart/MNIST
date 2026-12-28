@@ -1,0 +1,169 @@
+name: MNIST hybrid sparse DAG weight optimization
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-hybrid-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-hybrid-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52355282845
+          name: formula-fanin-24-hidden-512-98765
+          path: runs/previous
+      - name: Real MNIST checkpoint reproduction and gradient smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/source
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/source
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          dotnet "$cli" hybrid --source runs/source/checkpoint.json --output runs/smoke --epochs 1 --hours .1 --mode evolved
+          dotnet "$cli" hybrid --source runs/source/checkpoint.json --output runs/smoke --epochs 2 --hours .1 --mode evolved
+          dotnet "$cli" hybrid --source runs/source/checkpoint.json --output runs/direct --epochs 2 --hours .1 --mode evolved
+          python3 - <<'PY'
+          import json, pathlib
+          a=json.loads(pathlib.Path("runs/smoke/hybrid-checkpoint.json").read_text())
+          b=json.loads(pathlib.Path("runs/direct/hybrid-checkpoint.json").read_text())
+          s=json.loads(pathlib.Path("runs/smoke/summary.json").read_text())
+          assert a["epoch"]==b["epoch"]==2
+          assert a["current"]==b["current"] and a["optimizer"]==b["optimizer"] and a["best"]==b["best"]
+          assert s["activeNeurons"]==14 and s["activeLinks"]==224
+          assert abs(s["sourceValidation"]["accuracy"]-0.879)<1e-8
+          assert s["test"] is None
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-cli
+          retention-days: 7
+          path: src/Mnist.Cli/bin/Release/net10.0/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-preflight
+          retention-days: 7
+          path: |
+            runs/smoke/summary.json
+            runs/smoke/progress.csv
+            runs/smoke/hybrid-checkpoint.json
+  experiment:
+    needs: preflight
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        include:
+          - {"label":"fixed-compact-14-98765","kind":"fixed","res":14,"seed":98765,"sourceRun":52355282845,"sourceArtifact":"formula-fanin-24-hidden-512-98765"}
+          - {"label":"fixed-compact-14-45678","kind":"fixed","res":14,"seed":45678,"sourceRun":52355282845,"sourceArtifact":"formula-fanin-24-hidden-512-45678"}
+          - {"label":"fixed-compact-28-98765","kind":"fixed","res":28,"seed":98765,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-fanin-24-hidden-512-98765"}
+          - {"label":"fixed-compact-28-45678","kind":"fixed","res":28,"seed":45678,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-fanin-24-hidden-512-45678"}
+          - {"label":"fixed-linear-14-98765","kind":"fixed","res":14,"seed":98765,"sourceRun":52354709534,"sourceArtifact":"formula-control-no-hidden-98765"}
+          - {"label":"fixed-linear-28-98765","kind":"fixed","res":28,"seed":98765,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-control-no-hidden-98765"}
+          - {"label":"expanded-small-14-98765","kind":"expanded","res":14,"seed":98765,"extraHidden":128,"extraFanIn":64,"shift":1,"sourceRun":52355282845,"sourceArtifact":"formula-fanin-24-hidden-512-98765"}
+          - {"label":"expanded-small-14-45678","kind":"expanded","res":14,"seed":45678,"extraHidden":128,"extraFanIn":64,"shift":1,"sourceRun":52355282845,"sourceArtifact":"formula-fanin-24-hidden-512-45678"}
+          - {"label":"expanded-small-28-98765","kind":"expanded","res":28,"seed":98765,"extraHidden":128,"extraFanIn":64,"shift":2,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-fanin-24-hidden-512-98765"}
+          - {"label":"expanded-small-28-45678","kind":"expanded","res":28,"seed":45678,"extraHidden":128,"extraFanIn":64,"shift":2,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-fanin-24-hidden-512-45678"}
+          - {"label":"expanded-wide-28-98765","kind":"expanded","res":28,"seed":98765,"extraHidden":384,"extraFanIn":196,"shift":2,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-fanin-24-hidden-512-98765"}
+          - {"label":"expanded-wide-28-45678","kind":"expanded","res":28,"seed":45678,"extraHidden":384,"extraFanIn":196,"shift":2,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-fanin-24-hidden-512-45678"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: hybrid-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ matrix.sourceRun }}
+          name: ${{ matrix.sourceArtifact }}
+          path: runs/previous
+      - name: Check paired source and unpack exact state
+        shell: bash
+        env:
+          RESOLUTION: ${{ matrix.res }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/source
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/source
+          python3 - <<'PY'
+          import json, os, pathlib
+          s=json.loads(pathlib.Path("runs/source/summary.json").read_text())
+          assert s["completedGenerations"]==10000 and s["status"]=="complete-validation-only"
+          assert s["config"]["resolution"]==int(os.environ["RESOLUTION"])
+          assert s["config"]["seed"]==int(os.environ["SEED"])
+          PY
+      - name: Fixed evolved topology, matched weight and sample budgets
+        if: matrix.kind == 'fixed'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          for split in small full; do
+            if [ "$split" = small ]; then train=6000; val=1000; epochs=60
+            else train=50000; val=10000; epochs=40; fi
+            for mode in evolved random; do
+              dotnet "$cli" hybrid --source runs/source/checkpoint.json --output "runs/results/$split-$mode" \
+                --mode "$mode" --epochs "$epochs" --hours .45 --batch-size 128 --learning-rate .01 \
+                --train-count "$train" --validation-count "$val" --download-test
+            done
+          done
+      - name: Expanded sparse DAG with gradient weights and translated training images
+        if: matrix.kind == 'expanded'
+        shell: bash
+        env:
+          EXTRA: ${{ matrix.extraHidden }}
+          FANIN: ${{ matrix.extraFanIn }}
+          SHIFT: ${{ matrix.shift }}
+        run: |
+          set -euo pipefail
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          dotnet "$cli" hybrid --source runs/source/checkpoint.json --output runs/results/expanded \
+            --mode expanded --extra-hidden "$EXTRA" --extra-fan-in "$FANIN" --shift "$SHIFT" \
+            --epochs 60 --hours 1.3 --batch-size 128 --learning-rate .003 \
+            --train-count 50000 --validation-count 10000 --download-test
+      - name: Report and archive exact results
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          print("| Case | Epoch | Validation | Official test | Nodes | Links |")
+          print("|---|---:|---:|---:|---:|---:|")
+          for p in sorted(pathlib.Path("runs/results").glob("*/summary.json")):
+              s=json.loads(p.read_text()); t=s.get("test")
+              print(f'| {p.parent.name} | {s["completedEpochs"]} | {s["validation"]["accuracy"]:.2%} | {t["accuracy"]:.2%} | {s["activeNeurons"]} | {s["activeLinks"]} |' if t else f'| {p.parent.name} | {s["completedEpochs"]} | {s["validation"]["accuracy"]:.2%} | pending | {s["activeNeurons"]} | {s["activeLinks"]} |')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hybrid-${{ matrix.label }}
+          retention-days: 7
+          path: runs/results/
