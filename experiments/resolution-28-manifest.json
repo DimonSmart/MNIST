@@ -1,0 +1,2493 @@
+[
+  {
+    "id": "structure-linear-tight-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-tight",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 80
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-linear-wide-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-wide",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-small-hidden-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "small-hidden",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-tight-links-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "tight-links",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 160
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-reference-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "reference",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-wide-start-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "wide-start",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-linear-tight-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-tight",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 80
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "structure-linear-wide-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-wide",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "structure-small-hidden-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "small-hidden",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "structure-tight-links-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "tight-links",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 160
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "structure-reference-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "reference",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "structure-wide-start-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "wide-start",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "structure-fine-step-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "fine-step",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-few-edits-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "few-edits",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 48,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-slow-structure-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "slow-structure",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.2
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-no-structure-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "no-structure",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-free-links-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "free-links",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-big-batch-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "big-batch",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 2000,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-small-batch-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "small-batch",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 250,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-big-pop-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "big-pop",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 192,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-small-pop-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "small-pop",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 48,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-linear-fine-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-fine",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-wide-linear-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "wide-linear",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 0,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "structure-fine-step-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "fine-step",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "structure-linear-fine-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-fine",
+    "generations": 1000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-mixed-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/sum",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-extended-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "extended/sum",
+    "generations": 1000,
+    "activation": "extended",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-linear-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "linear/sum",
+    "generations": 1000,
+    "activation": "linear",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-tanh-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "tanh/sum",
+    "generations": 1000,
+    "activation": "tanh",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-relu-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "relu/sum",
+    "generations": 1000,
+    "activation": "relu",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-leakyrelu-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "leakyrelu/sum",
+    "generations": 1000,
+    "activation": "leakyrelu",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-softsign-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "softsign/sum",
+    "generations": 1000,
+    "activation": "softsign",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-sigmoid-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "sigmoid/sum",
+    "generations": 1000,
+    "activation": "sigmoid",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-mixed-mean-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/mean",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "mean",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-mixed-max-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/max",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "max",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-mixed-min-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/min",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "min",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-mixed-mixed-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/mixed",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "mixed",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "screen-mixed-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/sum",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-extended-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "extended/sum",
+    "generations": 1000,
+    "activation": "extended",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-linear-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "linear/sum",
+    "generations": 1000,
+    "activation": "linear",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-tanh-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "tanh/sum",
+    "generations": 1000,
+    "activation": "tanh",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-relu-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "relu/sum",
+    "generations": 1000,
+    "activation": "relu",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-leakyrelu-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "leakyrelu/sum",
+    "generations": 1000,
+    "activation": "leakyrelu",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-softsign-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "softsign/sum",
+    "generations": 1000,
+    "activation": "softsign",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-sigmoid-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "sigmoid/sum",
+    "generations": 1000,
+    "activation": "sigmoid",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-mixed-mean-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/mean",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "mean",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-mixed-max-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/max",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "max",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-mixed-min-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/min",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "min",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "screen-mixed-mixed-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/mixed",
+    "generations": 1000,
+    "activation": "mixed",
+    "aggregation": "mixed",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "smoke-fanin-8-98765",
+    "phase": "screen",
+    "family": "fan-in-smoke",
+    "reference_case": "fanin-8-hidden-128",
+    "generations": 1000,
+    "activation": "sigmoid",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "smoke-fanin-24-98765",
+    "phase": "screen",
+    "family": "fan-in-smoke",
+    "reference_case": "fanin-24-hidden-128",
+    "generations": 1000,
+    "activation": "sigmoid",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "smoke-fanin-96-98765",
+    "phase": "screen",
+    "family": "fan-in-smoke",
+    "reference_case": "fanin-96-hidden-128",
+    "generations": 1000,
+    "activation": "sigmoid",
+    "aggregation": "sum",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "official-50-12345",
+    "phase": "screen",
+    "family": "initial modern",
+    "reference_case": "smoke-run",
+    "generations": 50,
+    "evaluate_test": true,
+    "config": {
+      "resolution": 28,
+      "trainCount": 3000,
+      "validationCount": 500,
+      "population": 64,
+      "batchSize": 500,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 5,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 12345
+    }
+  },
+  {
+    "id": "official-1000-98765",
+    "phase": "screen",
+    "family": "initial modern",
+    "reference_case": "long-run",
+    "generations": 1000,
+    "evaluate_test": true,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "official-5000-45678",
+    "phase": "screen",
+    "family": "initial modern",
+    "reference_case": "run-5000",
+    "generations": 5000,
+    "evaluate_test": true,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-control-mixed-sum-45678",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "control-mixed-sum",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-runnerup-softsign-sum-45678",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "runnerup-softsign-sum",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Softsign"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-runnerup-softsign-sum-98765",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "runnerup-softsign-sum",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Softsign"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-winner-sigmoid-sum-45678",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "winner-sigmoid-sum",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-control-no-hidden-45678",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "control-no-hidden",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "continue-control-no-hidden-45678",
+    "phase": "continue",
+    "family": "continuation",
+    "reference_case": "control-no-hidden",
+    "generations": 100000,
+    "hours": 1.5,
+    "source": "long-control-no-hidden-45678",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-control-mixed-sum-98765",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "control-mixed-sum",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-winner-sigmoid-sum-98765",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "winner-sigmoid-sum",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-control-no-hidden-98765",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "control-no-hidden",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "continue-control-no-hidden-98765",
+    "phase": "continue",
+    "family": "continuation",
+    "reference_case": "control-no-hidden",
+    "generations": 100000,
+    "hours": 1.5,
+    "source": "long-control-no-hidden-98765",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-fanin-24-hidden-512-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "continue-fanin-24-hidden-512-98765",
+    "phase": "continue",
+    "family": "continuation",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 100000,
+    "hours": 1.5,
+    "source": "long-fanin-24-hidden-512-98765",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-fanin-8-hidden-16-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-8-hidden-16",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-fanin-24-hidden-512-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "continue-fanin-24-hidden-512-45678",
+    "phase": "continue",
+    "family": "continuation",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 100000,
+    "hours": 1.5,
+    "source": "long-fanin-24-hidden-512-45678",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-fanin-24-hidden-16-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-24-hidden-16",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-fanin-96-hidden-16-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-96-hidden-16",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-fanin-8-hidden-512-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-8-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-fanin-24-hidden-16-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-24-hidden-16",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-fanin-96-hidden-16-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-96-hidden-16",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-fanin-8-hidden-16-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-8-hidden-16",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-fanin-8-hidden-512-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-8-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "long-fanin-96-hidden-512-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-96-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "continue-fanin-96-hidden-512-45678",
+    "phase": "continue",
+    "family": "continuation",
+    "reference_case": "fanin-96-hidden-512",
+    "generations": 100000,
+    "hours": 1.5,
+    "source": "long-fanin-96-hidden-512-45678",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    }
+  },
+  {
+    "id": "long-fanin-96-hidden-512-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-96-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "continue-fanin-96-hidden-512-98765",
+    "phase": "continue",
+    "family": "continuation",
+    "reference_case": "fanin-96-hidden-512",
+    "generations": 100000,
+    "hours": 1.5,
+    "source": "long-fanin-96-hidden-512-98765",
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    }
+  },
+  {
+    "id": "hour-reference-20261228",
+    "phase": "hour",
+    "family": "hour",
+    "reference_case": "one-hour",
+    "hours": 1,
+    "evaluate_test": true,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      },
+      "seed": 20261228
+    }
+  }
+]
