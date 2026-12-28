@@ -37,7 +37,7 @@ dotnet run -c Release --project src/Mnist.Cli -- train --output runs/fanin8-h16-
 ```
 
 The reproducible matrix is in [the GitHub workflow](../../.github/workflows/fanin-experiment.yml).
-The actual results will be added to this report and the illustrated book.
+The 12-job matrix completed successfully; findings follow.
 
 ## Local end-to-end preflight (seed 98765, 1000 generations, hidden cap 128)
 
@@ -52,3 +52,24 @@ maximum fan-in is 23, below either cap. The 8-input cap is binding and reduces
 accuracy by 10.1 percentage points. This verifies the actual fan-in constraint
 and motivates the full two-seed 10,000-generation factorial experiment.
 Release build: 0 warnings, 0 errors; 35 xUnit tests passed.
+
+## Full 10,000-generation factorial experiment
+
+[All 12 successful jobs and artifacts](https://github.com/DimonSmart/MNIST/actions/runs/52355282845). The table shows two-seed means; each job used the same sample and mutation budgets within its seed. Metrics are validation only.
+
+| Fan-in cap | Hidden cap | Accuracy | Macro P | Macro R | Macro F1 | Active neurons | Active links | Wall s |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 16 | 77.95% | 77.55% | 77.52% | 77.38% | 17.0 | 116.0 | 94.2 |
+| 8 | 512 | 78.15% | 77.74% | 77.72% | 77.55% | 18.5 | 117.5 | 91.1 |
+| 24 | 16 | 88.20% | 88.21% | 88.02% | 88.04% | 16.0 | 231.0 | 107.0 |
+| 24 | 512 | 88.30% | 88.20% | 88.12% | 88.13% | 14.0 | 229.0 | 131.7 |
+| 96 | 16 | 88.40% | 88.39% | 88.25% | 88.26% | 11.0 | 296.5 | 173.9 |
+| 96 | 512 | 88.60% | 88.57% | 88.46% | 88.47% | 10.5 | 305.5 | 178.3 |
+
+The 24-input cap (512-hidden capacity) gives 88.30% accuracy, 88.13% F1 with 14 active neurons and 229 links. The 96-input control reaches 88.60% accuracy, 88.47% F1 with 305.5 links; 24 saves 25.04% of the links for −0.30 percentage points accuracy and −0.34 points F1. The 8-input cap is too restrictive in this setup (77.95–78.15% accuracy). Both cap-24 champions hit 24 inputs, but actual hidden nodes have mean fan-in 1.25/1.75, i.e. tight fan-in mainly limits output connectivity. The 96 cap never binds in sampled populations (maximum 41–45), and widening the hidden capacity from 16 to 512 brought ≤0.20 pp mean accuracy on this budget. Do not equate configured capacity with actual optimized graph size. At 10k generations: select sigmoid/sum and compare cap 24 with relaxed cap 96 and hidden-free control over a larger budget.
+
+![Fan-in versus topology capacity](../book/figures/13-fanin-10000.png)
+
+![Learning curves for both hidden limits](../book/figures/15-fanin-learning.png)
+
+[Full precision job summaries](long-10000/summaries.json), [sampled console progress](long-10000/progress-sampled.csv), [plot script](../../experiments/plot_long_neuron_comparison.py).

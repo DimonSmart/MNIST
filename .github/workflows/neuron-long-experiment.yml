@@ -1,0 +1,94 @@
+name: MNIST 100000-generation continuation
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-long-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-long-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    name: ${{ matrix.label }} seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: fanin-24-hidden-512, seed: 98765, source_run: 52355282845}
+          - {label: fanin-24-hidden-512, seed: 45678, source_run: 52355282845}
+          - {label: fanin-96-hidden-512, seed: 98765, source_run: 52355282845}
+          - {label: fanin-96-hidden-512, seed: 45678, source_run: 52355282845}
+          - {label: control-no-hidden, seed: 98765, source_run: 52354709534}
+          - {label: control-no-hidden, seed: 45678, source_run: 52354709534}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Restore exact 10000-generation checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ matrix.source_run }}
+          name: formula-${{ matrix.label }}-${{ matrix.seed }}
+          path: runs/previous
+      - name: Confirm checkpoint and resume to 100000 (90-minute limit)
+        shell: bash
+        env:
+          LABEL: ${{ matrix.label }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/long
+          unzip -q runs/previous/result.zip -d runs/long
+          python3 - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path('runs/long')
+          s=json.loads((p/'summary.json').read_text())
+          assert s['completedGenerations']==10000 and s['status']=='complete-validation-only',s
+          c=s['config']; assert c['seed']==int(os.environ['SEED'])
+          l=c['limits']; label=os.environ['LABEL']
+          if label.startswith('fanin-'):
+              assert l['maxFanIn']==int(label.split('-')[1]) and l['maxHidden']==512 and c['mutation']['hiddenActivation']=='Sigmoid'
+          else:
+              assert l['maxHidden']==0
+          assert c['resolution']==14 and c['population']==96 and c['batchSize']==750
+          PY
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/long --generations 100000 --hours 1.5 --report-every 1000 --workers 0 \
+            --checkpoint-every 5000 --checkpoint-seconds 120 --validation-only | tee runs/long-console.log
+      - name: Publish validation results
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p=pathlib.Path('runs/long/summary.json')
+          if p.exists():
+              d=json.loads(p.read_text())
+              m=d['evolvedGraph']; v=m['validation']
+              print('FINAL_LONG_SUMMARY '+json.dumps(dict(status=d['status'],config=d['config'],
+                   generations=d['completedGenerations'],wall=d['runWallSeconds'],accuracy=v['accuracy'],
+                   precision=v['macroPrecision'],recall=v['macroRecall'],f1=v['macroF1'],
+                   loss=v['loss'],nodes=m['activeNeurons'],links=m['activeLinks'],seconds=m['trainingSeconds'])))
+          else:
+              print('No completed summary.')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: long-${{ matrix.label }}-${{ matrix.seed }}
+          retention-days: 7
+          path: |
+            runs/long/result.zip
+            runs/long/progress.csv
+            runs/long/summary.json
+            runs/long-console.log

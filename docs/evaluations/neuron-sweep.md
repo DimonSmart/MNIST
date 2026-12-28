@@ -23,7 +23,7 @@ The old .NET Framework source included weighted integer average, min, max and th
 
 The two highest mean validation macro-F1 variants are **sigmoid / sum (76.16%)** and **softsign / sum (75.26%)**, versus 72.29% for the original mixed/sum control. Their mean active node/link counts are 11.5/181.5 and 20.0/178.5, versus 68.0/231.0. The chosen sigmoid graphs contain only two and one active hidden neurons respectively, so the number of exp operations is small; real target-device speed and power still need measurement. Softsign needs no transcendental function. The earlier hidden-free weighted-sum control reached 79.5% and 77.3% validation accuracy on the same seeds; therefore promising nonlinear results at 1000 generations cannot yet establish that hidden neurons improve accuracy.
 
-This is a screening stage rather than a final experiment. Extend the top two and original mixed/sum reference to **10,000 generations on both seeds**, also compare a hidden-free weighted-sum control. Compare progress versus both generations and compute seconds; decide whether to run 100,000–1,000,000 generations from the results. Do not select on the official held-out set. Distinct seeds have distinct training/validation splits as well as mutation RNG; comparisons are paired within seed.
+This is a screening stage rather than a final experiment. The two leaders, original mixed/sum and a hidden-free weighted-sum control were subsequently compared at 10,000 generations on both seeds. Do not select on the official held-out set. Distinct seeds have distinct training/validation splits as well as mutation RNG; comparisons are paired within seed.
 
 ## Reproduction
 
@@ -36,3 +36,20 @@ python experiments/plot_neuron_sweep.py runs/neuron-screen/summary.csv docs/book
 ```
 
 [Raw results](neuron-sweep/screen-1000.csv), [console evidence](neuron-sweep/screen-console.txt), [33 tests](neuron-sweep/tests.txt), [illustrated book](../book/mnist-neural-graph.md).
+
+## Matched 10,000-generation confirmation
+
+Eight jobs completed successfully on [GitHub Actions](https://github.com/DimonSmart/MNIST/actions/runs/52354709534). The data split, population, batch and mutation parameters are unchanged; means over the two distinct paired seed/split combinations. All metrics are validation only. Wall time is measured by each job; runner-to-runner variation makes it indicative rather than a controlled hardware benchmark.
+
+| Configuration | Accuracy | Macro P | Macro R | Macro F1 | Active neurons | Active links | Wall s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sigmoid / sum | 88.60% | 88.57% | 88.46% | 88.47% | 10.5 | 305.5 | 179.6 |
+| No hidden neurons | 88.65% | 88.53% | 88.50% | 88.49% | 10.0 | 355.5 | 188.2 |
+| Softsign / sum | 87.30% | 87.29% | 87.20% | 87.21% | 78.0 | 356.0 | 209.2 |
+| Mixed / sum | 86.55% | 86.51% | 86.37% | 86.39% | 132.0 | 451.5 | 266.5 |
+
+Sigmoid and the hidden-free control have essentially equal mean F1 (88.47% vs 88.49%); the two seeds disagree about which wins. Sigmoid uses 14.06% fewer active links (305.5 vs 355.5) and 0–1 hidden neurons. The large mixed network uses 451.5 links, 132 active nodes and lower F1. Thus the results favor sigmoid/sum as a compact *search strategy*, not a claim that nonlinear hidden computation is necessary: one selected sigmoid graph has no hidden node at all. The no-hidden control's output score is clamped, so strictly it is a hidden-free clipped-linear control. The cap-24 experiment strengthens the compression case (see [fan-in report](fan-in.md)).
+
+![10,000 generation curves and tradeoff](../book/figures/14-formula-10000.png)
+
+[Full precision job summaries](long-10000/summaries.json), [sampled console progress](long-10000/progress-sampled.csv), [regenerate figures](../../experiments/plot_long_neuron_comparison.py). The CSV records each printed generation row (1, 100, ..., 10000), rounded console percentages, and **duration of that sampled generation**; it is not accumulated wall time.
