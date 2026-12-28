@@ -30,6 +30,10 @@ internal static class Program
                        --weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65
                        --activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid
                        --aggregation sum|mean|max|min|mixed
+                       --elite-fraction 0.10 --immigrant-fraction 0.05 --parent-pool-fraction 0.50
+                       --tournament-size 2 --validation-top-k 3 --keep-champion true
+                       --weight-half-life 0 (generation-based annealing; zero disables)
+                       --initial-hidden 0 --uniform-link-edits false
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only
                        --hours 24 (stop at generation boundary) --report-every 1000

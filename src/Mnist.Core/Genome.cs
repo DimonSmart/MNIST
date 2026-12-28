@@ -51,7 +51,8 @@ public sealed record Genome(int InputCount, int NextId, ImmutableArray<Neuron> N
 }
 
 public sealed record GraphLimits(int InitialFanIn = 8, int MaxHidden = 128, int MaxLinks = 2048,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? MaxFanIn = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? MaxFanIn = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int InitialHidden = 0)
 {
     public int FanInLimit => MaxFanIn ?? int.MaxValue;
 
@@ -59,7 +60,8 @@ public sealed record GraphLimits(int InitialFanIn = 8, int MaxHidden = 128, int 
     {
         if (InitialFanIn < 1 || InitialFanIn > inputs || InitialFanIn > FanInLimit ||
             (MaxFanIn.HasValue && MaxFanIn.Value > inputs + (long)MaxHidden) || MaxHidden < 0 || MaxHidden > 4096 ||
-            MaxLinks < Genome.Classes * InitialFanIn || MaxLinks > 100_000)
+            InitialHidden < 0 || InitialHidden > MaxHidden ||
+            MaxLinks < (long)(Genome.Classes + InitialHidden) * InitialFanIn || MaxLinks > 100_000)
             throw new ArgumentException("Invalid graph limits.");
     }
 }
@@ -69,16 +71,27 @@ public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeigh
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Activation? HiddenActivation = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ExtendedActivations = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] Aggregation HiddenAggregation = Aggregation.Sum,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool EvolveAggregation = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool EvolveAggregation = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int WeightHalfLife = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool UniformLinkEdits = false)
 {
     public static MutationSettings Default { get; } = new();
+
+    // Generation-dependent annealing preserves exact resume semantics: no mutable scheduler state.
+    // The disabled default returns the exact same instance and random sequence as before.
+    public MutationSettings ForGeneration(int generation)
+    {
+        if (WeightHalfLife == 0) return this;
+        float factor = (float)Math.Max(.125, Math.Pow(.5, (generation - 1.0) / WeightHalfLife));
+        return this with { WeightStep = WeightStep * factor, LargeWeightStep = LargeWeightStep * factor };
+    }
     public void Validate()
     {
         if ((HiddenActivation is Activation activation && !Enum.IsDefined(activation)) || !Enum.IsDefined(HiddenAggregation) ||
             (HiddenActivation.HasValue && ExtendedActivations) || (EvolveAggregation && HiddenAggregation != Aggregation.Sum) ||
             !float.IsFinite(WeightStep) || WeightStep <= 0 || WeightStep > 8 ||
             !float.IsFinite(LargeWeightStep) || LargeWeightStep < WeightStep || LargeWeightStep > 8 ||
-            WeightEditDivisor < 1 || WeightEditDivisor > 1024 ||
+            WeightEditDivisor < 1 || WeightEditDivisor > 1024 || WeightHalfLife < 0 ||
             !float.IsFinite(StructureRate) || StructureRate < 0 || StructureRate > 1)
             throw new ArgumentException("Invalid mutation settings.");
     }
@@ -87,23 +100,41 @@ public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeigh
 public static class GenomeEvolution
 {
     private const float WeightLimit = 8;
-    public static Genome Create(int inputs, GraphLimits limits, ref RandomSource random)
+    public static Genome Create(int inputs, GraphLimits limits, ref RandomSource random, MutationSettings? settings = null)
     {
         limits.Validate(inputs);
-        var nodes = ImmutableArray.CreateBuilder<Neuron>(Genome.Classes);
+        settings ??= MutationSettings.Default;
+        var nodes = ImmutableArray.CreateBuilder<Neuron>(Genome.Classes + limits.InitialHidden);
+        for (int hidden = 0; hidden < limits.InitialHidden; hidden++)
+        {
+            var incoming = ImmutableArray.CreateBuilder<Link>(limits.InitialFanIn);
+            var usedInputs = new HashSet<int>();
+            while (incoming.Count < limits.InitialFanIn)
+            {
+                int source = SourceAt(random.Next(inputs + hidden), inputs, nodes);
+                if (usedInputs.Add(source)) incoming.Add(new Link(source, random.Signed(1f / MathF.Sqrt(limits.InitialFanIn))));
+            }
+            nodes.Add(new Neuron(inputs + Genome.Classes + hidden, 0, settings.HiddenActivation ?? Activation.Tanh,
+                incoming.MoveToImmutable(), settings.HiddenAggregation));
+        }
         for (int digit = 0; digit < Genome.Classes; digit++)
         {
             var links = ImmutableArray.CreateBuilder<Link>(limits.InitialFanIn);
             var used = new HashSet<int>();
             while (links.Count < limits.InitialFanIn)
             {
-                int source = random.Next(inputs);
+                // Seed explicit hidden participation: at least half the output edges target hidden cells when available.
+                // The default zero-hidden path draws exactly the old pixel stream.
+                int hiddenTarget = Math.Min(limits.InitialHidden, limits.InitialFanIn / 2);
+                int source = links.Count < hiddenTarget
+                    ? nodes[random.Next(limits.InitialHidden)].Id
+                    : SourceAt(random.Next(inputs + limits.InitialHidden), inputs, nodes);
                 if (used.Add(source))
                     links.Add(new Link(source, random.Signed(1f / MathF.Sqrt(limits.InitialFanIn))));
             }
             nodes.Add(new Neuron(inputs + digit, 0, Activation.Linear, links.MoveToImmutable()));
         }
-        return new Genome(inputs, inputs + Genome.Classes, nodes.MoveToImmutable());
+        return new Genome(inputs, inputs + Genome.Classes + limits.InitialHidden, nodes.MoveToImmutable());
     }
 
     // No crossover until homologous topology alignment is deliberately designed.
@@ -115,7 +146,8 @@ public static class GenomeEvolution
         var nodes = genome.Nodes.ToBuilder();
         int nextId = genome.NextId;
         float scale = random.Unit() < 0.1f ? settings.LargeWeightStep : settings.WeightStep;
-        int edits = Math.Max(1, genome.LinkCount / settings.WeightEditDivisor);
+        int linkCount = genome.LinkCount;
+        int edits = Math.Max(1, linkCount / settings.WeightEditDivisor);
         for (int i = 0; i < edits; i++)
         {
             int n = random.Next(nodes.Count);
@@ -124,7 +156,16 @@ public static class GenomeEvolution
                 nodes[n] = node with { Bias = Clamp(node.Bias + random.Signed(scale)) };
             else
             {
-                int j = random.Next(node.Inputs.Length);
+                int j;
+                if (settings.UniformLinkEdits)
+                {
+                    // Uniform edge sampling avoids over-mutating one-input hidden nodes.
+                    int edge = random.Next(linkCount);
+                    n = 0;
+                    while (edge >= nodes[n].Inputs.Length) edge -= nodes[n++].Inputs.Length;
+                    node = nodes[n]; j = edge;
+                }
+                else j = random.Next(node.Inputs.Length);
                 var link = node.Inputs[j];
                 nodes[n] = node with { Inputs = node.Inputs.SetItem(j, link with { Weight = Clamp(link.Weight + random.Signed(scale)) }) };
             }

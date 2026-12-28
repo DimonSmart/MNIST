@@ -1,15 +1,18 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
+using System.Text.Json.Serialization;
 
 namespace Mnist.Core;
 
 public sealed record ExperimentConfig(
     ulong Seed = 12345, int Resolution = 14, int TrainCount = 10000, int ValidationCount = 2000,
     int Population = 128, int BatchSize = 1000, double LinkPenalty = 0.0001,
-    int BaselineHidden = 32, int BaselineEpochs = 8, GraphLimits? Limits = null, MutationSettings? Mutation = null)
+    int BaselineHidden = 32, int BaselineEpochs = 8, GraphLimits? Limits = null, MutationSettings? Mutation = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SelectionSettings? Selection = null)
 {
     public GraphLimits GraphLimits => Limits ?? new GraphLimits();
     public MutationSettings MutationOptions => Mutation ?? MutationSettings.Default;
+    public SelectionSettings SelectionOptions => Selection ?? SelectionSettings.Default;
     public void Validate()
     {
         if (Resolution < 1 || Resolution > 28 || TrainCount < 10 || ValidationCount < 10 ||
@@ -19,6 +22,7 @@ public sealed record ExperimentConfig(
             throw new ArgumentException("Invalid experiment configuration.");
         GraphLimits.Validate(Resolution * Resolution);
         MutationOptions.Validate();
+        SelectionOptions.Validate(Population);
     }
 }
 
@@ -119,7 +123,7 @@ public static class Evolution
         var random = RandomSource.For(config.Seed, 0);
         var population = ImmutableArray.CreateBuilder<Genome>(config.Population);
         for (int i = 0; i < config.Population; i++)
-            population.Add(GenomeEvolution.Create(config.Resolution * config.Resolution, config.GraphLimits, ref random));
+            population.Add(GenomeEvolution.Create(config.Resolution * config.Resolution, config.GraphLimits, ref random, config.MutationOptions));
         return new Checkpoint(Checkpoint.Version, config, trainFingerprint, 0, population.MoveToImmutable(),
             null, null, ImmutableArray<GenerationReport>.Empty, 0);
     }
@@ -166,8 +170,9 @@ public static class Evolution
         Fitness[] scores = EvaluatePopulation(state.Population, batch, workers, token);
         int[] rank = Rank(scores, config.LinkPenalty);
         Champion? champion = state.Champion;
+        SelectionSettings selection = config.SelectionOptions;
         // Only validation selects the retained model. Official test is not accessible here.
-        foreach (int i in rank.Take(Math.Min(3, rank.Length)))
+        foreach (int i in rank.Take(Math.Min(selection.ValidationTopK, rank.Length)))
         {
             token.ThrowIfCancellationRequested();
             var evaluator = new GraphEvaluator(state.Population[i]);
@@ -181,17 +186,21 @@ public static class Evolution
         // makes interrupted/resumed and scheduling variants identical.
         var random = RandomSource.For(config.Seed, checked(generation * 2 + 2));
         var next = ImmutableArray.CreateBuilder<Genome>(config.Population);
-        int elites = Math.Max(1, config.Population / 10);
+        int elites = selection.EliteCount(config.Population);
         for (int i = 0; i < elites; i++) next.Add(state.Population[rank[i]]);
-        if (next.Count < config.Population - 1) next.Add(champion.Genome);
-        int immigrants = Math.Max(1, config.Population / 20);
+        if (selection.KeepChampion) next.Add(champion.Genome);
+        int immigrants = selection.ImmigrantCount(config.Population);
+        int parentCount = selection.ParentCount(rank.Length);
+        MutationSettings mutation = config.MutationOptions.ForGeneration(generation);
         int mutated = 0, hiddenGrew = 0, hiddenShrank = 0, linksGrew = 0, linksShrank = 0;
         while (next.Count < config.Population - immigrants)
         {
             token.ThrowIfCancellationRequested();
-            int a = random.Next(rank.Length / 2), b = random.Next(rank.Length / 2);
-            Genome parent = state.Population[rank[Math.Min(a, b)]];
-            Genome child = GenomeEvolution.Mutate(parent, config.GraphLimits, ref random, config.MutationOptions);
+            int winner = random.Next(parentCount);
+            for (int i = 1; i < selection.TournamentSize; i++)
+                winner = Math.Min(winner, random.Next(parentCount));
+            Genome parent = state.Population[rank[winner]];
+            Genome child = GenomeEvolution.Mutate(parent, config.GraphLimits, ref random, mutation);
             // Validate at compilation too; fail loudly rather than repair malformed topology.
             child.Validate(config.GraphLimits.MaxHidden, config.GraphLimits.MaxLinks, config.GraphLimits.FanInLimit);
             mutated++;
@@ -202,7 +211,7 @@ public static class Evolution
             next.Add(child);
         }
         while (next.Count < config.Population)
-            next.Add(GenomeEvolution.Create(config.Resolution * config.Resolution, config.GraphLimits, ref random));
+            next.Add(GenomeEvolution.Create(config.Resolution * config.Resolution, config.GraphLimits, ref random, config.MutationOptions));
         // Distribution describes the evaluated population, transition counts describe
         // actual mutated offspring generated for the next generation (not selection).
         var structure = new StructureStats(SizeRange.Of(state.Population.Select(g => g.HiddenCount)),

@@ -1,0 +1,150 @@
+name: Pure genetic overnight screening and continuation
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-genetic-overnight-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-genetic-overnight-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Real CLI smoke including old default and optional controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- train --output runs/preflight --generations 3 --workers 2 --validation-only --resolution 14 --train-count 1000 --validation-count 100 --batch-size 100 --population 12 --initial-fan-in 4 --max-hidden 16 --max-links 500 --initial-hidden 8 --activation tanh --uniform-link-edits true --weight-half-life 10 --elite-fraction .2 --immigrant-fraction .1 --parent-pool-fraction .75 --tournament-size 3 --validation-top-k 5
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/preflight --generations 5 --workers 2 --validation-only
+          python3 - <<'PY'
+          import json
+          s=json.load(open("runs/preflight/summary.json"))
+          assert s["completedGenerations"]==5 and s["status"]=="complete-validation-only"
+          assert s["config"]["selection"]["tournamentSize"]==3 and s["config"]["mutation"]["weightHalfLife"]==10
+          PY
+      - id: matrix
+        run: echo "value=$(python3 experiments/genetic_overnight.py matrix)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: genetic-cli
+          path: src/Mnist.Cli/bin/Release/net10.0/
+          retention-days: 7
+
+  screen:
+    needs: plan
+    name: screen ${{ matrix.case.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: genetic-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - name: Evolve to 10000 (24-minute bound)
+        shell: bash
+        env:
+          CASE: ${{ matrix.case.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          python3 experiments/genetic_overnight.py screen --case "$CASE" --output runs/screen | tee runs/console.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genetic-screen-${{ matrix.case.id }}
+          retention-days: 7
+          path: |
+            runs/screen/result.zip
+            runs/screen/case.json
+            runs/screen/summary.json
+            runs/screen/progress.csv
+            runs/console.log
+
+  select:
+    needs: [plan,screen]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.choose.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: genetic-screen-*
+          path: runs/selected-sources
+      - id: choose
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 experiments/genetic_overnight.py select --source runs/selected-sources --output runs/selection
+          echo "value=$(cat runs/selection/matrix.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: genetic-selection
+          path: runs/selection/
+          retention-days: 7
+
+  long:
+    needs: select
+    name: long ${{ matrix.case.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.select.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: genetic-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: genetic-screen-${{ matrix.case.id }}
+          path: runs/previous
+      - name: Continue exact checkpoint to 100000 (90-minute bound) and official test
+        shell: bash
+        env:
+          CASE: ${{ matrix.case.id }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          python3 experiments/genetic_overnight.py resume --case "$CASE" --source runs/previous --output runs/long | tee runs/console.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genetic-long-${{ matrix.case.id }}
+          retention-days: 7
+          path: |
+            runs/long/result.zip
+            runs/long/case.json
+            runs/long/summary.json
+            runs/long/progress.csv
+            runs/console.log

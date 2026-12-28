@@ -57,6 +57,7 @@ public sealed class EvolutionTests
                 row.AsObject().Remove("wallSeconds");
             }
             oldJson["config"]!.AsObject().Remove("mutation");
+            oldJson["config"]!.AsObject().Remove("selection");
             oldJson.Remove("lastReport");
             oldJson.Remove("reportEvery");
             oldJson.Remove("runWallSeconds");
@@ -66,6 +67,7 @@ public sealed class EvolutionTests
             Assert.All(oldCheckpoint.Progress, g => Assert.Null(g.Structure));
             Assert.Equal(1, oldCheckpoint.ReportEvery);
             Assert.Equal(MutationSettings.Default, oldCheckpoint.Config.MutationOptions);
+            Assert.Equal(SelectionSettings.Default, oldCheckpoint.Config.SelectionOptions);
             var advanced = Evolution.Advance(oldCheckpoint, data, 2);
             Assert.NotNull(advanced.Progress[^1].Structure);
             partial = CheckpointStore.Load(filename);
@@ -172,6 +174,77 @@ public sealed class EvolutionTests
             Assert.Equal(3, sparse.Progress.Length);
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    [Fact]
+    public void OptionalSelectionPreservesDefaultAndChangesOffspringCounts()
+    {
+        var data = Synthetic();
+        var implicitDefaults = Evolution.Initialize(Config, data.Fingerprint);
+        var explicitDefaults = Evolution.Initialize(Config with { Selection = SelectionSettings.Default }, data.Fingerprint);
+        for (int i = 0; i < 10; i++)
+        {
+            implicitDefaults = Evolution.Advance(implicitDefaults, data, 1);
+            explicitDefaults = Evolution.Advance(explicitDefaults, data, 4);
+        }
+        Assert.Equal(JsonSerializer.Serialize(implicitDefaults.Population, CheckpointStore.Json),
+            JsonSerializer.Serialize(explicitDefaults.Population, CheckpointStore.Json));
+        Assert.Equal(JsonSerializer.Serialize(implicitDefaults.Champion, CheckpointStore.Json),
+            JsonSerializer.Serialize(explicitDefaults.Champion, CheckpointStore.Json));
+        var selection = new SelectionSettings(.25, .25, 1, 4, 5, false);
+        var custom = Config with { Selection = selection };
+        var first = Evolution.Initialize(custom, data.Fingerprint);
+        var second = Evolution.Initialize(custom, data.Fingerprint);
+        first = Evolution.Advance(first, data, 1);
+        second = Evolution.Advance(second, data, 4);
+        Assert.Equal(6, first.Latest!.Structure!.Mutations.MutatedChildren);
+        Assert.Equal(12, first.Population.Length);
+        Assert.Equal(JsonSerializer.Serialize(first.Population, CheckpointStore.Json),
+            JsonSerializer.Serialize(second.Population, CheckpointStore.Json));
+        Assert.Throws<ArgumentException>(() => (Config with { Selection = new SelectionSettings(.7, .4) }).Validate());
+        Assert.Throws<ArgumentException>(() => (Config with { Selection = new SelectionSettings(TournamentSize: 0) }).Validate());
+    }
+
+    [Fact]
+    public void AnnealingIsGenerationDependentAndSurvivesCheckpointResume()
+    {
+        var schedule = new MutationSettings(.08f, .28f, WeightHalfLife: 2);
+        Assert.Equal(.08f, schedule.ForGeneration(1).WeightStep);
+        Assert.Equal(.04f, schedule.ForGeneration(3).WeightStep, 6);
+        Assert.Equal(.01f, schedule.ForGeneration(100).WeightStep, 6);
+        Assert.Same(MutationSettings.Default, MutationSettings.Default.ForGeneration(100));
+        var data = Synthetic();
+        var config = Config with { Mutation = schedule, Selection = new SelectionSettings(.2, 0, .3, 3, 5) };
+        var whole = Evolution.Initialize(config, data.Fingerprint);
+        var part = whole;
+        for (int i = 0; i < 6; i++) whole = Evolution.Advance(whole, data, 1);
+        for (int i = 0; i < 3; i++) part = Evolution.Advance(part, data, 4);
+        part = JsonSerializer.Deserialize<Checkpoint>(JsonSerializer.Serialize(part, CheckpointStore.Json), CheckpointStore.Json)!;
+        part.Validate();
+        Assert.Equal(schedule, part.Config.Mutation);
+        Assert.Equal(config.Selection, part.Config.Selection);
+        for (int i = 3; i < 6; i++) part = Evolution.Advance(part, data, 2);
+        Assert.Equal(JsonSerializer.Serialize(whole.Population, CheckpointStore.Json),
+            JsonSerializer.Serialize(part.Population, CheckpointStore.Json));
+    }
+
+    [Fact]
+    public void SeededHiddenGraphsAndUniformEdgeMutationAreValid()
+    {
+        var limits = new GraphLimits(3, 10, 100, 8, 5);
+        var mutation = new MutationSettings(HiddenActivation: Activation.Sigmoid, UniformLinkEdits: true);
+        var random = new RandomSource(42);
+        Genome g = GenomeEvolution.Create(16, limits, ref random, mutation);
+        Assert.Equal(5, g.HiddenCount);
+        Assert.Equal(45, g.LinkCount);
+        Assert.All(g.Nodes.Take(g.HiddenCount), n => Assert.Equal(Activation.Sigmoid, n.Activation));
+        Assert.All(g.Nodes.Skip(g.HiddenCount), n => Assert.Contains(n.Inputs, link => link.Source >= 26));
+        for (int i = 0; i < 200; i++)
+        {
+            g.Validate(limits.MaxHidden, limits.MaxLinks, limits.FanInLimit);
+            g = GenomeEvolution.Mutate(g, limits, ref random, mutation);
+        }
+        Assert.Throws<ArgumentException>(() => new GraphLimits(8, 16, 100, 8, 8).Validate(16));
     }
 
     [Fact]

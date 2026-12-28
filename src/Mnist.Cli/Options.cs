@@ -16,7 +16,8 @@ internal sealed class Options
         string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only"];
         string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size",
             "initial-fan-in", "max-hidden", "max-links", "max-fan-in", "link-penalty", "baseline-hidden", "baseline-epochs",
-            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation"];
+            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation",
+            "elite-fraction", "immigrant-fraction", "parent-pool-fraction", "tournament-size", "validation-top-k", "keep-champion", "weight-half-life", "initial-hidden", "uniform-link-edits"];
         var allowed = new HashSet<string>(Command == "resume" ? common : common.Concat(defining));
         for (int i = 1; i < args.Length; i++)
         {
@@ -62,15 +63,20 @@ internal sealed class Options
             "max" => Aggregation.Max, "min" => Aggregation.Min,
             _ => throw new ArgumentException("Unknown --aggregation.")
         };
+        bool customSelection = new[] { "elite-fraction", "immigrant-fraction", "parent-pool-fraction",
+            "tournament-size", "validation-top-k", "keep-champion" }.Any(Flag);
+        SelectionSettings? selection = customSelection ? new SelectionSettings(Double("elite-fraction", .10),
+            Double("immigrant-fraction", .05), Double("parent-pool-fraction", .50), Int("tournament-size", 2),
+            Int("validation-top-k", 3), bool.Parse(String("keep-champion", "true"))) : null;
         var config = new ExperimentConfig(Seed: ULong("seed", 12345), Resolution: Int("resolution", 14),
             TrainCount: Int("train-count", 10000), ValidationCount: Int("validation-count", 2000),
             Population: Int("population", 128), BatchSize: Int("batch-size", 1000),
             LinkPenalty: Double("link-penalty", 0.0001), BaselineHidden: Int("baseline-hidden", 32),
             BaselineEpochs: Int("baseline-epochs", 8),
-            Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048), Flag("max-fan-in") ? Int("max-fan-in", 0) : null),
+            Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048), Flag("max-fan-in") ? Int("max-fan-in", 0) : null, Int("initial-hidden", 0)),
             Mutation: new MutationSettings((float)Double("weight-step", 0.22), (float)Double("large-weight-step", 0.8),
                 Int("weight-edit-divisor", 12), (float)Double("structure-rate", 0.65), fixedActivation, activation == "extended",
-                fixedAggregation, aggregation == "mixed"));
+                fixedAggregation, aggregation == "mixed", Int("weight-half-life", 0), bool.Parse(String("uniform-link-edits", "false"))), Selection: selection);
         config.Validate();
         return config;
     }
