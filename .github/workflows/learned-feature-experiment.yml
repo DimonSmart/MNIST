@@ -1,0 +1,111 @@
+name: MNIST learned feature reference and sparse readouts
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-features-*'
+permissions:
+  contents: read
+
+concurrency:
+  group: mnist-features-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install numpy==2.2.6 matplotlib==3.10.3
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Test head math and run real 28x28 smoke
+        run: |
+          python experiments/learned_head.py
+          python experiments/learned_features.py --resolution 28 --architecture wide --threads 4 --smoke --out runs/feature-smoke
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('runs/feature-smoke')
+          s=json.loads((p/'summary.json').read_text())
+          assert s['status']=='validation-only' and len(s['results'])==5
+          assert s['train_count']==2400 and s['validation_count']==600
+          assert all(r['official_test'] is None for r in s['results'])
+          assert (p/'genetic-k8'/'population.npz').exists() and (p/'encoder-best.pt').exists()
+          assert (p/'head-comparison.png').exists() and (p/'encoder-learning.png').exists()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: learned-feature-preflight
+          path: runs/feature-smoke/
+          retention-days: 7
+
+  research:
+    needs: preflight
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '2'
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {label: full28-wide-seed98765, resolution: 28, architecture: wide, seed: 98765}
+          - {label: downsample14-wide-seed98765, resolution: 14, architecture: wide, seed: 98765}
+          - {label: full28-compact-seed98765, resolution: 28, architecture: compact, seed: 98765}
+          - {label: full28-wide-seed45678, resolution: 28, architecture: wide, seed: 45678}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install numpy==2.2.6 matplotlib==3.10.3
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Train encoder, freeze and compare dense/sparse/genetic heads
+        shell: bash
+        env:
+          RES: ${{ matrix.resolution }}
+          ARCH: ${{ matrix.architecture }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -o pipefail
+          mkdir -p runs
+          python experiments/learned_features.py \
+            --resolution "$RES" --architecture "$ARCH" --seed "$SEED" \
+            --epochs 32 --batch 128 --gen 8000 --threads 4 --out runs/feature-study | tee runs/feature-console.log
+      - name: Validate full official-test result
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          s=json.loads(pathlib.Path('runs/feature-study/summary.json').read_text())
+          assert s['status']=='complete' and s['train_count']==50000 and s['validation_count']==10000
+          assert len(s['results'])==5 and all(r['official_test']['samples']==10000 for r in s['results'])
+          print('| Readout | Validation accuracy | Official accuracy | Macro F1 | Head links | Total parameters | Theoretical total MACs/image |')
+          print('|---|---:|---:|---:|---:|---:|---:|')
+          for r in s['results']:
+              print(f"| {r['model']} | {r['validation']['accuracy']:.2%} | {r['official_test']['accuracy']:.2%} | {r['official_test']['f1']:.2%} | {r['head_connections']:,} | {r['total_trainable_params_used']:,} | {r['theoretical_total_macs_per_image']:,} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: learned-feature-${{ matrix.label }}
+          path: |
+            runs/feature-study/
+            runs/feature-console.log
+          retention-days: 7
