@@ -48,7 +48,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p runs/long
-          unzip -q runs/previous/result.zip -d runs/long
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/long
           python3 - <<'PY'
           import json, os, pathlib
           p=pathlib.Path('runs/long')

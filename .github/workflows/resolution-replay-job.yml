@@ -41,7 +41,11 @@ jobs:
           set -euo pipefail
           mkdir -p runs
           opts=()
-          if [ -n "$SOURCE" ]; then opts+=(--source-zip runs/previous/result.zip); fi
+          if [ -n "$SOURCE" ]; then
+            mapfile -t archives < <(find runs/previous -type f -name result.zip)
+            test "${#archives[@]}" -eq 1
+            opts+=(--source-zip "${archives[0]}")
+          fi
           python3 experiments/resolution_replay.py --case "$CASE" --output runs/replay "${opts[@]}" | tee runs/replay-console.log
       - uses: actions/upload-artifact@v4
         if: always()
