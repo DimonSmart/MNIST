@@ -13,9 +13,10 @@ internal sealed class Options
         if (Command is "-h" or "--help") Command = "help";
         if (Command is not ("train" or "resume" or "benchmark" or "help"))
             throw new ArgumentException($"Unknown command: {Command}");
-        string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "test-dir", "download-test", "validation-only"];
+        string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only"];
         string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size",
-            "initial-fan-in", "max-hidden", "max-links", "link-penalty", "baseline-hidden", "baseline-epochs"];
+            "initial-fan-in", "max-hidden", "max-links", "link-penalty", "baseline-hidden", "baseline-epochs",
+            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate"];
         var allowed = new HashSet<string>(Command == "resume" ? common : common.Concat(defining));
         for (int i = 1; i < args.Length; i++)
         {
@@ -51,7 +52,9 @@ internal sealed class Options
             Population: Int("population", 128), BatchSize: Int("batch-size", 1000),
             LinkPenalty: Double("link-penalty", 0.0001), BaselineHidden: Int("baseline-hidden", 32),
             BaselineEpochs: Int("baseline-epochs", 8),
-            Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048)));
+            Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048)),
+            Mutation: new MutationSettings((float)Double("weight-step", 0.22), (float)Double("large-weight-step", 0.8),
+                Int("weight-edit-divisor", 12), (float)Double("structure-rate", 0.65)));
         config.Validate();
         return config;
     }

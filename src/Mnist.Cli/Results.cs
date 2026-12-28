@@ -10,7 +10,7 @@ internal sealed record ModelResult(string Name, Metrics Validation, Metrics? Tes
     int ActiveNeurons, int ActiveLinks, double? InferenceMsPerImage, double TrainingSeconds);
 internal sealed record ExternalReference(string Name, double Accuracy, string Dataset, string Source, string Note);
 internal sealed record RunSummary(string Status, int CompletedGenerations, ExperimentConfig Config, string Runtime,
-    string Os, string BuildVersion, int LogicalProcessors, int Workers, string TrainFingerprint, string? TestFingerprint,
+    string Os, string BuildVersion, int LogicalProcessors, int Workers, int ReportEvery, double RunWallSeconds, string TrainFingerprint, string? TestFingerprint,
     ModelResult? EvolvedGraph, ModelResult? DenseBaseline, ExternalReference Reference);
 
 internal static class Results
@@ -32,14 +32,30 @@ internal static class Results
             CheckpointStore.WriteJson(Path.Combine(directory, "best.json"), state.Champion);
         if (state.Baseline != null)
             CheckpointStore.WriteJson(Path.Combine(directory, "baseline.json"), state.Baseline);
-        var csv = new StringBuilder("generation,train_batch_loss,train_accuracy,train_objective,validation_accuracy,validation_macro_precision,validation_macro_recall,validation_macro_f1,validation_loss,champion_generation,active_neurons,active_links,allocated_neurons,allocated_links,seconds,baseline_validation_accuracy,baseline_validation_macro_precision,baseline_validation_macro_recall,baseline_validation_macro_f1,external_reference_accuracy\n");
-        foreach (GenerationReport g in state.Progress)
+        var csv = new StringBuilder("generation,train_batch_loss,train_accuracy,train_objective,validation_accuracy,validation_macro_precision,validation_macro_recall,validation_macro_f1,validation_loss,champion_generation,active_neurons,active_links,allocated_neurons,allocated_links,seconds,baseline_validation_accuracy,baseline_validation_macro_precision,baseline_validation_macro_recall,baseline_validation_macro_f1,external_reference_accuracy,pop_hidden_min,pop_hidden_mean,pop_hidden_max,pop_links_min,pop_links_mean,pop_links_max,pop_active_neurons_min,pop_active_neurons_mean,pop_active_neurons_max,pop_active_links_min,pop_active_links_mean,pop_active_links_max,mutated_children,hidden_grew,hidden_shrank,links_grew,links_shrank,evolution_elapsed_seconds,run_wall_elapsed_seconds\n");
+        IEnumerable<GenerationReport> reports = state.Progress;
+        if (state.Latest is GenerationReport latest &&
+            (state.Progress.IsEmpty || state.Progress[^1].Generation != latest.Generation))
+            reports = reports.Append(latest);
+        double cumulativeEvolution = 0;
+        foreach (GenerationReport g in reports)
         {
             Metrics m = g.ChampionValidation;
             csv.Append(FormattableString.Invariant($"{g.Generation},{g.BestTraining.Loss:R},{g.BestTraining.Accuracy:R},{g.TrainingObjective:R},{m.Accuracy:R},{m.MacroPrecision:R},{m.MacroRecall:R},{m.MacroF1:R},{m.Loss:R},{g.ChampionGeneration},{g.ActiveNeurons},{g.ActiveLinks},{g.AllocatedNeurons},{g.AllocatedLinks},{g.Seconds:R}"));
             Metrics? b = state.Baseline?.Validation;
             csv.Append(b == null ? ",,,," : FormattableString.Invariant($",{b.Accuracy:R},{b.MacroPrecision:R},{b.MacroRecall:R},{b.MacroF1:R}"));
             csv.Append(FormattableString.Invariant($",{Reference.Accuracy:R}"));
+            if (g.Structure is StructureStats structure)
+            {
+                foreach (SizeRange range in new[] { structure.Hidden, structure.AllocatedLinks, structure.ActiveNeurons, structure.ActiveLinks })
+                    csv.Append(FormattableString.Invariant($",{range.Min},{range.Mean:R},{range.Max}"));
+                MutationCounts mCount = structure.Mutations;
+                csv.Append(FormattableString.Invariant($",{mCount.MutatedChildren},{mCount.HiddenGrew},{mCount.HiddenShrank},{mCount.LinksGrew},{mCount.LinksShrank}"));
+            }
+            else csv.Append(',', 17); // old checkpoint rows did not record population telemetry
+            cumulativeEvolution = g.CumulativeEvolutionSeconds ?? cumulativeEvolution + g.Seconds;
+            csv.Append(FormattableString.Invariant($",{cumulativeEvolution:R},"));
+            if (g.WallSeconds is double wall) csv.Append(wall.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
             csv.Append('\n');
         }
         CheckpointStore.WriteText(Path.Combine(directory, "progress.csv"), csv.ToString());
@@ -59,7 +75,7 @@ internal static class Results
                 test == null ? null : Scoring.InferenceMilliseconds(model, test), baseline.TrainingSeconds);
         }
         var summary = new RunSummary(status, state.NextGeneration, state.Config, RuntimeInformation.FrameworkDescription,
-            RuntimeInformation.OSDescription, typeof(Checkpoint).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown", Environment.ProcessorCount, workers, state.TrainFingerprint, testFingerprint,
+            RuntimeInformation.OSDescription, typeof(Checkpoint).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown", Environment.ProcessorCount, workers, state.ReportEvery, state.RunWallSeconds, state.TrainFingerprint, testFingerprint,
             graphResult, baselineResult, Reference);
         CheckpointStore.WriteJson(Path.Combine(directory, "summary.json"), summary);
         Bundle(directory);

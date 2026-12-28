@@ -14,7 +14,7 @@ dotnet run -c Release --project src/Mnist.Cli -- train --output runs/first --gen
 
 The train images and labels already exist in `legacy/Mnist/`. The optional explicit download fetches the canonical 10,000-image MNIST test set from the Google mirror and checks SHA-256. It is not used by evolution or model selection. No test metrics are claimed without those exact files. Download can be done at the end of training, so an offline machine can complete training and validation. If needed, put the two unmodified official gzip files in `data/test` or use `--test-dir PATH`. No GPU is required.
 
-The console shows every generation: batch training accuracy, champion validation accuracy, macro-precision, macro-recall, macro-F1, adjacent MLP baseline validation metrics, active nodes/links, and generation time. Each digit has its own precision/recall/F1 in the checkpoint and final test report. Classes with zero predicted/actual support use zero for undefined precision/recall. The macro average gives every digit equal importance; overall accuracy is reported separately.
+The console shows every generation: batch training accuracy, champion validation accuracy, macro-precision, macro-recall, macro-F1, adjacent MLP baseline validation metrics, active nodes/links, and generation time. Each digit has its own precision/recall/F1 in the checkpoint and final test report. Every generation also records actual population min/mean/max hidden neurons, allocated and active connections, and counts of mutated offspring that increased/decreased hidden-node or link counts relative to their parents. Classes with zero predicted/actual support use zero for undefined precision/recall. The macro average gives every digit equal importance; overall accuracy is reported separately.
 
 ### Pause, continue, and share results
 
@@ -23,6 +23,14 @@ Press **Ctrl+C**: the runner discards any incomplete generation and saves the la
 ```bash
 dotnet run -c Release --project src/Mnist.Cli -- resume --output runs/first --generations 5000 --workers 0 --download-test
 ```
+
+For a day-long run use a wall-clock budget and sampled progress, rather than a guessed generation count:
+
+```bash
+dotnet run -c Release --project src/Mnist.Cli -- train --output runs/day --hours 24 --workers 0 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 300 --weight-step 0.08 --large-weight-step 0.28 --validation-only
+```
+
+`--hours 168` is a seven-day budget. Time is checked at completed generation boundaries; a time-limited run saves a paused checkpoint without evaluating the official test. Resume with another time budget or the completed generation as the target and `--download-test` to finalize. `--report-every` samples the retained trajectory while always keeping the latest completed generation; it can change on resume. This keeps checkpoints manageable across millions of generations.
 
 The target generation is absolute, not additional. Resume reads the saved training settings and checksum; worker count, save intervals and final target can change. If the original files were moved, supply `--data-dir PATH` again; a changed dataset is rejected. Re-selecting parameters after looking at official test results invalidates an unbiased comparison; use `--validation-only` for interim runs and report test only after fixing your final protocol.
 
@@ -39,6 +47,7 @@ The ZIP and checkpoint are atomically replaced in the output directory. In case 
 
 - `--seed 12345 --resolution 14 --train-count 10000 --validation-count 2000`: reproducible disjoint stratified partition. Use `--resolution 28 --train-count 55000 --validation-count 5000` for full-resolution, full training/validation.
 - `--population 128 --batch-size 1000 --initial-fan-in 8 --max-hidden 128 --max-links 2048 --link-penalty 0.0001`: pure evolutionary search. All candidates share the same batch per generation; selection uses evolving training cross-entropy, retained champion is chosen by validation cross-entropy + link cost, not by test accuracy.
+- `--weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65`: tune the normal/occasional weight perturbation, number of edits per child (links divided by divisor), and probability of a structural mutation.
 - `--baseline-hidden 32 --baseline-epochs 8`: conventional gradient-trained MLP, or zero hidden for softmax logistic classifier.
 - `--workers 0` uses available logical CPU cores; 1 is sequential. Try 4 or 8 and compare. `--checkpoint-every 100 --checkpoint-seconds 60` control periodic snapshots.
 
@@ -58,4 +67,13 @@ dotnet run -c Release --project src/Mnist.Cli -- benchmark --population 128 --tr
 
 Source: `src/Mnist.Core` graph, genetic search, data, metrics, baseline, checkpoints; `src/Mnist.Cli` command line and results; `tests/Mnist.Tests` correctness/reproducibility. IDD project intent: `.idd/intent/`. Existing code in `legacy/` remains available for archaeology, not used by the new solution.
 
-See [initial experiments](docs/evaluations/first-modern-run.md) for actual measured results and limitations.
+## Structure sweep
+
+To compare initial fan-in, hidden-node caps and connection caps using paired seeds on the same train/validation partitions:
+
+```bash
+dotnet build Mnist.slnx -c Release
+python experiments/structure_sweep.py --generations 1000 --workers 4
+```
+
+The Python 3 helper runs the actual CLI, records the complete per-run checkpoint/trajectory and writes a CSV with quality, complexity, timings and mutation counts. It keeps official test data out of model selection. Use `--case wide-start --generations 5000` to extend selected cases using their saved checkpoints; each budget has a separate summary CSV. See [structure sweep results](docs/evaluations/structure-sweep.md) and [initial experiments](docs/evaluations/first-modern-run.md) for actual measured results and limitations.

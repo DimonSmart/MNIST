@@ -26,8 +26,10 @@ internal static class Program
                        --batch-size 1000 --population 128 --seed 12345 --initial-fan-in 8
                        --max-hidden 128 --max-links 2048 --link-penalty 0.0001
                        --baseline-hidden 32 --baseline-epochs 8
+                       --weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only
+                       --hours 24 (stop at generation boundary) --report-every 1000
                     """);
                 return 0;
             }
@@ -91,18 +93,29 @@ internal static class Program
         Checkpoint? state = resume ? CheckpointStore.Load(file) : null;
         ExperimentConfig config = state?.Config ?? options.Config();
         config.Validate();
-        int target = options.Int("generations", resume ? checked(state!.NextGeneration + 1000) : 1000);
-        if (target < 1 || target > 1_000_000 || target < (state?.NextGeneration ?? 0))
+        double? hours = options.Flag("hours") ? options.Double("hours", 0) : null;
+        if (hours.HasValue && (!double.IsFinite(hours.Value) || hours.Value <= 0 || hours.Value > 10000))
+            throw new ArgumentException("--hours must be a positive finite duration up to 10000.");
+        const int maxGenerations = 100_000_000;
+        int target = options.Int("generations", hours.HasValue ? maxGenerations :
+            resume ? Math.Min(maxGenerations, checked(state!.NextGeneration + 1000)) : 1000);
+        if (target < 1 || target > maxGenerations || target < (state?.NextGeneration ?? 0))
             throw new ArgumentException("--generations is the absolute target; it cannot be below the saved generation.");
         MnistDataset dataset = MnistDataset.Load(options.String("data-dir", "legacy/Mnist"), "train");
         DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed);
         if (state != null && state.TrainFingerprint != data.Fingerprint)
             throw new InvalidDataException("Training data fingerprint differs; use the original dataset.");
         state ??= Evolution.Initialize(config, data.Fingerprint);
+        int reportEvery = options.Int("report-every", state.ReportEvery);
+        if (reportEvery < 1 || reportEvery > maxGenerations)
+            throw new ArgumentException("--report-every must be positive.");
+        state = state with { ReportEvery = reportEvery };
         Results.Save(directory, state, workers);
         Console.WriteLine($"seed={config.Seed} resolution={config.Resolution} train={data.Train.Length} validation={data.Validation.Length} pop={config.Population} batch={config.BatchSize} workers={workers} CPU={Environment.ProcessorCount} start={state.NextGeneration} target={target}");
         Console.WriteLine($"External orientation (*): {Results.Reference.Name} accuracy={Results.Reference.Accuracy:P2}; P/R/F1=n/a; different test set, non-comparable.");
         var sinceSave = Stopwatch.StartNew();
+        var runTime = Stopwatch.StartNew();
+        double priorWall = state.RunWallSeconds;
         try
         {
             if (state.Baseline == null)
@@ -110,24 +123,32 @@ internal static class Program
                 Console.WriteLine("Training dense baseline on same train/validation split...");
                 var baseline = DenseTraining.Train(data, config.BaselineHidden, config.BaselineEpochs, config.Seed, token,
                     (epoch, metrics) => Console.WriteLine($"baseline epoch {epoch} val {Results.MetricsLine(metrics)}"));
-                state = state with { Baseline = baseline };
+                state = state with { Baseline = baseline, RunWallSeconds = priorWall + runTime.Elapsed.TotalSeconds };
                 Results.Save(directory, state, workers);
                 sinceSave.Restart();
             }
-            while (state.NextGeneration < target)
+            while (state.NextGeneration < target && (!hours.HasValue || runTime.Elapsed.TotalHours < hours.Value))
             {
                 token.ThrowIfCancellationRequested();
                 // Commit only a fully completed generation. Cancellation inside Advance
                 // leaves the previous immutable state intact.
-                state = Evolution.Advance(state, data, workers, token);
-                GenerationReport g = state.Progress[^1];
-                Console.WriteLine($"gen {g.Generation}: train acc={g.BestTraining.Accuracy:P2}; val {Results.MetricsLine(g.ChampionValidation)} | baseline val {Results.MetricsLine(state.Baseline!.Validation)} | ref acc={Results.Reference.Accuracy:P2}* | active {g.ActiveNeurons} nodes/{g.ActiveLinks} links | {g.Seconds:F3}s");
+                state = Evolution.Advance(state, data, workers, token).StampWall(priorWall + runTime.Elapsed.TotalSeconds);
+                GenerationReport g = state.Latest!;
+                if (g.Generation == 1 || g.Generation % state.ReportEvery == 0 || g.Generation == target)
+                    Console.WriteLine($"gen {g.Generation}: train acc={g.BestTraining.Accuracy:P2}; val {Results.MetricsLine(g.ChampionValidation)} | baseline val {Results.MetricsLine(state.Baseline!.Validation)} | ref acc={Results.Reference.Accuracy:P2}* | active {g.ActiveNeurons} nodes/{g.ActiveLinks} links | pop hidden {g.Structure!.Hidden.Min}..{g.Structure.Hidden.Max}, links {g.Structure.AllocatedLinks.Min}..{g.Structure.AllocatedLinks.Max} | {g.Seconds:F3}s");
                 if (state.NextGeneration % every == 0 || sinceSave.Elapsed.TotalSeconds >= seconds)
                 {
                     Results.Save(directory, state, workers);
                     sinceSave.Restart();
                     Console.WriteLine($"checkpoint {state.NextGeneration} saved");
                 }
+            }
+            state = state with { RunWallSeconds = priorWall + runTime.Elapsed.TotalSeconds };
+            if (state.NextGeneration < target)
+            {
+                Results.Save(directory, state, workers, "paused-time-limit");
+                Console.WriteLine("Time budget ended. Last complete generation saved; resume or finish with that generation as target.");
+                return 0;
             }
             // Persist completed evolution before any network/test evaluation.
             Results.Save(directory, state, workers);
@@ -150,6 +171,7 @@ internal static class Program
         }
         catch (OperationCanceledException)
         {
+            state = state with { RunWallSeconds = Math.Max(state.RunWallSeconds, priorWall + runTime.Elapsed.TotalSeconds) };
             Results.Save(directory, state, workers, "paused");
             Console.WriteLine("Saved the last complete generation; use resume to continue.");
             return 130;

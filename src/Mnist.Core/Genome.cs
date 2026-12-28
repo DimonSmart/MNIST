@@ -57,6 +57,20 @@ public sealed record GraphLimits(int InitialFanIn = 8, int MaxHidden = 128, int 
     }
 }
 
+public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeightStep = 0.8f,
+    int WeightEditDivisor = 12, float StructureRate = 0.65f)
+{
+    public static MutationSettings Default { get; } = new();
+    public void Validate()
+    {
+        if (!float.IsFinite(WeightStep) || WeightStep <= 0 || WeightStep > 8 ||
+            !float.IsFinite(LargeWeightStep) || LargeWeightStep < WeightStep || LargeWeightStep > 8 ||
+            WeightEditDivisor < 1 || WeightEditDivisor > 1024 ||
+            !float.IsFinite(StructureRate) || StructureRate < 0 || StructureRate > 1)
+            throw new ArgumentException("Invalid mutation settings.");
+    }
+}
+
 public static class GenomeEvolution
 {
     private const float WeightLimit = 8;
@@ -81,12 +95,14 @@ public static class GenomeEvolution
 
     // No crossover until homologous topology alignment is deliberately designed.
     // Immutable arrays and records make unchanged nodes safe to share with parents.
-    public static Genome Mutate(Genome genome, GraphLimits limits, ref RandomSource random)
+    public static Genome Mutate(Genome genome, GraphLimits limits, ref RandomSource random, MutationSettings? settings = null)
     {
+        settings ??= MutationSettings.Default;
+        settings.Validate();
         var nodes = genome.Nodes.ToBuilder();
         int nextId = genome.NextId;
-        float scale = random.Unit() < 0.1f ? 0.8f : 0.22f;
-        int edits = Math.Max(1, genome.LinkCount / 12);
+        float scale = random.Unit() < 0.1f ? settings.LargeWeightStep : settings.WeightStep;
+        int edits = Math.Max(1, genome.LinkCount / settings.WeightEditDivisor);
         for (int i = 0; i < edits; i++)
         {
             int n = random.Next(nodes.Count);
@@ -101,7 +117,7 @@ public static class GenomeEvolution
             }
         }
         // Structural changes occur independently of numeric mutation.
-        if (random.Unit() < 0.65f)
+        if (random.Unit() < settings.StructureRate)
         {
             int index = random.Next(nodes.Count);
             int count = nodes.Sum(n => n.Inputs.Length);

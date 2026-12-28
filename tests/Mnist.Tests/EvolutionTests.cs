@@ -48,15 +48,128 @@ public sealed class EvolutionTests
             byte[] original = File.ReadAllBytes(filename);
             Assert.Throws<InvalidDataException>(() => CheckpointStore.Save(filename, partial with { SchemaVersion = 0 }));
             Assert.Equal(original, File.ReadAllBytes(filename));
+            // Older v1 checkpoints have no optional structure telemetry.
+            var oldJson = System.Text.Json.Nodes.JsonNode.Parse(original)!.AsObject();
+            foreach (var row in oldJson["progress"]!.AsArray())
+            {
+                row!.AsObject().Remove("structure");
+                row.AsObject().Remove("cumulativeEvolutionSeconds");
+                row.AsObject().Remove("wallSeconds");
+            }
+            oldJson["config"]!.AsObject().Remove("mutation");
+            oldJson.Remove("lastReport");
+            oldJson.Remove("reportEvery");
+            oldJson.Remove("runWallSeconds");
+            string oldFile = Path.Combine(directory, "old.json");
+            File.WriteAllText(oldFile, oldJson.ToJsonString());
+            var oldCheckpoint = CheckpointStore.Load(oldFile);
+            Assert.All(oldCheckpoint.Progress, g => Assert.Null(g.Structure));
+            Assert.Equal(1, oldCheckpoint.ReportEvery);
+            Assert.Equal(MutationSettings.Default, oldCheckpoint.Config.MutationOptions);
+            var advanced = Evolution.Advance(oldCheckpoint, data, 2);
+            Assert.NotNull(advanced.Progress[^1].Structure);
             partial = CheckpointStore.Load(filename);
             for (int i = 3; i < 6; i++) partial = Evolution.Advance(partial, data, 2);
             string Canon(object v) => JsonSerializer.Serialize(v, CheckpointStore.Json);
             Assert.Equal(Canon(whole.Population), Canon(partial.Population));
             Assert.Equal(Canon(whole.Champion!), Canon(partial.Champion!));
-            Assert.Equal(Canon(whole.Progress.Select(x => x with { Seconds = 0 })),
-                Canon(partial.Progress.Select(x => x with { Seconds = 0 })));
+            Assert.Equal(Canon(whole.Progress.Select(x => x with { Seconds = 0, CumulativeEvolutionSeconds = null, WallSeconds = null })),
+                Canon(partial.Progress.Select(x => x with { Seconds = 0, CumulativeEvolutionSeconds = null, WallSeconds = null })));
             Assert.Equal(6, partial.NextGeneration);
             Assert.Throws<InvalidDataException>(() => Evolution.Advance(partial, data with { Fingerprint = "other" }, 1));
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    [Fact]
+    public void EvolutionReportsActualStructuralChangesAndRespectsCaps()
+    {
+        var config = Config with { Population = 20, Limits = new GraphLimits(3, 5, 50) };
+        var data = Synthetic();
+        Checkpoint checkpoint = Evolution.Initialize(config, data.Fingerprint);
+        for (int i = 0; i < 80; i++) checkpoint = Evolution.Advance(checkpoint, data, 4);
+        var stats = checkpoint.Progress.Select(g => g.Structure!).ToArray();
+        Assert.All(stats, s =>
+        {
+            Assert.InRange(s.Hidden.Max, 0, 5);
+            Assert.InRange(s.AllocatedLinks.Max, 10, 50);
+            Assert.True(s.ActiveLinks.Max <= s.AllocatedLinks.Max);
+            Assert.True(s.ActiveNeurons.Max <= s.Hidden.Max + Genome.Classes);
+            Assert.True(s.Mutations.MutatedChildren >= s.Mutations.HiddenGrew + s.Mutations.HiddenShrank);
+            Assert.True(s.Mutations.MutatedChildren >= s.Mutations.LinksGrew + s.Mutations.LinksShrank);
+        });
+        Assert.True(stats.Sum(s => s.Mutations.HiddenGrew) > 0);
+        Assert.True(stats.Sum(s => s.Mutations.HiddenShrank) > 0);
+        Assert.True(stats.Sum(s => s.Mutations.LinksGrew) > 0);
+        Assert.True(stats.Sum(s => s.Mutations.LinksShrank) > 0);
+
+        config = config with { Limits = new GraphLimits(3, 0, 30) };
+        checkpoint = Evolution.Initialize(config, data.Fingerprint);
+        for (int i = 0; i < 30; i++) checkpoint = Evolution.Advance(checkpoint, data, 1);
+        Assert.All(checkpoint.Progress, g =>
+        {
+            Assert.Equal(0, g.Structure!.Hidden.Max);
+            Assert.Equal(0, g.Structure.Mutations.HiddenGrew);
+            Assert.InRange(g.Structure.AllocatedLinks.Max, 10, 30);
+        });
+    }
+
+    [Fact]
+    public void MutationRateCanDisableStructuralEditsAndDefaultMatchesLegacySequence()
+    {
+        var limits = new GraphLimits(3, 10, 100);
+        var random = new RandomSource(42);
+        Genome original = GenomeEvolution.Create(16, limits, ref random);
+        var first = new RandomSource(123);
+        var second = new RandomSource(123);
+        var a = original; var b = original;
+        for (int i = 0; i < 100; i++)
+        {
+            a = GenomeEvolution.Mutate(a, limits, ref first);
+            b = GenomeEvolution.Mutate(b, limits, ref second, MutationSettings.Default);
+        }
+        Assert.Equal(JsonSerializer.Serialize(a, CheckpointStore.Json), JsonSerializer.Serialize(b, CheckpointStore.Json));
+        var settings = new MutationSettings(0.08f, 0.28f, 48, 0);
+        Genome current = original;
+        for (int i = 0; i < 100; i++)
+        {
+            current = GenomeEvolution.Mutate(current, limits, ref random, settings);
+            Assert.Equal(original.Nodes.Select(n => n.Id), current.Nodes.Select(n => n.Id));
+            Assert.Equal(original.Nodes.SelectMany(n => n.Inputs.Select(l => l.Source)),
+                current.Nodes.SelectMany(n => n.Inputs.Select(l => l.Source)));
+        }
+        Assert.Throws<ArgumentException>(() => new MutationSettings(StructureRate: 1.1f).Validate());
+    }
+
+    [Fact]
+    public void SparseProgressRetainsLatestAndDoesNotChangeSearch()
+    {
+        var data = Synthetic();
+        Checkpoint dense = Evolution.Initialize(Config, data.Fingerprint);
+        Checkpoint sparse = dense with { ReportEvery = 5 };
+        for (int i = 0; i < 13; i++)
+        {
+            dense = Evolution.Advance(dense, data, 1);
+            sparse = Evolution.Advance(sparse, data, 4);
+        }
+        Assert.Equal(new[] { 1, 5, 10 }, sparse.Progress.Select(x => x.Generation));
+        Assert.Equal(13, sparse.Latest!.Generation);
+        sparse.Validate();
+        Assert.Equal(JsonSerializer.Serialize(dense.Population, CheckpointStore.Json),
+            JsonSerializer.Serialize(sparse.Population, CheckpointStore.Json));
+        Assert.Equal(JsonSerializer.Serialize(dense.Champion, CheckpointStore.Json),
+            JsonSerializer.Serialize(sparse.Champion, CheckpointStore.Json));
+        string directory = Directory.CreateTempSubdirectory("mnist-sparse-").FullName;
+        try
+        {
+            string filename = Path.Combine(directory, "checkpoint.json");
+            CheckpointStore.Save(filename, sparse);
+            sparse = CheckpointStore.Load(filename);
+            Assert.Equal(13, sparse.Latest!.Generation);
+            Assert.Equal(5, sparse.ReportEvery);
+            sparse = Evolution.Advance(sparse, data, 1);
+            Assert.Equal(14, sparse.Latest!.Generation);
+            Assert.Equal(3, sparse.Progress.Length);
         }
         finally { Directory.Delete(directory, recursive: true); }
     }
