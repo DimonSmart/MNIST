@@ -1,0 +1,534 @@
+[
+  {
+    "id": "scaled28-capacity-only-98765",
+    "phase": "long",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    },
+    "variant": "capacity-only"
+  },
+  {
+    "id": "continue-scaled28-capacity-only-98765",
+    "phase": "continue",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 100000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    },
+    "variant": "capacity-only",
+    "source": "scaled28-capacity-only-98765",
+    "hours": 1.5,
+    "evaluate_test": true
+  },
+  {
+    "id": "scaled28-scaled-start-98765",
+    "phase": "long",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    },
+    "variant": "scaled-start"
+  },
+  {
+    "id": "continue-scaled28-scaled-start-98765",
+    "phase": "continue",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 100000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    },
+    "variant": "scaled-start",
+    "source": "scaled28-scaled-start-98765",
+    "hours": 1.5,
+    "evaluate_test": true
+  },
+  {
+    "id": "scaled28-scaled-penalty-98765",
+    "phase": "long",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.000025,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    },
+    "variant": "scaled-penalty"
+  },
+  {
+    "id": "continue-scaled28-scaled-penalty-98765",
+    "phase": "continue",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 100000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.000025,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 98765
+    },
+    "variant": "scaled-penalty",
+    "source": "scaled28-scaled-penalty-98765",
+    "hours": 1.5,
+    "evaluate_test": true
+  },
+  {
+    "id": "scaled28-scaled-linear-98765",
+    "phase": "long",
+    "family": "resolution-scale",
+    "reference_case": "control-no-hidden",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 0,
+        "maxLinks": 8192
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      },
+      "seed": 98765
+    },
+    "variant": "scaled-linear"
+  },
+  {
+    "id": "continue-scaled28-scaled-linear-98765",
+    "phase": "continue",
+    "family": "resolution-scale",
+    "reference_case": "control-no-hidden",
+    "generations": 100000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 0,
+        "maxLinks": 8192
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      },
+      "seed": 98765
+    },
+    "variant": "scaled-linear",
+    "source": "scaled28-scaled-linear-98765",
+    "hours": 1.5,
+    "evaluate_test": true
+  },
+  {
+    "id": "scaled28-capacity-only-45678",
+    "phase": "long",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    },
+    "variant": "capacity-only"
+  },
+  {
+    "id": "continue-scaled28-capacity-only-45678",
+    "phase": "continue",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 100000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    },
+    "variant": "capacity-only",
+    "source": "scaled28-capacity-only-45678",
+    "hours": 1.5,
+    "evaluate_test": true
+  },
+  {
+    "id": "scaled28-scaled-start-45678",
+    "phase": "long",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    },
+    "variant": "scaled-start"
+  },
+  {
+    "id": "continue-scaled28-scaled-start-45678",
+    "phase": "continue",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 100000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    },
+    "variant": "scaled-start",
+    "source": "scaled28-scaled-start-45678",
+    "hours": 1.5,
+    "evaluate_test": true
+  },
+  {
+    "id": "scaled28-scaled-penalty-45678",
+    "phase": "long",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.000025,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    },
+    "variant": "scaled-penalty"
+  },
+  {
+    "id": "continue-scaled28-scaled-penalty-45678",
+    "phase": "continue",
+    "family": "resolution-scale",
+    "reference_case": "fanin-24-hidden-512",
+    "generations": 100000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.000025,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 2048,
+        "maxLinks": 8192,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      },
+      "seed": 45678
+    },
+    "variant": "scaled-penalty",
+    "source": "scaled28-scaled-penalty-45678",
+    "hours": 1.5,
+    "evaluate_test": true
+  },
+  {
+    "id": "scaled28-scaled-linear-45678",
+    "phase": "long",
+    "family": "resolution-scale",
+    "reference_case": "control-no-hidden",
+    "generations": 10000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 0,
+        "maxLinks": 8192
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      },
+      "seed": 45678
+    },
+    "variant": "scaled-linear"
+  },
+  {
+    "id": "continue-scaled28-scaled-linear-45678",
+    "phase": "continue",
+    "family": "resolution-scale",
+    "reference_case": "control-no-hidden",
+    "generations": 100000,
+    "config": {
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 0,
+        "maxLinks": 8192
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      },
+      "seed": 45678
+    },
+    "variant": "scaled-linear",
+    "source": "scaled28-scaled-linear-45678",
+    "hours": 1.5,
+    "evaluate_test": true
+  }
+]

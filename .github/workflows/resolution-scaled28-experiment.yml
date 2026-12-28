@@ -1,0 +1,163 @@
+name: MNIST proportional 28x28 capacity
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-scaled28-*'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Validate matched configurations and run real one-generation preflights
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys, subprocess
+          sys.path.insert(0,"experiments")
+          import resolution_replay as r
+          cases=r.read_json(pathlib.Path("experiments/resolution-scaled28-manifest.json"))
+          assert len(cases)==16
+          short={c["id"]:c for c in cases if c["phase"]=="long"}
+          assert len(short)==8
+          for c in cases:
+              assert c["config"]["resolution"]==28
+              assert c["config"]["limits"]["maxLinks"]==8192
+              if c.get("source"):
+                  assert c["config"]==short[c["source"]]["config"]
+          for c in short.values():
+              if c["config"]["seed"]!=98765: continue
+              folder=pathlib.Path("runs/preflight")/c["id"]
+              q=dict(c,generations=1)
+              subprocess.run(r.command(q,folder,0),check=True)
+              s=r.read_json(folder/"summary.json")
+              r.validate_config(s["config"],q)
+              assert s["completedGenerations"]==1 and s["status"]=="complete-validation-only"
+          PY
+      - id: matrix
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          cases=json.load(open("experiments/resolution-scaled28-manifest.json"))
+          print("matrix="+json.dumps([c["id"] for c in cases if c["phase"]=="long"]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scaled28-cli
+          retention-days: 7
+          path: src/Mnist.Cli/bin/Release/net10.0/
+  screen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: screen ${{ matrix.case }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: scaled28-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - name: Evolve
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          set -o pipefail
+          mkdir -p runs
+          python3 experiments/resolution_scaled28.py --case "$CASE" --output runs/scaled | tee runs/console.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scaled28-${{ matrix.case }}
+          retention-days: 7
+          path: |
+            runs/scaled/result.zip
+            runs/scaled/summary.json
+            runs/scaled/progress.csv
+            runs/console.log
+  select:
+    needs: [plan,screen]
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: scaled28-scaled28-*
+          path: runs/screen
+      - id: select
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,os,statistics
+          cases=json.load(open("experiments/resolution-scaled28-manifest.json"))
+          pairs={}
+          for case in cases:
+              if case["phase"]!="long": continue
+              files=list((pathlib.Path("runs/screen")/("scaled28-"+case["id"])).rglob("summary.json"))
+              assert len(files)==1,case["id"]
+              s=json.loads(files[0].read_text())
+              assert s["status"]=="complete-validation-only" and s["completedGenerations"]==10000
+              pairs.setdefault(case["variant"],[]).append(dict(source=case["id"],id="continue-"+case["id"],f1=s["evolvedGraph"]["validation"]["macroF1"],links=s["evolvedGraph"]["activeLinks"]))
+          assert len(pairs)==4 and all(len(p)==2 for p in pairs.values())
+          ranking=sorted(pairs.items(),key=lambda z:(-statistics.mean(x["f1"] for x in z[1]),statistics.mean(x["links"] for x in z[1]),z[0]))
+          print("SELECTED_SCALED28 "+json.dumps(dict(ranking=ranking,winner=ranking[0][0])))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out: print("matrix="+json.dumps(ranking[0][1]),file=out)
+          PY
+  extend:
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: ${{ fromJSON(needs.select.outputs.matrix) }}
+    name: continue ${{ matrix.case.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: scaled28-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: scaled28-${{ matrix.case.source }}
+          path: runs/previous
+      - name: Resume exact checkpoint and score official test at end
+        env:
+          CASE: ${{ matrix.case.id }}
+        run: |
+          set -euo pipefail
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          python3 experiments/resolution_scaled28.py --case "$CASE" --output runs/scaled --source-zip "${archives[0]}" | tee runs/console.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scaled28-${{ matrix.case.id }}
+          retention-days: 7
+          path: |
+            runs/scaled/result.zip
+            runs/scaled/summary.json
+            runs/scaled/progress.csv
+            runs/console.log
