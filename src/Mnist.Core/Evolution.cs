@@ -1,12 +1,14 @@
 using System.Collections.Immutable;
 using System.Diagnostics;
+using System.Text.Json.Serialization;
 
 namespace Mnist.Core;
 
 public sealed record ExperimentConfig(
     ulong Seed = 12345, int Resolution = 14, int TrainCount = 10000, int ValidationCount = 2000,
     int Population = 128, int BatchSize = 1000, double LinkPenalty = 0.0001,
-    int BaselineHidden = 32, int BaselineEpochs = 8, GraphLimits? Limits = null, MutationSettings? Mutation = null)
+    int BaselineHidden = 32, int BaselineEpochs = 8, GraphLimits? Limits = null, MutationSettings? Mutation = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] InputFeatureMode Features = InputFeatureMode.Raw)
 {
     public GraphLimits GraphLimits => Limits ?? new GraphLimits();
     public MutationSettings MutationOptions => Mutation ?? MutationSettings.Default;
@@ -17,6 +19,7 @@ public sealed record ExperimentConfig(
             BatchSize < 10 || BatchSize > TrainCount || !double.IsFinite(LinkPenalty) || LinkPenalty < 0 ||
             LinkPenalty > 1 || BaselineHidden < 0 || BaselineHidden > 1024 || BaselineEpochs < 1 || BaselineEpochs > 1000)
             throw new ArgumentException("Invalid experiment configuration.");
+        InputFeatures.Validate(Resolution, Features);
         GraphLimits.Validate(Resolution * Resolution);
         MutationOptions.Validate();
     }

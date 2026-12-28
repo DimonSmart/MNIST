@@ -1,0 +1,213 @@
+name: MNIST deterministic feature experiments
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-preprocess-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-preprocess
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Real feature smoke; resume and legacy defaults
+        run: |
+          set -euo pipefail
+          for feature in raw center deskew hog deskew-hog; do
+            dotnet src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll train --features "$feature" --output "/tmp/smoke-$feature" --resolution 14 --train-count 100 --validation-count 50 --batch-size 30 --population 8 --generations 2 --seed 98765 --validation-only
+            dotnet src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll resume --output "/tmp/smoke-$feature" --generations 3 --validation-only
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preprocess-cli
+          retention-days: 7
+          path: src/Mnist.Cli/bin/Release/net10.0/
+
+  screen:
+    needs: build
+    name: screen ${{ matrix.case.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        case:
+          - {"mode":"raw","res":14,"seed":98765,"id":"raw-14-98765"}
+          - {"mode":"raw","res":14,"seed":45678,"id":"raw-14-45678"}
+          - {"mode":"center","res":14,"seed":98765,"id":"center-14-98765"}
+          - {"mode":"center","res":14,"seed":45678,"id":"center-14-45678"}
+          - {"mode":"deskew","res":14,"seed":98765,"id":"deskew-14-98765"}
+          - {"mode":"deskew","res":14,"seed":45678,"id":"deskew-14-45678"}
+          - {"mode":"hog","res":14,"seed":98765,"id":"hog-14-98765"}
+          - {"mode":"hog","res":14,"seed":45678,"id":"hog-14-45678"}
+          - {"mode":"deskew-hog","res":14,"seed":98765,"id":"deskew-hog-14-98765"}
+          - {"mode":"deskew-hog","res":14,"seed":45678,"id":"deskew-hog-14-45678"}
+          - {"mode":"raw","res":28,"seed":98765,"id":"raw-28-98765"}
+          - {"mode":"raw","res":28,"seed":45678,"id":"raw-28-45678"}
+          - {"mode":"deskew","res":28,"seed":98765,"id":"deskew-28-98765"}
+          - {"mode":"deskew","res":28,"seed":45678,"id":"deskew-28-45678"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: preprocess-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - name: Fixed 10000-generation comparison
+        env:
+          MODE: ${{ matrix.case.mode }}
+          RES: ${{ matrix.case.res }}
+          SEED: ${{ matrix.case.seed }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/screen
+          dotnet src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll train --features "$MODE" --resolution "$RES" --seed "$SEED" --output runs/screen --generations 10000 --workers 0 --train-count 6000 --validation-count 1000 --population 96 --batch-size 750 --initial-fan-in 8 --max-hidden 512 --max-links 2048 --max-fan-in 24 --activation sigmoid --aggregation sum --weight-step 0.08 --large-weight-step 0.28 --report-every 1000 --checkpoint-every 5000 --validation-only | tee runs/screen/console.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screen-${{ matrix.case.id }}
+          retention-days: 7
+          path: runs/screen/
+
+  choose:
+    needs: screen
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screen-*
+          path: runs/short
+      - id: pick
+        run: python3 experiments/choose_preprocess.py short runs/short >> "$GITHUB_OUTPUT"
+      - name: Show validation decision
+        run: cat runs/short/selection.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preprocess-screen-decision
+          path: runs/short/selection.json
+
+  long:
+    needs: choose
+    name: long ${{ matrix.case.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: ${{ fromJSON(needs.choose.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: preprocess-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - uses: actions/download-artifact@v4
+        if: matrix.case.source != ''
+        with:
+          name: ${{ matrix.case.source }}
+          path: runs/previous
+      - name: Continue or train for 90 minutes at most
+        env:
+          SOURCE: ${{ matrix.case.source }}
+          RES: ${{ matrix.case.res }}
+          MODE: ${{ matrix.case.mode }}
+          SEED: ${{ matrix.case.seed }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/long
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          if [ -n "$SOURCE" ]; then
+            mapfile -t archives < <(find runs/previous -type f -name result.zip)
+            test "${#archives[@]}" -eq 1
+            unzip -q "${archives[0]}" -d runs/long
+            dotnet "$cli" resume --output runs/long --generations 100000 --hours 1.5 --workers 0 --report-every 1000 --checkpoint-every 5000 --validation-only | tee runs/long/console.log
+          else
+            dotnet "$cli" train --features "$MODE" --resolution "$RES" --seed "$SEED" --output runs/long --generations 20000 --hours 1.5 --train-count 50000 --validation-count 10000 --population 96 --batch-size 750 --initial-fan-in 8 --max-hidden 512 --max-links 2048 --max-fan-in 24 --activation sigmoid --aggregation sum --weight-step 0.08 --large-weight-step 0.28 --workers 0 --report-every 1000 --checkpoint-every 5000 --validation-only | tee runs/long/console.log
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: long-${{ matrix.case.id }}
+          retention-days: 7
+          path: runs/long/
+
+  choose_test:
+    needs: long
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: long-*
+          path: runs/long
+      - id: pick
+        run: python3 experiments/choose_preprocess.py long runs/long >> "$GITHUB_OUTPUT"
+      - name: Show validation decision
+        run: cat runs/long/selection.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preprocess-test-decision
+          path: runs/long/selection.json
+
+  official:
+    needs: choose_test
+    name: official ${{ matrix.case.source }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: ${{ fromJSON(needs.choose_test.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: preprocess-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.case.source }}
+          path: runs/previous
+      - name: Evaluate frozen validation-selected graph on official MNIST
+        run: |
+          set -euo pipefail
+          mkdir -p runs/final
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/final
+          gen=$(python3 -c 'import json; print(json.load(open("runs/final/summary.json"))["completedGenerations"])')
+          dotnet src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll resume --output runs/final --generations "$gen" --download-test | tee runs/final/console.log
+          echo "FINAL_PREPROCESS_SUMMARY $(cat runs/final/summary.json)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-${{ matrix.case.source }}
+          retention-days: 7
+          path: runs/final/

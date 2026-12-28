@@ -30,6 +30,7 @@ internal static class Program
                        --weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65
                        --activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid
                        --aggregation sum|mean|max|min|mixed
+                       --features raw|center|deskew|hog|deskew-hog (HOG requires resolution 14)
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only
                        --hours 24 (stop at generation boundary) --report-every 1000
@@ -47,7 +48,7 @@ internal static class Program
     {
         ExperimentConfig config = options.Config();
         MnistDataset dataset = MnistDataset.Load(options.String("data-dir", "legacy/Mnist"), "train");
-        DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed);
+        DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed, config.Features);
         var population = Evolution.Initialize(config, data.Fingerprint).Population;
         Sample[] samples = Evolution.Batch(data.Train, config.BatchSize, config.Seed, 0);
         // Warm both execution modes before taking two matched measurements.
@@ -105,7 +106,7 @@ internal static class Program
         if (target < 1 || target > maxGenerations || target < (state?.NextGeneration ?? 0))
             throw new ArgumentException("--generations is the absolute target; it cannot be below the saved generation.");
         MnistDataset dataset = MnistDataset.Load(options.String("data-dir", "legacy/Mnist"), "train");
-        DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed);
+        DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed, config.Features);
         if (state != null && state.TrainFingerprint != data.Fingerprint)
             throw new InvalidDataException("Training data fingerprint differs; use the original dataset.");
         state ??= Evolution.Initialize(config, data.Fingerprint);
@@ -159,16 +160,20 @@ internal static class Program
             if (options.Flag("download-test")) await OfficialTest.Download(testDir, token);
             Sample[]? test = null;
             string? fingerprint = null;
+            double? inputPipelineMs = null;
             if (!options.Flag("validation-only") && OfficialTest.IsVerified(testDir))
             {
                 var testData = MnistDataset.Load(testDir, "t10k");
                 if (testData.Count != 10000 || testData.Rows != 28 || testData.Columns != 28)
                     throw new InvalidDataException("Unexpected official MNIST test dimensions.");
-                test = testData.All(config.Resolution);
+                var inputTimer = Stopwatch.StartNew();
+                test = testData.All(config.Resolution, config.Features);
+                inputPipelineMs = inputTimer.Elapsed.TotalMilliseconds / test.Length;
+                Console.WriteLine($"Input pipeline: {config.Features}, {inputPipelineMs:F6} ms/image (normalization, feature computation and allocation).");
                 fingerprint = testData.Fingerprint;
             }
             else Console.WriteLine(options.Flag("validation-only") ? "Validation-only run; official test deliberately excluded." : "Official test not present/verified. Only validation is reported; use --download-test to obtain verified data.");
-            Results.Save(directory, state, workers, test == null ? "complete-validation-only" : "complete", test, fingerprint, token);
+            Results.Save(directory, state, workers, test == null ? "complete-validation-only" : "complete", test, fingerprint, token, inputPipelineMs);
             Console.WriteLine($"Share {Path.Combine(directory, "result.zip")}.");
             return 0;
         }

@@ -11,7 +11,8 @@ internal sealed record ModelResult(string Name, Metrics Validation, Metrics? Tes
 internal sealed record ExternalReference(string Name, double Accuracy, string Dataset, string Source, string Note);
 internal sealed record RunSummary(string Status, int CompletedGenerations, ExperimentConfig Config, string Runtime,
     string Os, string BuildVersion, int LogicalProcessors, int Workers, int ReportEvery, double RunWallSeconds, string TrainFingerprint, string? TestFingerprint,
-    ModelResult? EvolvedGraph, ModelResult? DenseBaseline, ExternalReference Reference);
+    ModelResult? EvolvedGraph, ModelResult? DenseBaseline, ExternalReference Reference,
+    double? InputPipelineMsPerImage = null);
 
 internal static class Results
 {
@@ -25,7 +26,7 @@ internal static class Results
         FormattableString.Invariant($"acc={m.Accuracy:P2} P={m.MacroPrecision:P2} R={m.MacroRecall:P2} F1={m.MacroF1:P2}");
 
     public static void Save(string directory, Checkpoint state, int workers, string status = "running",
-        Sample[]? test = null, string? testFingerprint = null, CancellationToken token = default)
+        Sample[]? test = null, string? testFingerprint = null, CancellationToken token = default, double? inputPipelineMs = null)
     {
         CheckpointStore.Save(Path.Combine(directory, "checkpoint.json"), state);
         if (state.Champion != null)
@@ -79,7 +80,7 @@ internal static class Results
         }
         var summary = new RunSummary(status, state.NextGeneration, state.Config, RuntimeInformation.FrameworkDescription,
             RuntimeInformation.OSDescription, typeof(Checkpoint).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "unknown", Environment.ProcessorCount, workers, state.ReportEvery, state.RunWallSeconds, state.TrainFingerprint, testFingerprint,
-            graphResult, baselineResult, Reference);
+            graphResult, baselineResult, Reference, inputPipelineMs);
         CheckpointStore.WriteJson(Path.Combine(directory, "summary.json"), summary);
         Bundle(directory);
         if (status != "running")
