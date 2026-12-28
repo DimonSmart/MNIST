@@ -35,8 +35,22 @@ def main():
             folder.mkdir(exist_ok=True)
             checkpoint = folder / "checkpoint.json"
             existing = json.loads(checkpoint.read_text()) if checkpoint.exists() else None
-            if existing and existing["nextGeneration"] > args.generations:
-                raise ValueError(f"{folder}: target below checkpoint")
+            if existing:
+                cfg = existing["config"]
+                mutation = cfg.get("mutation") or {}
+                fixed = mutation.get("hiddenActivation")
+                saved_activation = fixed.lower() if fixed else ("extended" if mutation.get("extendedActivations") else "mixed")
+                saved_aggregation = "mixed" if mutation.get("evolveAggregation") else mutation.get("hiddenAggregation", "Sum").lower()
+                expected = (seed, 14, 6000, 1000, 96, 750, 8, 128, 2048, 0.0001, 0.08, 0.28, 12, 0.65)
+                limits = cfg["limits"]
+                actual = (cfg["seed"], cfg["resolution"], cfg["trainCount"], cfg["validationCount"],
+                          cfg["population"], cfg["batchSize"], limits["initialFanIn"], limits["maxHidden"],
+                          limits["maxLinks"], cfg["linkPenalty"], mutation.get("weightStep"),
+                          mutation.get("largeWeightStep"), mutation.get("weightEditDivisor"), mutation.get("structureRate"))
+                if (saved_activation, saved_aggregation) != (activation, aggregation) or actual != expected:
+                    raise ValueError(f"{folder}: checkpoint is not from this experiment")
+                if existing["nextGeneration"] > args.generations:
+                    raise ValueError(f"{folder}: target below checkpoint")
             args_cli = [args.dotnet, str(cli), "resume" if existing else "train",
                         "--output", str(folder), "--generations", str(args.generations),
                         "--workers", str(args.workers), "--validation-only",

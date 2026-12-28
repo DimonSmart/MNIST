@@ -32,7 +32,7 @@ internal static class Results
             CheckpointStore.WriteJson(Path.Combine(directory, "best.json"), state.Champion);
         if (state.Baseline != null)
             CheckpointStore.WriteJson(Path.Combine(directory, "baseline.json"), state.Baseline);
-        var csv = new StringBuilder("generation,train_batch_loss,train_accuracy,train_objective,validation_accuracy,validation_macro_precision,validation_macro_recall,validation_macro_f1,validation_loss,champion_generation,active_neurons,active_links,allocated_neurons,allocated_links,seconds,baseline_validation_accuracy,baseline_validation_macro_precision,baseline_validation_macro_recall,baseline_validation_macro_f1,external_reference_accuracy,pop_hidden_min,pop_hidden_mean,pop_hidden_max,pop_links_min,pop_links_mean,pop_links_max,pop_active_neurons_min,pop_active_neurons_mean,pop_active_neurons_max,pop_active_links_min,pop_active_links_mean,pop_active_links_max,mutated_children,hidden_grew,hidden_shrank,links_grew,links_shrank,evolution_elapsed_seconds,run_wall_elapsed_seconds\n");
+        var csv = new StringBuilder("generation,train_batch_loss,train_accuracy,train_objective,validation_accuracy,validation_macro_precision,validation_macro_recall,validation_macro_f1,validation_loss,champion_generation,active_neurons,active_links,allocated_neurons,allocated_links,seconds,baseline_validation_accuracy,baseline_validation_macro_precision,baseline_validation_macro_recall,baseline_validation_macro_f1,external_reference_accuracy,pop_hidden_min,pop_hidden_mean,pop_hidden_max,pop_links_min,pop_links_mean,pop_links_max,pop_active_neurons_min,pop_active_neurons_mean,pop_active_neurons_max,pop_active_links_min,pop_active_links_mean,pop_active_links_max,mutated_children,hidden_grew,hidden_shrank,links_grew,links_shrank,evolution_elapsed_seconds,run_wall_elapsed_seconds,pop_fanin_min,pop_fanin_mean,pop_fanin_max\n");
         IEnumerable<GenerationReport> reports = state.Progress;
         if (state.Latest is GenerationReport latest &&
             (state.Progress.IsEmpty || state.Progress[^1].Generation != latest.Generation))
@@ -56,6 +56,9 @@ internal static class Results
             cumulativeEvolution = g.CumulativeEvolutionSeconds ?? cumulativeEvolution + g.Seconds;
             csv.Append(FormattableString.Invariant($",{cumulativeEvolution:R},"));
             if (g.WallSeconds is double wall) csv.Append(wall.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+            if (g.Structure?.FanIn is SizeRange fanIn)
+                csv.Append(FormattableString.Invariant($",{fanIn.Min},{fanIn.Mean:R},{fanIn.Max}"));
+            else csv.Append(",,,");
             csv.Append('\n');
         }
         CheckpointStore.WriteText(Path.Combine(directory, "progress.csv"), csv.ToString());

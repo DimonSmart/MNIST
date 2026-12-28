@@ -17,7 +17,7 @@ public sealed record Genome(int InputCount, int NextId, ImmutableArray<Neuron> N
     public int HiddenCount => Nodes.Length - Classes;
     public int LinkCount => Nodes.Sum(node => node.Inputs.Length);
 
-    public void Validate(int maxHidden = int.MaxValue, int maxLinks = int.MaxValue)
+    public void Validate(int maxHidden = int.MaxValue, int maxLinks = int.MaxValue, int maxFanIn = int.MaxValue)
     {
         if (InputCount <= 0 || InputCount > 784 || Nodes.IsDefault ||
             HiddenCount < 0 || HiddenCount > maxHidden || NextId < InputCount + Classes)
@@ -28,7 +28,7 @@ public sealed record Genome(int InputCount, int NextId, ImmutableArray<Neuron> N
         {
             Neuron node = Nodes[i] ?? throw new InvalidDataException("Missing neuron.");
             if (!Enum.IsDefined(node.Activation) || !Enum.IsDefined(node.Aggregation) || !float.IsFinite(node.Bias) || Math.Abs(node.Bias) > 8 ||
-                node.Inputs.IsDefaultOrEmpty)
+                node.Inputs.IsDefaultOrEmpty || node.Inputs.Length > maxFanIn)
                 throw new InvalidDataException("Invalid neuron.");
             bool output = i >= HiddenCount;
             if (output ? node.Id != InputCount + i - HiddenCount || (node.Activation != Activation.Linear || node.Aggregation != Aggregation.Sum)
@@ -50,11 +50,15 @@ public sealed record Genome(int InputCount, int NextId, ImmutableArray<Neuron> N
     }
 }
 
-public sealed record GraphLimits(int InitialFanIn = 8, int MaxHidden = 128, int MaxLinks = 2048)
+public sealed record GraphLimits(int InitialFanIn = 8, int MaxHidden = 128, int MaxLinks = 2048,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? MaxFanIn = null)
 {
+    public int FanInLimit => MaxFanIn ?? int.MaxValue;
+
     public void Validate(int inputs)
     {
-        if (InitialFanIn < 1 || InitialFanIn > inputs || MaxHidden < 0 || MaxHidden > 4096 ||
+        if (InitialFanIn < 1 || InitialFanIn > inputs || InitialFanIn > FanInLimit ||
+            (MaxFanIn.HasValue && MaxFanIn.Value > inputs + (long)MaxHidden) || MaxHidden < 0 || MaxHidden > 4096 ||
             MaxLinks < Genome.Classes * InitialFanIn || MaxLinks > 100_000)
             throw new ArgumentException("Invalid graph limits.");
     }
@@ -134,7 +138,7 @@ public static class GenomeEvolution
             Neuron node = nodes[index];
             switch (random.Next(5))
             {
-                case 0 when count < limits.MaxLinks:
+                case 0 when count < limits.MaxLinks && node.Inputs.Length < limits.FanInLimit:
                 {
                     int available = genome.InputCount + Math.Min(index, hiddenCount);
                     if (node.Inputs.Length >= available) break;

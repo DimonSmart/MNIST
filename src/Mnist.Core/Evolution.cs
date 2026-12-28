@@ -47,7 +47,7 @@ public sealed record SizeRange(int Min, double Mean, int Max)
 public sealed record MutationCounts(int MutatedChildren, int HiddenGrew, int HiddenShrank, int LinksGrew, int LinksShrank);
 
 public sealed record StructureStats(SizeRange Hidden, SizeRange AllocatedLinks,
-    SizeRange ActiveNeurons, SizeRange ActiveLinks, MutationCounts Mutations);
+    SizeRange ActiveNeurons, SizeRange ActiveLinks, MutationCounts Mutations, SizeRange? FanIn = null);
 
 public sealed record GenerationReport(int Generation, Fitness BestTraining, double TrainingObjective,
     Metrics ChampionValidation, int ChampionGeneration, int ActiveNeurons, int ActiveLinks,
@@ -90,13 +90,13 @@ public sealed record Checkpoint(int SchemaVersion, ExperimentConfig Config, stri
         foreach (Genome genome in Population)
         {
             if (genome.InputCount != inputs) throw new InvalidDataException("Checkpoint input size mismatch.");
-            genome.Validate(Config.GraphLimits.MaxHidden, Config.GraphLimits.MaxLinks);
+            genome.Validate(Config.GraphLimits.MaxHidden, Config.GraphLimits.MaxLinks, Config.GraphLimits.FanInLimit);
         }
         if (Champion is not null)
         {
             if (Champion.Genome.InputCount != inputs || Champion.Generation < 1 || Champion.Generation > NextGeneration)
                 throw new InvalidDataException("Invalid checkpoint champion.");
-            Champion.Genome.Validate(Config.GraphLimits.MaxHidden, Config.GraphLimits.MaxLinks);
+            Champion.Genome.Validate(Config.GraphLimits.MaxHidden, Config.GraphLimits.MaxLinks, Config.GraphLimits.FanInLimit);
             var compiled = new GraphEvaluator(Champion.Genome);
             if (compiled.ActiveNeurons != Champion.ActiveNeurons || compiled.ActiveLinks != Champion.ActiveLinks)
                 throw new InvalidDataException("Checkpoint champion complexity mismatch.");
@@ -193,7 +193,7 @@ public static class Evolution
             Genome parent = state.Population[rank[Math.Min(a, b)]];
             Genome child = GenomeEvolution.Mutate(parent, config.GraphLimits, ref random, config.MutationOptions);
             // Validate at compilation too; fail loudly rather than repair malformed topology.
-            child.Validate(config.GraphLimits.MaxHidden, config.GraphLimits.MaxLinks);
+            child.Validate(config.GraphLimits.MaxHidden, config.GraphLimits.MaxLinks, config.GraphLimits.FanInLimit);
             mutated++;
             if (child.HiddenCount > parent.HiddenCount) hiddenGrew++;
             if (child.HiddenCount < parent.HiddenCount) hiddenShrank++;
@@ -209,7 +209,8 @@ public static class Evolution
             SizeRange.Of(state.Population.Select(g => g.LinkCount)),
             SizeRange.Of(scores.Select(f => f.ActiveNeurons)),
             SizeRange.Of(scores.Select(f => f.ActiveLinks)),
-            new MutationCounts(mutated, hiddenGrew, hiddenShrank, linksGrew, linksShrank));
+            new MutationCounts(mutated, hiddenGrew, hiddenShrank, linksGrew, linksShrank),
+            config.GraphLimits.MaxFanIn.HasValue ? SizeRange.Of(state.Population.SelectMany(g => g.Nodes).Select(n => n.Inputs.Length)) : null);
         timer.Stop();
         var report = new GenerationReport(generation, scores[rank[0]], scores[rank[0]].Objective(config.LinkPenalty),
             champion.Validation, champion.Generation, champion.ActiveNeurons, champion.ActiveLinks,

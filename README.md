@@ -48,6 +48,7 @@ The ZIP and checkpoint are atomically replaced in the output directory. In case 
 - `--seed 12345 --resolution 14 --train-count 10000 --validation-count 2000`: reproducible disjoint stratified partition. Use `--resolution 28 --train-count 55000 --validation-count 5000` for full-resolution, full training/validation.
 - `--population 128 --batch-size 1000 --initial-fan-in 8 --max-hidden 128 --max-links 2048 --link-penalty 0.0001`: pure evolutionary search. All candidates share the same batch per generation; selection uses evolving training cross-entropy, retained champion is chosen by validation cross-entropy + link cost, not by test accuracy.
 - `--weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65`: tune the normal/occasional weight perturbation, number of edits per child (links divided by divisor), and probability of a structural mutation.
+- `--max-fan-in N`: optional upper bound on the number of inputs per neuron (including outputs), independent of hidden-neuron and total-link caps; recorded population fan-in telemetry when enabled.
 - `--activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid`: choose a fixed hidden activation or let evolution select among the original three (mixed) or all six (extended).
 - `--aggregation sum|mean|max|min|mixed`: choose how hidden neurons combine signed weighted inputs; mixed lets evolution change the aggregation per hidden node. Outputs always use sum and linear activation. The default retains the original behavior.
 
