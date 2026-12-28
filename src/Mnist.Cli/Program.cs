@@ -23,6 +23,7 @@ internal static class Program
                     train --output runs/experiment --generations 1000 --workers 0 --download-test
                     resume --output runs/experiment --generations 2000 --workers 0 --download-test
                     hybrid --source runs/experiment/checkpoint.json --output runs/hybrid --epochs 30 --download-test
+                    hybrid --source checkpoint.json --mode pruned --prune-from hybrid-checkpoint.json --prune-fraction .25 --output runs/pruned
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
                        --batch-size 1000 --population 128 --seed 12345 --initial-fan-in 8

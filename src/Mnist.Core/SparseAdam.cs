@@ -265,4 +265,64 @@ public static class HybridTopology
         var result = genome with { NextId = checked(genome.NextId + extraHidden), Nodes = nodes.MoveToImmutable() };
         result.Validate(); return result;
     }
+    /// <summary>
+    /// One-shot pruning of the reachable graph. Keep one incoming connection per originally
+    /// reachable node, then choose the remaining global budget by magnitude or random rank.
+    /// Drop newly unreachable hidden nodes. Actual active links can be below the target.
+    /// </summary>
+    public static Genome Prune(Genome genome, double fraction, string method, ulong seed)
+    {
+        genome.Validate();
+        if (!double.IsFinite(fraction) || fraction <= 0 || fraction > 1 || method is not ("magnitude" or "random"))
+            throw new ArgumentException("Invalid pruning policy.");
+        if (fraction == 1) return genome;
+        var index = genome.Nodes.Select((n, i) => (n.Id, i)).ToDictionary(x => x.Id, x => x.i);
+        bool[] Reachable(IReadOnlyList<Neuron> nodes)
+        {
+            var active = new bool[nodes.Count];
+            for (int i = genome.HiddenCount; i < nodes.Count; i++) active[i] = true;
+            for (int i = nodes.Count - 1; i >= 0; i--)
+                if (active[i])
+                    foreach (var link in nodes[i].Inputs)
+                        if (link.Source >= genome.InputCount) active[index[link.Source]] = true;
+            return active;
+        }
+        var originalActive = Reachable(genome.Nodes);
+        int linkCount = genome.Nodes.Where((_, i) => originalActive[i]).Sum(n => n.Inputs.Length);
+        int target = (int)Math.Floor(linkCount * fraction);
+        int minimum = originalActive.Count(v => v);
+        if (target < minimum)
+            throw new ArgumentException($"Pruning target {target} cannot preserve one input for each of {minimum} reachable neurons.");
+        var random = RandomSource.For(seed, -83);
+        var retained = new HashSet<(int Node, int Link)>();
+        var candidates = new List<(int Node, int Link, double Score)>();
+        for (int i = 0; i < genome.Nodes.Length; i++)
+        {
+            if (!originalActive[i]) continue;
+            var links = genome.Nodes[i].Inputs;
+            var ranked = new (int Node, int Link, double Score)[links.Length];
+            for (int j = 0; j < links.Length; j++)
+                ranked[j] = (i, j, method == "magnitude" ? Math.Abs(links[j].Weight) : random.Unit());
+            var ordered = ranked.OrderByDescending(x => x.Score).ThenBy(x => x.Link).ToArray();
+            retained.Add((i, ordered[0].Link));
+            candidates.AddRange(ordered.Skip(1));
+        }
+        foreach (var e in candidates.OrderByDescending(x => x.Score).ThenBy(x => x.Node).ThenBy(x => x.Link).Take(target - minimum))
+            retained.Add((e.Node, e.Link));
+        var pruned = genome.Nodes.ToBuilder();
+        for (int i = 0; i < pruned.Count; i++)
+        {
+            if (!originalActive[i]) continue;
+            int id = i;
+            pruned[i] = pruned[i] with { Inputs = pruned[i].Inputs.Where((_, j) => retained.Contains((id, j))).ToImmutableArray() };
+        }
+        // IDs and indices are still intact here. Only now remove inactive cells.
+        var active = Reachable(pruned.ToImmutable());
+        var result = genome with { Nodes = pruned.Where((_, i) => active[i]).ToImmutableArray() };
+        result.Validate();
+        if (new GraphEvaluator(result).ActiveLinks > target)
+            throw new InvalidOperationException("Pruned graph exceeds requested reachable connection budget.");
+        return result;
+    }
+
 }

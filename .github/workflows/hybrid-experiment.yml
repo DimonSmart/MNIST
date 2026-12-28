@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'experiment/mnist-hybrid-*'
+      - '!experiment/mnist-hybrid-prune-*'
 permissions:
   contents: read
   actions: read

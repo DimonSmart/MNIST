@@ -11,22 +11,25 @@ namespace Mnist.Cli;
 internal static class HybridExperiment
 {
     private sealed record Settings(string SourceSha256, ulong Seed, int Resolution, int TrainCount, int ValidationCount,
-        string Mode, int ExtraHidden, int ExtraFanIn, int BatchSize, double LearningRate, int Shift);
+        string Mode, int ExtraHidden, int ExtraFanIn, int BatchSize, double LearningRate, int Shift,
+        string? PruneSourceSha256 = null, double? PruneFraction = null, string? PruneMethod = null, int? PruneTargetLinks = null);
     private sealed record EpochResult(int Epoch, double TrainLoss, Metrics Validation, double Seconds);
     private sealed record State(Settings Config, int Epoch, Genome Current, AdamState Optimizer, Genome Best,
         int BestEpoch, Metrics BestValidation, Metrics SourceValidation, Metrics StartingValidation,
-        double TrainingSeconds, ImmutableArray<EpochResult> Progress);
+        double TrainingSeconds, ImmutableArray<EpochResult> Progress,
+        Metrics? PruneSourceValidation = null, int? PruneSourceNodes = null, int? PruneSourceLinks = null);
 
     private sealed record Summary(string Status, Settings Config, int CompletedEpochs, int BestEpoch,
         Metrics SourceValidation, Metrics StartingValidation, Metrics Validation, Metrics? Test, string? TestFingerprint,
         double TrainingSeconds, int ActiveNeurons, int ActiveLinks, int AllocatedNeurons, int AllocatedLinks,
-        double? InferenceMsPerImage, string Runtime);
+        double? InferenceMsPerImage, string Runtime,
+        Metrics? PruneSourceValidation, int? PruneSourceNodes, int? PruneSourceLinks);
 
     public static async Task<int> Run(string[] args, CancellationToken token)
     {
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
         string[] values = ["source", "output", "data-dir", "mode", "train-count", "validation-count",
-            "epochs", "hours", "batch-size", "learning-rate", "extra-hidden", "extra-fan-in", "shift", "test-dir"];
+            "epochs", "hours", "batch-size", "learning-rate", "extra-hidden", "extra-fan-in", "shift", "test-dir", "prune-from", "prune-fraction", "prune-method"];
         for (int i = 0; i < args.Length; i++)
         {
             if (!args[i].StartsWith("--", StringComparison.Ordinal)) throw new ArgumentException("Expected --option.");
@@ -55,16 +58,49 @@ internal static class HybridExperiment
         double lr = Double("learning-rate", 0.01), hours = Double("hours", 2);
         int extra = Int("extra-hidden", 128), fan = Int("extra-fan-in", 64), shift = Int("shift", 0);
         bool expansion = mode is "expanded" or "expanded-random";
-        if (mode is not ("evolved" or "random" or "expanded" or "expanded-random") ||
+        bool pruning = mode == "pruned";
+        if (mode is not ("evolved" or "random" or "expanded" or "expanded-random" or "pruned") ||
             epochs < 1 || epochs > 10000 || batch < 1 || batch > train ||
             !double.IsFinite(lr) || lr <= 0 || !double.IsFinite(hours) || hours <= 0 ||
             shift < 0 || shift >= c.Resolution || shift > 3)
             throw new ArgumentException("Invalid hybrid experiment options.");
-        if (!expansion && shift != 0) throw new ArgumentException("Augmentation is an explicitly expanded-graph variant.");
+        if (!expansion && !pruning && shift != 0) throw new ArgumentException("Augmentation is an explicitly expanded or pruned-graph variant.");
         if (!expansion) { extra = 0; fan = 0; }
-        using var hashStream = File.OpenRead(sourcePath);
-        var settings = new Settings(Convert.ToHexString(SHA256.HashData(hashStream)).ToLowerInvariant(), c.Seed,
-            c.Resolution, train, validation, mode, extra, fan, batch, lr, shift);
+        static string Hash(string path)
+        {
+            using var stream = File.OpenRead(path);
+            return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+        }
+        string sourceHash = Hash(sourcePath);
+        State? pruneSource = null;
+        string? pruneHash = null, pruneMethod = null;
+        double? pruneFraction = null;
+        int? pruneTarget = null;
+        if (pruning)
+        {
+            if (!options.TryGetValue("prune-from", out var path) || !options.ContainsKey("prune-fraction"))
+                throw new ArgumentException("Pruned mode requires --prune-from <hybrid-checkpoint.json> and --prune-fraction.");
+            pruneSource = JsonSerializer.Deserialize<State>(File.ReadAllText(path), CheckpointStore.Json)
+                ?? throw new InvalidDataException("Invalid expanded source checkpoint.");
+            var pc = pruneSource.Config;
+            if (pc.Mode is not ("expanded" or "expanded-random") || pc.SourceSha256 != sourceHash ||
+                pc.Seed != c.Seed || pc.Resolution != c.Resolution || pc.TrainCount != train ||
+                pc.ValidationCount != validation || pc.Shift != shift || pruneSource.BestEpoch < 0 ||
+                pruneSource.BestEpoch > pruneSource.Epoch)
+                throw new InvalidDataException("Pruning must use the exact expanded source, original checkpoint, split and augmentation.");
+            pruneHash = Hash(path);
+            pruneFraction = Double("prune-fraction", 0);
+            pruneMethod = Get("prune-method", "magnitude");
+            if (!double.IsFinite(pruneFraction.Value) || pruneFraction <= 0 || pruneFraction > 1 ||
+                pruneMethod is not ("magnitude" or "random"))
+                throw new ArgumentException("Invalid pruning policy.");
+            pruneSource.Best.Validate();
+            pruneTarget = (int)Math.Floor(new GraphEvaluator(pruneSource.Best).ActiveLinks * pruneFraction.Value);
+        }
+        else if (options.ContainsKey("prune-from") || options.ContainsKey("prune-fraction") || options.ContainsKey("prune-method"))
+            throw new ArgumentException("Pruning options require --mode pruned.");
+        var settings = new Settings(sourceHash, c.Seed, c.Resolution, train, validation, mode, extra, fan, batch, lr, shift,
+            pruneHash, pruneFraction, pruneMethod, pruneTarget);
         MnistDataset dataset = MnistDataset.Load(Get("data-dir", "legacy/Mnist"), "train");
         if (dataset.Fingerprint != source.TrainFingerprint) throw new InvalidDataException("Source dataset fingerprint mismatch.");
         bool sameSplit = train == c.TrainCount && validation == c.ValidationCount;
@@ -88,12 +124,26 @@ internal static class HybridExperiment
         {
             var initial = champion.Genome;
             var originalValidation = Scoring.Measure(new GraphEvaluator(initial), data.Validation, token);
+            Metrics? pruneSourceValidation = null;
+            int? pruneSourceNodes = null, pruneSourceLinks = null;
+            if (pruneSource is not null)
+            {
+                var trained = new GraphEvaluator(pruneSource.Best);
+                pruneSourceValidation = Scoring.Measure(trained, data.Validation, token);
+                if (pruneSourceValidation.Correct != pruneSource.BestValidation.Correct ||
+                    Math.Abs(pruneSourceValidation.Loss - pruneSource.BestValidation.Loss) > 1e-5)
+                    throw new InvalidDataException("Expanded champion does not reproduce its recorded validation result.");
+                pruneSourceNodes = trained.ActiveNeurons;
+                pruneSourceLinks = trained.ActiveLinks;
+                initial = HybridTopology.Prune(pruneSource.Best, pruneFraction!.Value, pruneMethod!, c.Seed);
+            }
             if (expansion) initial = HybridTopology.Expand(initial, extra, fan, c.Seed);
             if (mode is "random" or "expanded-random") initial = HybridTopology.Randomize(initial, c.Seed);
             var validator = new GraphEvaluator(initial);
             var starting = Scoring.Measure(validator, data.Validation, token);
             state = new State(settings, 0, initial, new SparseAdam(initial).Optimizer(), initial, 0,
-                starting, originalValidation, starting, 0, ImmutableArray<EpochResult>.Empty);
+                starting, originalValidation, starting, 0, ImmutableArray<EpochResult>.Empty,
+                pruneSourceValidation, pruneSourceNodes, pruneSourceLinks);
             Save(directory, state, "initialized", null, null, null);
         }
         var trainer = new SparseAdam(state.Current, state.Optimizer);
@@ -191,7 +241,8 @@ internal static class HybridExperiment
         CheckpointStore.WriteJson(Path.Combine(directory, "summary.json"), new Summary(status, state.Config,
             state.Epoch, state.BestEpoch, state.SourceValidation, state.StartingValidation, state.BestValidation,
             test, fingerprint, state.TrainingSeconds, evaluator.ActiveNeurons, evaluator.ActiveLinks,
-            state.Best.Nodes.Length, state.Best.LinkCount, inference, Environment.Version.ToString()));
+            state.Best.Nodes.Length, state.Best.LinkCount, inference, Environment.Version.ToString(),
+            state.PruneSourceValidation, state.PruneSourceNodes, state.PruneSourceLinks));
         var csv = new StringBuilder("epoch,train_loss,validation_accuracy,validation_macro_precision,validation_macro_recall,validation_macro_f1,validation_loss,completed_training_seconds\n");
         foreach (var e in state.Progress)
             csv.Append(FormattableString.Invariant($"{e.Epoch},{e.TrainLoss:R},{e.Validation.Accuracy:R},{e.Validation.MacroPrecision:R},{e.Validation.MacroRecall:R},{e.Validation.MacroF1:R},{e.Validation.Loss:R},{e.Seconds:R}\n"));

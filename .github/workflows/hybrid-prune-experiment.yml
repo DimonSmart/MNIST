@@ -1,0 +1,236 @@
+name: MNIST hybrid DAG prune and retrain
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-hybrid-prune-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-prune-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52355282845
+          name: formula-fanin-24-hidden-512-98765
+          path: runs/previous
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52365622804
+          name: hybrid-expanded-small-14-98765
+          path: runs/expanded-source
+      - name: Validate exact expanded checkpoint and run one real 10%-retained epoch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/evolution
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/evolution
+          mapfile -t expanded < <(find runs/expanded-source -type f -name hybrid-checkpoint.json)
+          test "${#expanded[@]}" -eq 1
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          dotnet "$cli" hybrid --source runs/evolution/checkpoint.json --output runs/smoke \
+            --mode pruned --prune-from "${expanded[0]}" --prune-fraction .1 --prune-method magnitude \
+            --train-count 50000 --validation-count 10000 --shift 1 --epochs 1 --hours .15 --learning-rate .003
+          python3 - <<'PY'
+          import json, pathlib
+          s=json.loads(pathlib.Path("runs/smoke/summary.json").read_text())
+          assert s["completedEpochs"]==1 and s["test"] is None
+          assert s["pruneSourceLinks"]==9696 and s["pruneSourceNodes"]==142
+          assert abs(s["pruneSourceValidation"]["accuracy"]-.9684)<1e-8
+          assert s["config"]["pruneTargetLinks"]==969
+          assert 10<=s["activeLinks"]<=969
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prune-cli
+          retention-days: 7
+          path: src/Mnist.Cli/bin/Release/net10.0/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prune-preflight
+          retention-days: 7
+          path: runs/smoke/
+  small:
+    needs: preflight
+    name: prune-${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        include:
+          - {"label":"small-14-98765","res":14,"seed":98765,"shift":1,"sourceRun":52355282845,"sourceArtifact":"formula-fanin-24-hidden-512-98765","expandedArtifact":"hybrid-expanded-small-14-98765"}
+          - {"label":"small-14-45678","res":14,"seed":45678,"shift":1,"sourceRun":52355282845,"sourceArtifact":"formula-fanin-24-hidden-512-45678","expandedArtifact":"hybrid-expanded-small-14-45678"}
+          - {"label":"small-28-98765","res":28,"seed":98765,"shift":2,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-fanin-24-hidden-512-98765","expandedArtifact":"hybrid-expanded-small-28-98765"}
+          - {"label":"small-28-45678","res":28,"seed":45678,"shift":2,"sourceRun":52359968650,"sourceArtifact":"resolution28-long-fanin-24-hidden-512-45678","expandedArtifact":"hybrid-expanded-small-28-45678"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: prune-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ matrix.sourceRun }}
+          name: ${{ matrix.sourceArtifact }}
+          path: runs/previous
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52365622804
+          name: ${{ matrix.expandedArtifact }}
+          path: runs/expanded-source
+      - name: Frozen source and prespecified pruning/retraining comparisons
+        shell: bash
+        env:
+          SHIFT: ${{ matrix.shift }}
+          SEED: ${{ matrix.seed }}
+          RESOLUTION: ${{ matrix.res }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/evolution
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/evolution
+          mapfile -t expanded < <(find runs/expanded-source -type f -name hybrid-checkpoint.json)
+          test "${#expanded[@]}" -eq 1
+          python3 - <<'PY'
+          import json, os, pathlib
+          p=list(pathlib.Path("runs/expanded-source").rglob("summary.json"))
+          assert len(p)==1
+          s=json.loads(p[0].read_text())
+          assert s["status"]=="complete" and s["completedEpochs"]==60
+          assert s["config"]["seed"]==int(os.environ["SEED"]) and s["config"]["resolution"]==int(os.environ["RESOLUTION"])
+          assert s["config"]["mode"]=="expanded" and s["config"]["extraHidden"]==128
+          PY
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          for case in 'unchanged:1:magnitude' 'half:.5:magnitude' 'quarter:.25:magnitude' 'tenth:.1:magnitude' 'random-quarter:.25:random'; do
+            IFS=: read -r name fraction method <<< "$case"
+            dotnet "$cli" hybrid --source runs/evolution/checkpoint.json --output "runs/results/$name" \
+              --mode pruned --prune-from "${expanded[0]}" --prune-fraction "$fraction" --prune-method "$method" \
+              --train-count 50000 --validation-count 10000 --shift "$SHIFT" --epochs 30 --hours .4 \
+              --learning-rate .003 --batch-size 128 --download-test
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prune-${{ matrix.label }}
+          retention-days: 7
+          path: runs/results/
+  wide:
+    needs: [preflight, small]
+    if: always() && needs.preflight.result == 'success'
+    name: prune-selected-wide-28
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: prune-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - name: Wait for both prespecified wide expanded checkpoints
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            names=$(gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/runs/52365622804/artifacts?per_page=100" --jq '.artifacts[].name')
+            if grep -Fx 'hybrid-expanded-wide-28-98765' <<< "$names" && grep -Fx 'hybrid-expanded-wide-28-45678' <<< "$names"; then exit 0; fi
+            sleep 30
+          done
+          echo "Both wide source artifacts did not finish in time"; exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52365622804
+          name: hybrid-expanded-wide-28-98765
+          path: runs/wide/98765
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52365622804
+          name: hybrid-expanded-wide-28-45678
+          path: runs/wide/45678
+      - name: Select wide source strictly by fresh validation cross-entropy
+        id: choose
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/results
+          python3 - <<'PY'
+          import json, os, pathlib
+          candidates=[]
+          for seed in (98765,45678):
+              p=list(pathlib.Path(f"runs/wide/{seed}").rglob("summary.json"))
+              checkpoints=list(pathlib.Path(f"runs/wide/{seed}").rglob("hybrid-checkpoint.json"))
+              assert len(p)==len(checkpoints)==1
+              s=json.loads(p[0].read_text())
+              c=s["config"]; v=s["validation"]
+              assert c["seed"]==seed and c["resolution"]==28 and c["mode"]=="expanded" and c["extraHidden"]==384
+              assert s["status"] in ("complete","paused-time-limit-tested") and s["completedEpochs"]>0
+              candidates.append(dict(seed=seed, validationLoss=v["loss"], validationAccuracy=v["accuracy"], checkpoint=str(checkpoints[0]), activeLinks=s["activeLinks"]))
+          chosen=min(candidates,key=lambda x:(x["validationLoss"],x["seed"]))
+          pathlib.Path("runs/results/source-selection.json").write_text(json.dumps(dict(criterion="minimum validation cross-entropy; not official test",candidates=candidates,chosen=chosen),indent=2))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write(f'checkpoint={chosen["checkpoint"]}\n')
+              f.write(f'artifact=resolution28-long-fanin-24-hidden-512-{chosen["seed"]}\n')
+          print(json.dumps(chosen))
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 52359968650
+          name: ${{ steps.choose.outputs.artifact }}
+          path: runs/previous
+      - name: Wide-source compression comparisons
+        shell: bash
+        env:
+          EXPANDED: ${{ steps.choose.outputs.checkpoint }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/evolution
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/evolution
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          for case in 'unchanged:1:magnitude' 'half:.5:magnitude' 'quarter:.25:magnitude' 'tenth:.1:magnitude' 'fortieth:.025:magnitude' 'random-quarter:.25:random'; do
+            IFS=: read -r name fraction method <<< "$case"
+            dotnet "$cli" hybrid --source runs/evolution/checkpoint.json --output "runs/results/$name" \
+              --mode pruned --prune-from "$EXPANDED" --prune-fraction "$fraction" --prune-method "$method" \
+              --train-count 50000 --validation-count 10000 --shift 2 --epochs 30 --hours .4 \
+              --learning-rate .003 --batch-size 128 --download-test
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prune-selected-wide-28
+          retention-days: 7
+          path: runs/results/
