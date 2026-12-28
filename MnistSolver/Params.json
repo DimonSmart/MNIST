@@ -1,0 +1,21 @@
+{
+  "TrainForNumber": 0,
+  "PositiveImages": 10,
+  "NegativeImages": 10,
+  "ChromosomeLength": 100,
+  "NeuralNetworkIterations": 20,
+  "Penalty": {
+    "FalseNegativePenalty": 5,
+    "FalsePositivePenalty": 1,
+    "TrueNegativePenalty": 0,
+    "TruePositivePenalty": 0
+  },
+  "GeneticSettings": {
+    "BestChromosomes": 20,
+    "CrossoverChromosomes": 0,
+    "MutationChromosomes": 10,
+    "NewChromosomes": 10,
+    "Population": 100,
+    "Strategy": "Sequental"
+  }
+}

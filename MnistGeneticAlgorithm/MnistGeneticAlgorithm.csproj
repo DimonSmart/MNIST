@@ -1,0 +1,86 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{9BD9479D-DB81-4BE5-9B7F-F539364A7F55}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>MnistGeneticAlgorithm</RootNamespace>
+    <AssemblyName>MnistGeneticAlgorithm</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Dto\MnistChromosomeDto.cs" />
+    <Compile Include="MnistChromosomeSerializer.cs" />
+    <Compile Include="MnistFitness.cs" />
+    <Compile Include="Dto\MnistGenDto.cs" />
+    <Compile Include="MnistGenetic.cs" />
+    <Compile Include="MnistChromosome.cs" />
+    <Compile Include="MnistGen.cs" />
+    <Compile Include="MnistProblemData.cs" />
+    <Compile Include="MnistProblemSettings.cs" />
+    <Compile Include="NeuralNetwork\AverageNeuron.cs" />
+    <Compile Include="NeuralNetwork\INeuralNetwork.cs" />
+    <Compile Include="NeuralNetwork\INeuralNetworkData.cs" />
+    <Compile Include="NeuralNetwork\INeuron.cs" />
+    <Compile Include="Link.cs" />
+    <Compile Include="NeuralNetwork\MaxNeuron.cs" />
+    <Compile Include="NeuralNetwork\MinNeuron.cs" />
+    <Compile Include="NeuralNetwork\MinusMaxNeuron.cs" />
+    <Compile Include="NeuralNetwork\MinusMinNeuron.cs" />
+    <Compile Include="NeuralNetwork\MnistNeuralNetwork.cs" />
+    <Compile Include="NeuralNetwork\NeuronBase.cs" />
+    <Compile Include="NeuralNetwork\Neurons.cs" />
+    <Compile Include="Penalties.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common\Common.csproj">
+      <Project>{63124554-D64D-4525-936A-6D4E55456692}</Project>
+      <Name>Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\GeneticNeuralNetwork\GeneticAlgorithm.csproj">
+      <Project>{c5b81a46-8d34-4eba-b52f-47beb3a258a9}</Project>
+      <Name>GeneticAlgorithm</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Mnist\Mnist.csproj">
+      <Project>{d0eaef03-f362-4c10-9963-8b8076c606d8}</Project>
+      <Name>Mnist</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>
