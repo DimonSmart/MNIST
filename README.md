@@ -48,6 +48,9 @@ The ZIP and checkpoint are atomically replaced in the output directory. In case 
 - `--seed 12345 --resolution 14 --train-count 10000 --validation-count 2000`: reproducible disjoint stratified partition. Use `--resolution 28 --train-count 55000 --validation-count 5000` for full-resolution, full training/validation.
 - `--population 128 --batch-size 1000 --initial-fan-in 8 --max-hidden 128 --max-links 2048 --link-penalty 0.0001`: pure evolutionary search. All candidates share the same batch per generation; selection uses evolving training cross-entropy, retained champion is chosen by validation cross-entropy + link cost, not by test accuracy.
 - `--weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65`: tune the normal/occasional weight perturbation, number of edits per child (links divided by divisor), and probability of a structural mutation.
+- `--activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid`: choose a fixed hidden activation or let evolution select among the original three (mixed) or all six (extended).
+- `--aggregation sum|mean|max|min|mixed`: choose how hidden neurons combine signed weighted inputs; mixed lets evolution change the aggregation per hidden node. Outputs always use sum and linear activation. The default retains the original behavior.
+
 - `--baseline-hidden 32 --baseline-epochs 8`: conventional gradient-trained MLP, or zero hidden for softmax logistic classifier.
 - `--workers 0` uses available logical CPU cores; 1 is sequential. Try 4 or 8 and compare. `--checkpoint-every 100 --checkpoint-seconds 60` control periodic snapshots.
 
@@ -77,3 +80,7 @@ python experiments/structure_sweep.py --generations 1000 --workers 4
 ```
 
 The Python 3 helper runs the actual CLI, records the complete per-run checkpoint/trajectory and writes a CSV with quality, complexity, timings and mutation counts. It keeps official test data out of model selection. Use `--case wide-start --generations 5000` to extend selected cases using their saved checkpoints; each budget has a separate summary CSV. See [structure sweep results](docs/evaluations/structure-sweep.md) and [initial experiments](docs/evaluations/first-modern-run.md) for actual measured results and limitations.
+
+## Illustrated essay
+
+[Нейросеть без этажей (Russian, with English figures)](docs/book/mnist-neural-graph.md) explains the idea, measurements and microcontroller hypothesis. See [PDF rendering instructions](docs/book/README.md).

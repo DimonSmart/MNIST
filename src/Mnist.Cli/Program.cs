@@ -27,6 +27,8 @@ internal static class Program
                        --max-hidden 128 --max-links 2048 --link-penalty 0.0001
                        --baseline-hidden 32 --baseline-epochs 8
                        --weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65
+                       --activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid
+                       --aggregation sum|mean|max|min|mixed
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only
                        --hours 24 (stop at generation boundary) --report-every 1000

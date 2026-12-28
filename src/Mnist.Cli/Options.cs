@@ -16,7 +16,7 @@ internal sealed class Options
         string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only"];
         string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size",
             "initial-fan-in", "max-hidden", "max-links", "link-penalty", "baseline-hidden", "baseline-epochs",
-            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate"];
+            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation"];
         var allowed = new HashSet<string>(Command == "resume" ? common : common.Concat(defining));
         for (int i = 1; i < args.Length; i++)
         {
@@ -47,6 +47,21 @@ internal sealed class Options
 
     public ExperimentConfig Config()
     {
+        string activation = String("activation", "mixed").ToLowerInvariant();
+        string aggregation = String("aggregation", "sum").ToLowerInvariant();
+        Activation? fixedActivation = activation switch
+        {
+            "mixed" or "extended" => null,
+            "linear" => Activation.Linear, "tanh" => Activation.Tanh, "relu" => Activation.Relu,
+            "leakyrelu" => Activation.LeakyRelu, "softsign" => Activation.Softsign, "sigmoid" => Activation.Sigmoid,
+            _ => throw new ArgumentException("Unknown --activation.")
+        };
+        Aggregation fixedAggregation = aggregation switch
+        {
+            "sum" or "mixed" => Aggregation.Sum, "mean" => Aggregation.Mean,
+            "max" => Aggregation.Max, "min" => Aggregation.Min,
+            _ => throw new ArgumentException("Unknown --aggregation.")
+        };
         var config = new ExperimentConfig(Seed: ULong("seed", 12345), Resolution: Int("resolution", 14),
             TrainCount: Int("train-count", 10000), ValidationCount: Int("validation-count", 2000),
             Population: Int("population", 128), BatchSize: Int("batch-size", 1000),
@@ -54,7 +69,8 @@ internal sealed class Options
             BaselineEpochs: Int("baseline-epochs", 8),
             Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048)),
             Mutation: new MutationSettings((float)Double("weight-step", 0.22), (float)Double("large-weight-step", 0.8),
-                Int("weight-edit-divisor", 12), (float)Double("structure-rate", 0.65)));
+                Int("weight-edit-divisor", 12), (float)Double("structure-rate", 0.65), fixedActivation, activation == "extended",
+                fixedAggregation, aggregation == "mixed"));
         config.Validate();
         return config;
     }

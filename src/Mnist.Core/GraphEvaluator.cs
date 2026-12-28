@@ -10,7 +10,7 @@ public interface IClassifier
 
 public sealed class GraphEvaluator : IClassifier
 {
-    private readonly record struct Step(Activation Activation, float Bias, int Offset, int Length);
+    private readonly record struct Step(Activation Activation, Aggregation Aggregation, float Bias, int Offset, int Length);
     private readonly record struct CompiledLink(int Source, float Weight);
     private readonly Step[] _steps;
     private readonly CompiledLink[] _links;
@@ -39,7 +39,7 @@ public sealed class GraphEvaluator : IClassifier
         {
             if (!useful[i]) continue;
             var node = genome.Nodes[i];
-            _steps[step] = new Step(node.Activation, node.Bias, links.Count, node.Inputs.Length);
+            _steps[step] = new Step(node.Activation, node.Aggregation, node.Bias, links.Count, node.Inputs.Length);
             foreach (Link link in node.Inputs)
                 links.Add(new CompiledLink(link.Source < InputCount ? link.Source : InputCount + compiledIndex[link.Source], link.Weight));
             compiledIndex.Add(node.Id, step);
@@ -62,21 +62,39 @@ public sealed class GraphEvaluator : IClassifier
         for (int i = 0; i < _steps.Length; i++)
         {
             Step step = _steps[i];
-            float sum = step.Bias;
+            // Preserve the original floating-point accumulation order for sum.
+            float combined = step.Aggregation switch
+            {
+                Aggregation.Max => float.NegativeInfinity,
+                Aggregation.Min => float.PositiveInfinity,
+                Aggregation.Sum => step.Bias,
+                _ => 0
+            };
             int end = step.Offset + step.Length;
             for (int j = step.Offset; j < end; j++)
             {
                 var link = _links[j];
                 float value = link.Source < InputCount ? input[link.Source] : _values[link.Source - InputCount];
-                sum += value * link.Weight;
+                float weighted = value * link.Weight;
+                combined = step.Aggregation switch
+                {
+                    Aggregation.Max => Math.Max(combined, weighted),
+                    Aggregation.Min => Math.Min(combined, weighted),
+                    _ => combined + weighted
+                };
             }
-            // Prevent overflow for arbitrarily deep graphs. Same semantics for all evaluations.
-            sum = Math.Clamp(sum, -32f, 32f);
+            if (step.Aggregation == Aggregation.Mean) combined /= step.Length;
+            if (step.Aggregation != Aggregation.Sum) combined += step.Bias;
+            // Prevent overflow for arbitrarily deep graphs.
+            float z = Math.Clamp(combined, -32f, 32f);
             _values[i] = step.Activation switch
             {
-                Activation.Tanh => MathF.Tanh(sum),
-                Activation.Relu => Math.Max(0, sum),
-                _ => sum
+                Activation.Tanh => MathF.Tanh(z),
+                Activation.Relu => Math.Max(0, z),
+                Activation.LeakyRelu => z < 0 ? 0.1f * z : z,
+                Activation.Softsign => z / (1 + Math.Abs(z)),
+                Activation.Sigmoid => 1 / (1 + MathF.Exp(-z)),
+                _ => z
             };
         }
         for (int digit = 0; digit < Genome.Classes; digit++) logits[digit] = _values[_outputs[digit]];

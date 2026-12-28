@@ -1,10 +1,13 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace Mnist.Core;
 
-public enum Activation { Linear, Tanh, Relu }
+public enum Activation { Linear, Tanh, Relu, LeakyRelu, Softsign, Sigmoid }
+public enum Aggregation { Sum, Mean, Max, Min }
 public readonly record struct Link(int Source, float Weight);
-public sealed record Neuron(int Id, float Bias, Activation Activation, ImmutableArray<Link> Inputs);
+public sealed record Neuron(int Id, float Bias, Activation Activation, ImmutableArray<Link> Inputs,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] Aggregation Aggregation = Aggregation.Sum);
 
 // Pixels use IDs [0, InputCount), ten output IDs follow. Hidden IDs are stable
 // within a genome. Hidden nodes appear in topological order, then ten sinks.
@@ -24,11 +27,11 @@ public sealed record Genome(int InputCount, int NextId, ImmutableArray<Neuron> N
         for (int i = 0; i < Nodes.Length; i++)
         {
             Neuron node = Nodes[i] ?? throw new InvalidDataException("Missing neuron.");
-            if (!Enum.IsDefined(node.Activation) || !float.IsFinite(node.Bias) || Math.Abs(node.Bias) > 8 ||
+            if (!Enum.IsDefined(node.Activation) || !Enum.IsDefined(node.Aggregation) || !float.IsFinite(node.Bias) || Math.Abs(node.Bias) > 8 ||
                 node.Inputs.IsDefaultOrEmpty)
                 throw new InvalidDataException("Invalid neuron.");
             bool output = i >= HiddenCount;
-            if (output ? node.Id != InputCount + i - HiddenCount || node.Activation != Activation.Linear
+            if (output ? node.Id != InputCount + i - HiddenCount || (node.Activation != Activation.Linear || node.Aggregation != Aggregation.Sum)
                        : node.Id < InputCount + Classes || node.Id >= NextId)
                 throw new InvalidDataException("Invalid neuron ID or output order.");
             if (!ids.Add(node.Id)) throw new InvalidDataException("Duplicate neuron ID.");
@@ -58,12 +61,18 @@ public sealed record GraphLimits(int InitialFanIn = 8, int MaxHidden = 128, int 
 }
 
 public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeightStep = 0.8f,
-    int WeightEditDivisor = 12, float StructureRate = 0.65f)
+    int WeightEditDivisor = 12, float StructureRate = 0.65f,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Activation? HiddenActivation = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ExtendedActivations = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] Aggregation HiddenAggregation = Aggregation.Sum,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool EvolveAggregation = false)
 {
     public static MutationSettings Default { get; } = new();
     public void Validate()
     {
-        if (!float.IsFinite(WeightStep) || WeightStep <= 0 || WeightStep > 8 ||
+        if ((HiddenActivation is Activation activation && !Enum.IsDefined(activation)) || !Enum.IsDefined(HiddenAggregation) ||
+            (HiddenActivation.HasValue && ExtendedActivations) || (EvolveAggregation && HiddenAggregation != Aggregation.Sum) ||
+            !float.IsFinite(WeightStep) || WeightStep <= 0 || WeightStep > 8 ||
             !float.IsFinite(LargeWeightStep) || LargeWeightStep < WeightStep || LargeWeightStep > 8 ||
             WeightEditDivisor < 1 || WeightEditDivisor > 1024 ||
             !float.IsFinite(StructureRate) || StructureRate < 0 || StructureRate > 1)
@@ -140,15 +149,15 @@ public static class GenomeEvolution
                     break;
                 case 2 when hiddenCount < limits.MaxHidden && count < limits.MaxLinks:
                 {
-                    // Split a link by inserting an identity node before its target.
+                    // Insert a neuron before its target. Default mode inserts an identity; fixed nonlinear mode inserts its chosen activation.
                     // Outputs remain sinks even when the target is an output.
                     int j = random.Next(node.Inputs.Length);
                     Link link = node.Inputs[j];
                     int id = checked(nextId++);
                     int insertAt = Math.Min(index, hiddenCount);
                     nodes[index] = node with { Inputs = node.Inputs.SetItem(j, new Link(id, link.Weight)) };
-                    nodes.Insert(insertAt, new Neuron(id, 0, Activation.Linear,
-                        ImmutableArray.Create(new Link(link.Source, 1))));
+                    nodes.Insert(insertAt, new Neuron(id, 0, settings.HiddenActivation ?? Activation.Linear,
+                        ImmutableArray.Create(new Link(link.Source, 1)), settings.HiddenAggregation));
                     break;
                 }
                 case 3 when hiddenCount > 0:
@@ -169,7 +178,15 @@ public static class GenomeEvolution
                 case 4 when hiddenCount > 0:
                 {
                     int i = random.Next(hiddenCount);
-                    nodes[i] = nodes[i] with { Activation = (Activation)random.Next(3) };
+                    // Choose one neuron property to evolve. The default retains the historical
+                    // random sequence and allowed activation set.
+                    if (settings.EvolveAggregation && random.Unit() < 0.5f)
+                        nodes[i] = nodes[i] with { Aggregation = (Aggregation)random.Next(4) };
+                    else
+                    {
+                        var activation = (Activation)random.Next(settings.ExtendedActivations ? 6 : 3);
+                        nodes[i] = nodes[i] with { Activation = settings.HiddenActivation ?? activation };
+                    }
                     break;
                 }
             }
