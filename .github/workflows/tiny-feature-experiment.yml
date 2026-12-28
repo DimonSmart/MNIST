@@ -1,0 +1,131 @@
+name: MNIST tiny learned-feature and distillation study
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-tiny-features-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-tiny-features-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install numpy==2.2.6 matplotlib==3.10.3
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Real-data direct and distilled smoke
+        run: |
+          python experiments/learned_head.py
+          python experiments/learned_features.py --resolution 14 --architecture wide --threads 4 --smoke --out runs/tiny-preflight-teacher
+          python experiments/learned_features.py --resolution 14 --architecture tiny5 --threads 4 --smoke --out runs/tiny-preflight-direct
+          python experiments/learned_features.py --resolution 14 --architecture tiny5 --threads 4 --teacher runs/tiny-preflight-teacher/encoder-best.pt --smoke --out runs/tiny-preflight-distilled
+          python - <<'PY'
+          import json, pathlib
+          for mode, directory in [('direct','tiny-preflight-direct'),('distill','tiny-preflight-distilled')]:
+              root=pathlib.Path('runs')/directory
+              s=json.loads((root/'summary.json').read_text())
+              assert s['status']=='validation-only' and len(s['results'])==5
+              assert s['training_mode']==mode and s['train_count']==2400 and s['validation_count']==600
+              assert s['results'][0]['total_trainable_params_used']<5000
+              assert all(r['official_test'] is None for r in s['results'])
+              assert bool(s['teacher_sha256']) == (mode=='distill')
+              assert (root/'genetic-k8'/'population.npz').exists() and (root/'encoder-best.pt').exists()
+              assert (root/'head-comparison.png').exists() and (root/'encoder-learning.png').exists()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tiny-preflight
+          path: |
+            runs/tiny-preflight-direct/
+            runs/tiny-preflight-distilled/
+          retention-days: 7
+
+  research:
+    needs: preflight
+    name: ${{ matrix.arch }}-${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      OMP_NUM_THREADS: '4'
+      MKL_NUM_THREADS: '4'
+      OPENBLAS_NUM_THREADS: '2'
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        arch: [tiny5, tiny10, tiny20]
+        mode: [direct, distill]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install numpy==2.2.6 matplotlib==3.10.3
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Download exact frozen wide-14 teacher checkpoint
+        if: matrix.mode == 'distill'
+        uses: actions/download-artifact@v4
+        with:
+          name: learned-feature-downsample14-wide-seed98765
+          run-id: 52365566600
+          repository: DimonSmart/MNIST
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/teacher-source
+      - name: Train tiny encoder; compare five frozen readouts
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          args=(--resolution 14 --architecture "$ARCH" --seed 98765 --epochs 48 --batch 128 --gen 8000 --threads 4 --out runs/tiny-study)
+          if [ "$MODE" = distill ]; then
+            mapfile -t matches < <(find runs/teacher-source -type f -name encoder-best.pt)
+            [ "${#matches[@]}" -eq 1 ]
+            args+=(--teacher "${matches[0]}")
+          fi
+          python experiments/learned_features.py "${args[@]}" | tee runs/tiny-console.log
+      - name: Verify five prespecified official-test results
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, pathlib
+          s=json.loads(pathlib.Path('runs/tiny-study/summary.json').read_text())
+          assert s['status']=='complete' and s['train_count']==50000 and s['validation_count']==10000
+          assert s['architecture']==os.environ['ARCH'] and s['training_mode']==os.environ['MODE']
+          assert len(s['results'])==5 and all(r['official_test']['samples']==10000 for r in s['results'])
+          print('| Readout | Validation accuracy | Official accuracy | Macro F1 | Head links | Total parameters | Theoretical total MACs/image |')
+          print('|---|---:|---:|---:|---:|---:|---:|')
+          for r in s['results']:
+              print(f"| {r['model']} | {r['validation']['accuracy']:.2%} | {r['official_test']['accuracy']:.2%} | {r['official_test']['f1']:.2%} | {r['head_connections']:,} | {r['total_trainable_params_used']:,} | {r['theoretical_total_macs_per_image']:,} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tiny-feature-${{ matrix.arch }}-${{ matrix.mode }}
+          path: |
+            runs/tiny-study/
+            runs/tiny-console.log
+          retention-days: 7

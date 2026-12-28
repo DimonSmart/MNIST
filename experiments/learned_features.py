@@ -33,6 +33,7 @@ TEST = (
     ("t10k-labels-idx1-ubyte.gz", "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"),
 )
 MIRROR = "https://storage.googleapis.com/cvdf-datasets/mnist/"
+TINY_ARCH = {"tiny5": ((6, 10, 12), 24), "tiny10": ((8, 16, 24), 24), "tiny20": ((12, 24, 32), 32)}
 
 
 def load_idx(root, spec, download=False):
@@ -93,14 +94,24 @@ def tensor_pixels(x, resolution):
 class Encoder(nn.Module):
     def __init__(self, resolution, architecture):
         super().__init__()
-        channels, dimension = ((24, 48, 64), 64) if architecture == "wide" else ((12, 24, 32), 32)
-        a, b, c = channels
-        self.conv = nn.Sequential(
-            nn.Conv2d(1, a, 5, padding=2, bias=False), nn.BatchNorm2d(a), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(a, b, 3, padding=1, bias=False), nn.BatchNorm2d(b), nn.ReLU(), nn.MaxPool2d(2),
-            nn.Conv2d(b, c, 3, padding=1, bias=False), nn.BatchNorm2d(c), nn.ReLU(),
-            nn.Conv2d(c, c, 3, padding=1, bias=False), nn.BatchNorm2d(c), nn.ReLU(),
-        )
+        if architecture in TINY_ARCH:
+            if resolution != 14:
+                raise ValueError("Prespecified tiny architecture requires 14x14")
+            (a, b, c), dimension = TINY_ARCH[architecture]
+            self.conv = nn.Sequential(
+                nn.Conv2d(1, a, 3, padding=1, bias=False), nn.BatchNorm2d(a), nn.ReLU(), nn.MaxPool2d(2),
+                nn.Conv2d(a, b, 3, padding=1, bias=False), nn.BatchNorm2d(b), nn.ReLU(), nn.MaxPool2d(2),
+                nn.Conv2d(b, c, 3, padding=1, bias=False), nn.BatchNorm2d(c), nn.ReLU(),
+            )
+        else:
+            channels, dimension = ((24, 48, 64), 64) if architecture == "wide" else ((12, 24, 32), 32)
+            a, b, c = channels
+            self.conv = nn.Sequential(
+                nn.Conv2d(1, a, 5, padding=2, bias=False), nn.BatchNorm2d(a), nn.ReLU(), nn.MaxPool2d(2),
+                nn.Conv2d(a, b, 3, padding=1, bias=False), nn.BatchNorm2d(b), nn.ReLU(), nn.MaxPool2d(2),
+                nn.Conv2d(b, c, 3, padding=1, bias=False), nn.BatchNorm2d(c), nn.ReLU(),
+                nn.Conv2d(c, c, 3, padding=1, bias=False), nn.BatchNorm2d(c), nn.ReLU(),
+            )
         self.proj = nn.Sequential(nn.Flatten(), nn.Linear(c*(resolution//4)**2, dimension), nn.ReLU())
         self.dimension = dimension
 
@@ -157,10 +168,10 @@ def save_json(obj, path):
 
 def write_csv(rows, path):
     with path.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0].keys()); writer.writeheader(); writer.writerows(rows)
+        writer = csv.DictWriter(stream, fieldnames=list(dict.fromkeys(k for row in rows for k in row))); writer.writeheader(); writer.writerows(rows)
 
 
-def train_cnn(model, x, y, vx, vy, args, folder, split_hash):
+def train_cnn(model, x, y, vx, vy, args, folder, split_hash, teacher=None, teacher_sha=None):
     model.to(memory_format=torch.channels_last)
     opt = torch.optim.AdamW(model.parameters(), lr=.002, weight_decay=.0002)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs, eta_min=.00008)
@@ -169,6 +180,8 @@ def train_cnn(model, x, y, vx, vy, args, folder, split_hash):
     start_epoch = 0
     config = dict(seed=args.seed, resolution=args.resolution, architecture=args.architecture,
                   epochs=args.epochs, train_count=len(x), validation_count=len(vx), split=split_hash)
+    if teacher is not None:
+        config.update(distill_teacher_sha256=teacher_sha, distill_temperature=3.0, distill_alpha=.5)
     checkpoint = folder / "encoder-latest.pt"
     if args.resume and checkpoint.exists():
         state = torch.load(checkpoint, weights_only=False, map_location="cpu")
@@ -182,6 +195,7 @@ def train_cnn(model, x, y, vx, vy, args, folder, split_hash):
         model.train()
         order = torch.randperm(len(x))
         total_loss = 0.
+        total_objective = 0.
         correct = 0
         start = time.perf_counter()
         for ids in order.split(args.batch):
@@ -189,13 +203,25 @@ def train_cnn(model, x, y, vx, vy, args, folder, split_hash):
             target = train_labels[ids]
             opt.zero_grad(set_to_none=True)
             logits = model(inp)
-            loss = F.cross_entropy(logits, target)
+            hard_loss = F.cross_entropy(logits, target)
+            if teacher is not None:
+                # The teacher's logits are evaluated only for augmented
+                # training inputs. Teacher weights remain frozen throughout.
+                with torch.no_grad():
+                    teacher_logits = teacher(inp)
+                temperature, alpha = 3.0, .5
+                distill_loss = F.kl_div(F.log_softmax(logits/temperature, dim=1),
+                                       F.softmax(teacher_logits/temperature, dim=1), reduction="batchmean")
+                loss = (1-alpha)*hard_loss + alpha*temperature**2*distill_loss
+            else:
+                loss = hard_loss
             loss.backward()
             opt.step()
-            total_loss += loss.item()*len(ids)
+            total_loss += hard_loss.item()*len(ids)
+            total_objective += loss.item()*len(ids)
             correct += (logits.detach().argmax(1)==target).sum().item()
         vm = metrics(predict(model, vx), vy)
-        history.append(dict(epoch=epoch, train_accuracy=correct/len(x), train_loss=total_loss/len(x),
+        history.append(dict(epoch=epoch, train_accuracy=correct/len(x), train_loss=total_loss/len(x), train_objective=total_objective/len(x),
                             validation_accuracy=vm["accuracy"], validation_f1=vm["f1"], validation_loss=vm["loss"],
                             seconds=time.perf_counter()-start, learning_rate=opt.param_groups[0]["lr"]))
         score = (vm["accuracy"], -vm["loss"])
@@ -273,7 +299,8 @@ def head_metrics(raw_features, labels, weight, bias):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--resolution", type=int, choices=[14,28], default=28)
-    parser.add_argument("--architecture", choices=["wide","compact"], default="wide")
+    parser.add_argument("--architecture", choices=["wide","compact",*TINY_ARCH], default="wide")
+    parser.add_argument("--teacher", type=Path, help="frozen wide-14 encoder/head checkpoint for distillation")
     parser.add_argument("--seed", type=int, default=98765)
     parser.add_argument("--epochs", type=int, default=32)
     parser.add_argument("--batch", type=int, default=128)
@@ -303,7 +330,32 @@ def main():
     x, y = tensor_pixels(pixels[train_ids], args.resolution), labels[train_ids]
     vx, vy = tensor_pixels(pixels[val_ids], args.resolution), labels[val_ids]
     model = CNN(args.resolution, args.architecture)
-    best_epoch, cnn_val, history = train_cnn(model,x,y,vx,vy,args,folder,split_hash)
+    teacher=teacher_sha=teacher_info=None
+    if args.teacher is not None:
+        if args.resolution != 14 or args.architecture not in TINY_ARCH:
+            raise ValueError("Distillation is prespecified for tiny 14x14 cases")
+        checkpoint_path=args.teacher.resolve()
+        teacher_sha=hashlib.sha256(checkpoint_path.read_bytes()).hexdigest()
+        state=torch.load(checkpoint_path, weights_only=False, map_location="cpu")
+        teacher_cfg=state["config"]
+        expected=dict(seed=args.seed, resolution=14, architecture="wide",
+                      train_count=len(x), validation_count=len(vx), split=split_hash)
+        for key,value in expected.items():
+            if teacher_cfg.get(key)!=value:
+                raise ValueError(f"Teacher differs from student training split/config: {key}")
+        if not args.smoke and teacher_cfg.get("epochs")!=32:
+            raise ValueError("Expected the prespecified frozen 32-epoch wide teacher")
+        # Do not consume the student's random training stream while creating
+        # and restoring teacher parameters.
+        rng_state=torch.random.get_rng_state()
+        teacher=CNN(14,"wide").to(memory_format=torch.channels_last)
+        teacher.load_state_dict(state["model"])
+        teacher.eval().requires_grad_(False)
+        torch.random.set_rng_state(rng_state)
+        teacher_info=dict(config=teacher_cfg, selected_epoch=state["epoch"], validation=state["validation"])
+        print(f"Frozen teacher sha256={teacher_sha} validation={state['validation']['accuracy']:.5f}",flush=True)
+    best_epoch, cnn_val, history = train_cnn(model,x,y,vx,vy,args,folder,split_hash,teacher,teacher_sha)
+    del teacher
     # Feature encoder is frozen now. Reuse its embedding for every head.
     train_features, val_features = predict(model.encoder,x), predict(model.encoder,vx)
     mu = train_features.mean(axis=0, dtype=np.float64).astype(np.float32)
@@ -352,6 +404,8 @@ def main():
         results.append(row)
         print(f"validation {name}: acc={val['accuracy']:.5f} f1={val['f1']:.5f} head_links={links} total_params={row['total_trainable_params_used']}",flush=True)
     summary=dict(status="validation-only", seed=args.seed,resolution=args.resolution,architecture=args.architecture,
+        training_mode="distill" if teacher_sha else "direct", teacher_sha256=teacher_sha, teacher=teacher_info,
+        distill_temperature=3.0 if teacher_sha else None, distill_alpha=.5 if teacher_sha else None,
         dimension=dimension,train_count=len(x),validation_count=len(vx),split_sha256=split_hash,
         train_file_sha256=[sha for _,sha in TRAIN],best_cnn_epoch=best_epoch, cnn_validation=cnn_val,
         threads=args.threads, torch_version=torch.__version__,cnn_epochs=args.epochs,genetic_generations=args.gen,
