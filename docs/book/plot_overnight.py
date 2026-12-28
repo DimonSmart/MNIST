@@ -13,8 +13,9 @@ plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':
 colors=['#238b8b','#d28b36','#4c6b99','#9272aa']
 def read(n):return json.loads((p/n).read_text())
 def rows(run):
-    vals=read(f'evidence-1950-{run}.json')
-    for f in sorted(p.glob('evidence-20*.json')):
+    file=p/f'evidence-1950-{run}.json'
+    vals=json.loads(file.read_text()) if file.exists() else []
+    for f in sorted(p.glob('evidence-[0-9][0-9][0-9][0-9].json')):
         vals.extend(x for x in json.loads(f.read_text()) if x.get('run')==run)
     return list({x['job']:x for x in vals}.values())
 def save(fig,n):
@@ -99,3 +100,59 @@ for i,(k,v) in enumerate(sorted(g.items())):
 ax.set_yticks(range(len(g)),[k.replace('r14-','14×14 ').replace('r28-','28×28 ').replace('-b','; batch ').replace('sigmoid-fan24','Sigmoid fan-in 24') for k in sorted(g)]);ax.set_xlim(83,91);ax.set_xlabel('Validation accuracy (%)')
 ax.set_title('50,000 training images: 10,000-generation screen',fontweight='bold')
 save(fig,'21-overnight-full-data.png')
+# Proportional capacity conditions. Equal validation budget; actual graph size.
+items=[]
+for res in [14,28]:
+    v=[x for x in pairs if x['reference_case']=='fanin-24-hidden-512' and x['generations']=='10000']
+    items.append((f'{res}×{res} original',[float(x[f'accuracy_{res}'])*100 for x in v],[int(x[f'links_{res}']) for x in v]))
+for variant,label in [('capacity-only','28×28 caps only'),('scaled-start','28×28 scaled start'),('scaled-penalty','28×28 low penalty'),('scaled-linear','28×28 linear')]:
+    v=[x['results'][0]['data']['evolvedGraph'] for x in rows(52382859737) if x['name'].startswith('screen ') and variant in x['name']]
+    items.append((label,[x['validation']['accuracy']*100 for x in v],[x['activeLinks'] for x in v]))
+fig,axs=plt.subplots(1,2,figsize=(10,4.1))
+for k,ax in enumerate(axs):
+    for i,(name,acc,links) in enumerate(items):
+        vals=acc if k==0 else links;c=colors[0] if i<2 else colors[2]
+        ax.scatter(vals,[i-.08,i+.08],c='#213b56',s=24,zorder=3)
+        ax.scatter(np.mean(vals),i,c=c,marker='D',s=65,zorder=4)
+        ax.plot([min(vals),max(vals)],[i,i],c=c,lw=2,alpha=.6)
+    ax.set_yticks(range(len(items)),[x[0] for x in items] if k==0 else [])
+    ax.invert_yaxis();ax.set_xlabel('Validation accuracy (%)' if k==0 else 'Actual active connections')
+axs[0].set_xlim(84,91);axs[1].set_xlim(180,530)
+fig.suptitle('Equal vs proportional capacity: 10,000 generations',fontweight='bold')
+save(fig,'24-overnight-proportional.png')
+# Official full-data and small split matches after preprocessing.
+selected=[x for x in rows(52365245869) if x['name'].startswith('official ')]
+order=['long-small-raw-14-45678','long-small-deskew-hog-14-45678','long-small-deskew-hog-14-98765','long-full-raw-14-98765','long-full-deskew-hog-14-98765']
+labels=['Raw / 6k, seed B','Deskew+HOG / 6k, seed B','Deskew+HOG / 6k, seed A','Raw / 50k, seed A','Deskew+HOG / 50k, seed A']
+fig,axs=plt.subplots(1,2,figsize=(10.2,4.3))
+for i,(k,label) in enumerate(zip(order,labels)):
+    d=next(x['results'][0]['data'] for x in selected if k in x['name'])
+    c=colors[0] if 'hog' in k else colors[2]
+    axs[0].scatter(100*d['evolvedGraph']['test']['accuracy'],i,c=c,s=62)
+    axs[0].scatter(100*d['denseBaseline']['test']['accuracy'],i,facecolors='none',edgecolors=c,s=65)
+    a=d['inputPipelineMsPerImage']*1000;b=d['evolvedGraph']['inferenceMsPerImage']*1000
+    axs[1].barh(i,a,color=colors[1],label='Preprocessing' if i==0 else None)
+    axs[1].barh(i,b,left=a,color=c,label='Graph inference' if i==0 else None)
+    axs[1].text(a+b+.3,i,f"{d['evolvedGraph']['activeLinks']} edges",va='center',fontsize=8)
+axs[0].scatter([],[],c='#213b56',label='Evolved graph');axs[0].scatter([],[],facecolors='none',edgecolors='#213b56',label='Dense MLP')
+for i,ax in enumerate(axs):
+    ax.set_yticks(range(len(labels)),labels if i==0 else []);ax.invert_yaxis();ax.legend(fontsize=8,loc='lower right')
+axs[0].set_xlabel('Official test accuracy (%)');axs[0].set_xlim(86,100);axs[1].set_xlabel('CPU time per image (µs)');axs[1].set_xlim(0,55)
+fig.suptitle('Deterministic features: accuracy and processing cost',fontweight='bold')
+save(fig,'25-overnight-preprocess-test.png')
+# Genetic tuning: two seeds across 19 configurations; preserve distinct resolutions.
+g=defaultdict(list)
+for row in rows(52365247939):
+    for r in row['results']:
+        if r['label']=='FINAL_GENETIC_SUMMARY' and r['data']['phase']=='screen':
+            d=r['data'];g[(d['case']['resolution'],d['case']['name'])].append((100*d['summary']['evolvedGraph']['validation']['accuracy'],d['summary']['evolvedGraph']['activeLinks']))
+fig,axs=plt.subplots(1,2,figsize=(10.4,6.1),sharex=True)
+for res,ax in zip([14,28],axs):
+    v=sorted([(k[1],x) for k,x in g.items() if k[0]==res],key=lambda t:np.mean([p[0] for p in t[1]]))
+    for i,(name,vals) in enumerate(v):
+        xs=[x[0] for x in vals];c=colors[0] if name=='control' else colors[2]
+        ax.scatter(xs,[i-.08,i+.08],color='#213b56',s=19)
+        ax.scatter(np.mean(xs),i,color=c,marker='D',s=45)
+    ax.set_yticks(range(len(v)),[name for name,_ in v]);ax.set_xlabel('Validation accuracy (%)');ax.set_title(f'{res}×{res}');ax.set_xlim(80,92)
+fig.suptitle('Genetic algorithm settings, 10,000 generations and two seeds',fontweight='bold')
+save(fig,'26-overnight-genetic-screen.png')
