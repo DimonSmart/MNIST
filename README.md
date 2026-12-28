@@ -1,0 +1,61 @@
+# MNIST — evolving sparse neural graphs
+
+An experiment in evolving the **structure** of a digit recognizer: individually connected neurons, arbitrary upstream connections and variable fan-in, not predefined hidden layers. Genetic search changes weights, biases, activation functions, links and hidden neurons. The graph has ten classifier outputs and grows from minimal topology.
+
+The goal is to investigate accuracy **versus active computation**, not assume that evolutionary search is better than gradient descent. The runner trains an ordinary dense ReLU MLP baseline on the same split and compares it with the evolved graph. The prior .NET Framework 4.5.2 project, including its dataset and TSM example, is preserved under `legacy/`.
+
+## Run locally
+
+Requires the .NET 10 SDK. Windows, Linux and macOS: from the repository root,
+
+```bash
+dotnet run -c Release --project src/Mnist.Cli -- train --output runs/first --generations 1000 --workers 0 --download-test
+```
+
+The train images and labels already exist in `legacy/Mnist/`. The optional explicit download fetches the canonical 10,000-image MNIST test set from the Google mirror and checks SHA-256. It is not used by evolution or model selection. No test metrics are claimed without those exact files. Download can be done at the end of training, so an offline machine can complete training and validation. If needed, put the two unmodified official gzip files in `data/test` or use `--test-dir PATH`. No GPU is required.
+
+The console shows every generation: batch training accuracy, champion validation accuracy, macro-precision, macro-recall, macro-F1, adjacent MLP baseline validation metrics, active nodes/links, and generation time. Each digit has its own precision/recall/F1 in the checkpoint and final test report. Classes with zero predicted/actual support use zero for undefined precision/recall. The macro average gives every digit equal importance; overall accuracy is reported separately.
+
+### Pause, continue, and share results
+
+Press **Ctrl+C**: the runner discards any incomplete generation and saves the last completed state. Every 100 completed generations or 60 elapsed seconds (whichever is reached first at a generation boundary), and on normal exit/cancellation, it atomically replaces the checkpoint and results archive.
+
+```bash
+dotnet run -c Release --project src/Mnist.Cli -- resume --output runs/first --generations 5000 --workers 0 --download-test
+```
+
+The target generation is absolute, not additional. Resume reads the saved training settings and checksum; worker count, save intervals and final target can change. If the original files were moved, supply `--data-dir PATH` again; a changed dataset is rejected. Re-selecting parameters after looking at official test results invalidates an unbiased comparison; use `--validation-only` for interim runs and report test only after fixing your final protocol.
+
+Send **`runs/first/result.zip`** for analysis, even during a long run after a checkpoint. It contains:
+- `checkpoint.json`: the complete next population, selected graph, baseline, settings, per-generation seed basis, metrics and progress. Sufficient to resume.
+- `best.json`: champion and validation metrics.
+- `baseline.json`: trained dense baseline, selected using validation.
+- `progress.csv`: trajectory including macro P/R/F1, size, baseline and time.
+- `summary.json`: machine-readable config, data hashes, runtime and quality/complexity/timing; official test metrics and per-class data only when verified.
+
+The ZIP and checkpoint are atomically replaced in the output directory. In case of power loss, the most recent complete checkpoint is authoritative. A lock prevents two processes from modifying the same run. Baseline training is done once; if interrupted before its initial checkpoint, resume repeats it deterministically. No external service or cloud is necessary for inference and training.
+
+### Experiment controls
+
+- `--seed 12345 --resolution 14 --train-count 10000 --validation-count 2000`: reproducible disjoint stratified partition. Use `--resolution 28 --train-count 55000 --validation-count 5000` for full-resolution, full training/validation.
+- `--population 128 --batch-size 1000 --initial-fan-in 8 --max-hidden 128 --max-links 2048 --link-penalty 0.0001`: pure evolutionary search. All candidates share the same batch per generation; selection uses evolving training cross-entropy, retained champion is chosen by validation cross-entropy + link cost, not by test accuracy.
+- `--baseline-hidden 32 --baseline-epochs 8`: conventional gradient-trained MLP, or zero hidden for softmax logistic classifier.
+- `--workers 0` uses available logical CPU cores; 1 is sequential. Try 4 or 8 and compare. `--checkpoint-every 100 --checkpoint-seconds 60` control periodic snapshots.
+
+Seed streams are deterministic per generation, fitness workers evaluate isolated state without random draws, and the same population/data produces identical scores and ranking across worker counts. Changing resolution or search settings requires a new run directory. The experiment is pure evolutionary optimization of graph topology **and weights**; hybrid weight learning is a separately testable idea, not silently used in the evolved model.
+
+## External reference
+
+[Kaggle Digit Recognizer](https://www.kaggle.com/competitions/digit-recognizer/data) uses a separate 28,000-image test set and accuracy as its competition metric. A [published notebook author's report](https://www.kaggle.com/competitions/digit-recognizer/discussion/523227) gives **99.50%** public accuracy for a CNN. We display this as an external orientation only, not a verified leaderboard rank or a directly comparable test result; precision, recall and F1 were not published there. The adjacent local MLP uses the same split/resolution as the evolved graph, so all four metrics are directly comparable. Published and local training budgets are not equal.
+
+## Development
+
+```bash
+dotnet build Mnist.slnx -c Release
+dotnet test Mnist.slnx -c Release --no-build
+dotnet run -c Release --project src/Mnist.Cli -- benchmark --population 128 --train-count 3000 --validation-count 500 --batch-size 2000 --workers 4
+```
+
+Source: `src/Mnist.Core` graph, genetic search, data, metrics, baseline, checkpoints; `src/Mnist.Cli` command line and results; `tests/Mnist.Tests` correctness/reproducibility. IDD project intent: `.idd/intent/`. Existing code in `legacy/` remains available for archaeology, not used by the new solution.
+
+See [initial experiments](docs/evaluations/first-modern-run.md) for actual measured results and limitations.

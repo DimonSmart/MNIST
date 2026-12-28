@@ -1,0 +1,3 @@
+Sent actual SIGINT after observing saved generation 5
+Paused status and portable checkpoint verified: completed 5 resuming to 25
+Actual resumed vs uninterrupted: 25 generations; exact population, champion, scores and metrics equal despite workers 2→4 vs 1. Zip valid. Test deliberately excluded.
