@@ -1,0 +1,104 @@
+name: MNIST long deterministic feature trials
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-hog-long-*'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Real widened HOG smoke
+        run: |
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          dotnet "$cli" train --features deskew-hog --output /tmp/hog-smoke --resolution 14 --train-count 100 --validation-count 50 --batch-size 30 --population 8 --generations 2 --seed 98765 --initial-fan-in 32 --max-hidden 2048 --max-links 8192 --max-fan-in 96 --link-penalty 0.000025 --validation-only
+          dotnet "$cli" resume --output /tmp/hog-smoke --generations 3 --validation-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hog-long-cli
+          retention-days: 7
+          path: src/Mnist.Cli/bin/Release/net10.0/
+  experiment:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 275
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case:
+          - {id: "base-resume-98765", seed: 98765, restore: true, gen: 1000000, hours: 4, initial: 8, hidden: 512, links: 2048, fanin: 24, penalty: 0.0001}
+          - {id: "base-fresh-45678", seed: 45678, restore: false, gen: 1000000, hours: 4, initial: 8, hidden: 512, links: 2048, fanin: 24, penalty: 0.0001}
+          - {id: "wide-98765", seed: 98765, restore: false, gen: 100000, hours: 1.5, initial: 32, hidden: 2048, links: 8192, fanin: 96, penalty: 0.000025}
+          - {id: "wide-45678", seed: 45678, restore: false, gen: 100000, hours: 1.5, initial: 32, hidden: 2048, links: 8192, fanin: 96, penalty: 0.000025}
+    name: ${{ matrix.case.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: hog-long-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - uses: actions/download-artifact@v4
+        if: matrix.case.restore
+        with:
+          name: long-full-deskew-hog-14-98765
+          github-token: ${{ github.token }}
+          run-id: 52365245869
+          path: runs/previous
+      - name: Run bounded evolution, preserving checkpoints
+        env:
+          RESTORE: ${{ matrix.case.restore }}
+          SEED: ${{ matrix.case.seed }}
+          GEN: ${{ matrix.case.gen }}
+          HOURS: ${{ matrix.case.hours }}
+          INITIAL: ${{ matrix.case.initial }}
+          HIDDEN: ${{ matrix.case.hidden }}
+          LINKS: ${{ matrix.case.links }}
+          FANIN: ${{ matrix.case.fanin }}
+          PENALTY: ${{ matrix.case.penalty }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/long
+          cli=src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll
+          common=(--output runs/long --generations "$GEN" --hours "$HOURS" --workers 0 --report-every 1000 --checkpoint-every 5000 --checkpoint-seconds 120 --validation-only)
+          if [ "$RESTORE" = true ]; then
+              mapfile -t archives < <(find runs/previous -type f -name result.zip)
+              test "${#archives[@]}" -eq 1
+              unzip -q "${archives[0]}" -d runs/long
+              python3 - <<'PY'
+          import json
+          s=json.load(open("runs/long/summary.json"))
+          assert s["completedGenerations"]==20000 and s["status"]=="complete-validation-only"
+          c=s["config"]
+          assert c["seed"]==98765 and c["features"]=="DeskewHog" and c["trainCount"]==50000 and c["validationCount"]==10000
+          assert c["limits"]=={"initialFanIn":8,"maxHidden":512,"maxLinks":2048,"maxFanIn":24}
+          PY
+              dotnet "$cli" resume "${common[@]}" | tee runs/long/console.log
+          else
+              dotnet "$cli" train --features deskew-hog --resolution 14 --seed "$SEED" --train-count 50000 --validation-count 10000 --population 96 --batch-size 750 --initial-fan-in "$INITIAL" --max-hidden "$HIDDEN" --max-links "$LINKS" --max-fan-in "$FANIN" --link-penalty "$PENALTY" --activation sigmoid --aggregation sum --weight-step 0.08 --large-weight-step 0.28 "${common[@]}" | tee runs/long/console.log
+          fi
+          echo "FINAL_HOG_LONG_VALIDATION $(cat runs/long/summary.json)"
+      - name: Score frozen resulting graph
+        run: |
+          set -euo pipefail
+          gen=$(python3 -c 'import json; print(json.load(open("runs/long/summary.json"))["completedGenerations"])')
+          dotnet src/Mnist.Cli/bin/Release/net10.0/Mnist.Cli.dll resume --output runs/long --generations "$gen" --download-test | tee runs/long/test-console.log
+          echo "FINAL_HOG_LONG_SUMMARY $(cat runs/long/summary.json)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hog-long-${{ matrix.case.id }}
+          retention-days: 7
+          path: runs/long/
