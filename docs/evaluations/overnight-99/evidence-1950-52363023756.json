@@ -1,0 +1,227 @@
+[
+  {
+    "run": 52363023756,
+    "job": 161959558950,
+    "name": "continue-fanin-96-hidden-512-98765",
+    "results": [
+      {
+        "label": "FINAL_RESOLUTION_SUMMARY",
+        "data": {
+          "id": "continue-fanin-96-hidden-512-98765",
+          "phase": "continue",
+          "family": "continuation",
+          "reference_case": "fanin-96-hidden-512",
+          "config": {
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 96
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "status": "complete-validation-only",
+          "generations": 100000,
+          "wall": 2002.4033547000001,
+          "evolvedGraph": {
+            "validation": {
+              "accuracy": 0.873,
+              "macroPrecision": 0.8721932080884987,
+              "macroRecall": 0.8710644345330951,
+              "macroF1": 0.8712965902385148,
+              "loss": 0.4244208787532052,
+              "samples": 1000
+            },
+            "test": null,
+            "activeNeurons": 14,
+            "activeLinks": 335,
+            "trainingSeconds": 1999.72105889999,
+            "inferenceMsPerImage": null
+          },
+          "denseBaseline": {
+            "validation": {
+              "accuracy": 0.923,
+              "macroPrecision": 0.9235457994321006,
+              "macroRecall": 0.922401646117318,
+              "macroF1": 0.9224780235041665,
+              "loss": 0.2926658625706865,
+              "samples": 1000
+            },
+            "test": null,
+            "activeNeurons": 42,
+            "activeLinks": 25408,
+            "trainingSeconds": 1.3684566,
+            "inferenceMsPerImage": null
+          },
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": null
+        }
+      }
+    ]
+  },
+  {
+    "run": 52363023756,
+    "job": 161959558617,
+    "name": "continue-fanin-24-hidden-512-98765",
+    "results": [
+      {
+        "label": "FINAL_RESOLUTION_SUMMARY",
+        "data": {
+          "id": "continue-fanin-24-hidden-512-98765",
+          "phase": "continue",
+          "family": "continuation",
+          "reference_case": "fanin-24-hidden-512",
+          "config": {
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "status": "complete-validation-only",
+          "generations": 100000,
+          "wall": 2216.0036319,
+          "evolvedGraph": {
+            "validation": {
+              "accuracy": 0.877,
+              "macroPrecision": 0.8765410736147116,
+              "macroRecall": 0.8753098914571236,
+              "macroF1": 0.8754236655942188,
+              "loss": 0.41205000030701167,
+              "samples": 1000
+            },
+            "test": null,
+            "activeNeurons": 24,
+            "activeLinks": 295,
+            "trainingSeconds": 2211.982675000023,
+            "inferenceMsPerImage": null
+          },
+          "denseBaseline": {
+            "validation": {
+              "accuracy": 0.923,
+              "macroPrecision": 0.9235457994321006,
+              "macroRecall": 0.922401646117318,
+              "macroF1": 0.9224780235041665,
+              "loss": 0.2926658625706865,
+              "samples": 1000
+            },
+            "test": null,
+            "activeNeurons": 42,
+            "activeLinks": 25408,
+            "trainingSeconds": 2.2071816,
+            "inferenceMsPerImage": null
+          },
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": null
+        }
+      }
+    ]
+  },
+  {
+    "run": 52363023756,
+    "job": 161959558964,
+    "name": "continue-fanin-24-hidden-512-45678",
+    "results": [
+      {
+        "label": "FINAL_RESOLUTION_SUMMARY",
+        "data": {
+          "id": "continue-fanin-24-hidden-512-45678",
+          "phase": "continue",
+          "family": "continuation",
+          "reference_case": "fanin-24-hidden-512",
+          "config": {
+            "seed": 45678,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "status": "complete-validation-only",
+          "generations": 100000,
+          "wall": 1781.3811411000001,
+          "evolvedGraph": {
+            "validation": {
+              "accuracy": 0.899,
+              "macroPrecision": 0.8982891192732678,
+              "macroRecall": 0.8983790984733113,
+              "macroF1": 0.8981994899833857,
+              "loss": 0.3545487971348189,
+              "samples": 1000
+            },
+            "test": null,
+            "activeNeurons": 53,
+            "activeLinks": 399,
+            "trainingSeconds": 1778.9862569999832,
+            "inferenceMsPerImage": null
+          },
+          "denseBaseline": {
+            "validation": {
+              "accuracy": 0.917,
+              "macroPrecision": 0.9180666973519644,
+              "macroRecall": 0.9168345220600915,
+              "macroF1": 0.9166897224345932,
+              "loss": 0.33231058102314354,
+              "samples": 1000
+            },
+            "test": null,
+            "activeNeurons": 42,
+            "activeLinks": 25408,
+            "trainingSeconds": 1.3277713,
+            "inferenceMsPerImage": null
+          },
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": null
+        }
+      }
+    ]
+  }
+]

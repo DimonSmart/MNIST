@@ -1,0 +1,2036 @@
+[
+  {
+    "run": 52365622804,
+    "job": 161968879656,
+    "name": "expanded-small-14-98765",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "b89040c54b4f1eff64f12c7bc4faae0703bd3c28d69f55f321bb7a4d21e4eae9",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "expanded",
+            "extraHidden": 128,
+            "extraFanIn": 64,
+            "batchSize": 128,
+            "learningRate": 0.003,
+            "shift": 1
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 59,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8576,
+            "loss": 0.476547621179996,
+            "accuracy": 0.8576,
+            "macroPrecision": 0.8553529502131075,
+            "macroRecall": 0.8554301551243692,
+            "macroF1": 0.8552021189379723
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8545,
+            "loss": 0.4853815815222859,
+            "accuracy": 0.8545,
+            "macroPrecision": 0.853232396664193,
+            "macroRecall": 0.8518572740658745,
+            "macroF1": 0.8513862143936363
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 9684,
+            "loss": 0.1057943634876291,
+            "accuracy": 0.9684,
+            "macroPrecision": 0.9681582940739227,
+            "macroRecall": 0.9680658135911274,
+            "macroF1": 0.968074879159915
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 9729,
+            "loss": 0.08873948765501882,
+            "accuracy": 0.9729,
+            "macroPrecision": 0.9729621624149793,
+            "macroRecall": 0.9725940455560534,
+            "macroF1": 0.9726593170374546
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 68.4940009,
+          "activeNeurons": 142,
+          "activeLinks": 9696,
+          "allocatedNeurons": 142,
+          "allocatedLinks": 9696,
+          "inferenceMsPerImage": 0.009461136666666667,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879706,
+    "name": "fixed-compact-14-98765",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "b89040c54b4f1eff64f12c7bc4faae0703bd3c28d69f55f321bb7a4d21e4eae9",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 8,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 879,
+            "loss": 0.40996739812893096,
+            "accuracy": 0.879,
+            "macroPrecision": 0.8778008240499695,
+            "macroRecall": 0.8768514484110517,
+            "macroF1": 0.8769038082528938
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 879,
+            "loss": 0.40996739812893096,
+            "accuracy": 0.879,
+            "macroPrecision": 0.8778008240499695,
+            "macroRecall": 0.8768514484110517,
+            "macroF1": 0.8769038082528938
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 886,
+            "loss": 0.40140151491436343,
+            "accuracy": 0.886,
+            "macroPrecision": 0.8847691041239566,
+            "macroRecall": 0.8838269420305069,
+            "macroF1": 0.883601644247244
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8759,
+            "loss": 0.42588681211212126,
+            "accuracy": 0.8759,
+            "macroPrecision": 0.874333484261534,
+            "macroRecall": 0.8738804476582522,
+            "macroF1": 0.8738529775324182
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.3088472,
+          "activeNeurons": 14,
+          "activeLinks": 224,
+          "allocatedNeurons": 14,
+          "allocatedLinks": 224,
+          "inferenceMsPerImage": 0.00027853333333333335,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "b89040c54b4f1eff64f12c7bc4faae0703bd3c28d69f55f321bb7a4d21e4eae9",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 54,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 879,
+            "loss": 0.40996739812893096,
+            "accuracy": 0.879,
+            "macroPrecision": 0.8778008240499695,
+            "macroRecall": 0.8768514484110517,
+            "macroF1": 0.8769038082528938
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 113,
+            "loss": 2.422067228322337,
+            "accuracy": 0.113,
+            "macroPrecision": 0.09308548706995612,
+            "macroRecall": 0.11380424048599566,
+            "macroF1": 0.09706595339683183
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 882,
+            "loss": 0.40522520538843704,
+            "accuracy": 0.882,
+            "macroPrecision": 0.8806445230643792,
+            "macroRecall": 0.8801194863954762,
+            "macroF1": 0.8800316694292867
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8755,
+            "loss": 0.4245594004776965,
+            "accuracy": 0.8755,
+            "macroPrecision": 0.8737147099069265,
+            "macroRecall": 0.873487089750207,
+            "macroF1": 0.8734252682108934
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.1814952,
+          "activeNeurons": 14,
+          "activeLinks": 224,
+          "allocatedNeurons": 14,
+          "allocatedLinks": 224,
+          "inferenceMsPerImage": 0.00027495,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "b89040c54b4f1eff64f12c7bc4faae0703bd3c28d69f55f321bb7a4d21e4eae9",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 35,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8576,
+            "loss": 0.476547621179996,
+            "accuracy": 0.8576,
+            "macroPrecision": 0.8553529502131075,
+            "macroRecall": 0.8554301551243692,
+            "macroF1": 0.8552021189379723
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8576,
+            "loss": 0.476547621179996,
+            "accuracy": 0.8576,
+            "macroPrecision": 0.8553529502131075,
+            "macroRecall": 0.8554301551243692,
+            "macroF1": 0.8552021189379723
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8697,
+            "loss": 0.440631292077211,
+            "accuracy": 0.8697,
+            "macroPrecision": 0.8679552647215635,
+            "macroRecall": 0.8678024502004098,
+            "macroF1": 0.8677023051851501
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8805,
+            "loss": 0.41146288745724585,
+            "accuracy": 0.8805,
+            "macroPrecision": 0.8789180627053751,
+            "macroRecall": 0.8785688336933959,
+            "macroF1": 0.8785028179125055
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 3.1718797,
+          "activeNeurons": 14,
+          "activeLinks": 224,
+          "allocatedNeurons": 14,
+          "allocatedLinks": 224,
+          "inferenceMsPerImage": 0.00028233,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "b89040c54b4f1eff64f12c7bc4faae0703bd3c28d69f55f321bb7a4d21e4eae9",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 35,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8576,
+            "loss": 0.476547621179996,
+            "accuracy": 0.8576,
+            "macroPrecision": 0.8553529502131075,
+            "macroRecall": 0.8554301551243692,
+            "macroF1": 0.8552021189379723
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 1275,
+            "loss": 2.4135940427564653,
+            "accuracy": 0.1275,
+            "macroPrecision": 0.1023235714732359,
+            "macroRecall": 0.12850539928951898,
+            "macroF1": 0.10835392220430282
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8695,
+            "loss": 0.44060363106021333,
+            "accuracy": 0.8695,
+            "macroPrecision": 0.8677554263618026,
+            "macroRecall": 0.867597481474937,
+            "macroF1": 0.8675061217179886
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8802,
+            "loss": 0.4113918536387414,
+            "accuracy": 0.8802,
+            "macroPrecision": 0.8786299039790315,
+            "macroRecall": 0.8782947676571563,
+            "macroF1": 0.8782392485090297
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 3.5619247,
+          "activeNeurons": 14,
+          "activeLinks": 224,
+          "allocatedNeurons": 14,
+          "allocatedLinks": 224,
+          "inferenceMsPerImage": 0.00027074,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879565,
+    "name": "fixed-linear-14-98765",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "97c173b1dc73aebafb35158b72aec337a41dcfd5747f2c40b1942015eeb1e9f1",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 10,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 898,
+            "loss": 0.36210722493063036,
+            "accuracy": 0.898,
+            "macroPrecision": 0.8966931233987927,
+            "macroRecall": 0.896724351492934,
+            "macroF1": 0.8965500947041616
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 898,
+            "loss": 0.36210722493063036,
+            "accuracy": 0.898,
+            "macroPrecision": 0.8966931233987927,
+            "macroRecall": 0.896724351492934,
+            "macroF1": 0.8965500947041616
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 902,
+            "loss": 0.35415048411259464,
+            "accuracy": 0.902,
+            "macroPrecision": 0.9009210982692245,
+            "macroRecall": 0.9002914802885564,
+            "macroF1": 0.9003759838305454
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8912,
+            "loss": 0.3836032630438527,
+            "accuracy": 0.8912,
+            "macroPrecision": 0.8898941894622686,
+            "macroRecall": 0.8894509776477229,
+            "macroF1": 0.8895638014063871
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.6425944,
+          "activeNeurons": 10,
+          "activeLinks": 336,
+          "allocatedNeurons": 10,
+          "allocatedLinks": 336,
+          "inferenceMsPerImage": 0.00022977999999999999,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "97c173b1dc73aebafb35158b72aec337a41dcfd5747f2c40b1942015eeb1e9f1",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 49,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 898,
+            "loss": 0.36210722493063036,
+            "accuracy": 0.898,
+            "macroPrecision": 0.8966931233987927,
+            "macroRecall": 0.896724351492934,
+            "macroF1": 0.8965500947041616
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 108,
+            "loss": 2.581491640897077,
+            "accuracy": 0.108,
+            "macroPrecision": 0.16720388591311214,
+            "macroRecall": 0.10989684335272572,
+            "macroF1": 0.07457040387587331
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 896,
+            "loss": 0.3627314444731594,
+            "accuracy": 0.896,
+            "macroPrecision": 0.8955824194796435,
+            "macroRecall": 0.8939122916246498,
+            "macroF1": 0.8939625605778547
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8906,
+            "loss": 0.37668189243856065,
+            "accuracy": 0.8906,
+            "macroPrecision": 0.8895296964688881,
+            "macroRecall": 0.8888679582946004,
+            "macroF1": 0.8889131136422902
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.12271,
+          "activeNeurons": 10,
+          "activeLinks": 336,
+          "allocatedNeurons": 10,
+          "allocatedLinks": 336,
+          "inferenceMsPerImage": 0.00023985333333333332,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "97c173b1dc73aebafb35158b72aec337a41dcfd5747f2c40b1942015eeb1e9f1",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 18,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8752,
+            "loss": 0.425981226919446,
+            "accuracy": 0.8752,
+            "macroPrecision": 0.8741383133120586,
+            "macroRecall": 0.8732623685197485,
+            "macroF1": 0.8734543125497553
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8752,
+            "loss": 0.425981226919446,
+            "accuracy": 0.8752,
+            "macroPrecision": 0.8741383133120586,
+            "macroRecall": 0.8732623685197485,
+            "macroF1": 0.8734543125497553
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8918,
+            "loss": 0.3740876569054574,
+            "accuracy": 0.8918,
+            "macroPrecision": 0.8906252756685185,
+            "macroRecall": 0.8904610079656784,
+            "macroF1": 0.890361627118178
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8962,
+            "loss": 0.3595362253091241,
+            "accuracy": 0.8962,
+            "macroPrecision": 0.8946703619623244,
+            "macroRecall": 0.8949387676101521,
+            "macroF1": 0.8946329130264935
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 2.956017,
+          "activeNeurons": 10,
+          "activeLinks": 336,
+          "allocatedNeurons": 10,
+          "allocatedLinks": 336,
+          "inferenceMsPerImage": 0.00022409666666666666,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "97c173b1dc73aebafb35158b72aec337a41dcfd5747f2c40b1942015eeb1e9f1",
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 18,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8752,
+            "loss": 0.425981226919446,
+            "accuracy": 0.8752,
+            "macroPrecision": 0.8741383133120586,
+            "macroRecall": 0.8732623685197485,
+            "macroF1": 0.8734543125497553
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 1062,
+            "loss": 2.5742261157347524,
+            "accuracy": 0.1062,
+            "macroPrecision": 0.17220703056872172,
+            "macroRecall": 0.10794018048492997,
+            "macroF1": 0.07183233430922709
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8917,
+            "loss": 0.3739256213036042,
+            "accuracy": 0.8917,
+            "macroPrecision": 0.8905289168205549,
+            "macroRecall": 0.8903451968997904,
+            "macroF1": 0.8902511660860097
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8969,
+            "loss": 0.3592541150617749,
+            "accuracy": 0.8969,
+            "macroPrecision": 0.8953891062154202,
+            "macroRecall": 0.8956590447878522,
+            "macroF1": 0.8953486020489448
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 3.1938263,
+          "activeNeurons": 10,
+          "activeLinks": 336,
+          "allocatedNeurons": 10,
+          "allocatedLinks": 336,
+          "inferenceMsPerImage": 0.00023171666666666667,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879679,
+    "name": "fixed-compact-28-45678",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "9a7b7b2f9687ac7ae40c6def7b55a43ea8a76b690e482957d49b7ce3f3ca1f0b",
+            "seed": 45678,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 36,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 872,
+            "loss": 0.44250400800749784,
+            "accuracy": 0.872,
+            "macroPrecision": 0.8710803680061696,
+            "macroRecall": 0.8709512222691205,
+            "macroF1": 0.870387769439651
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 872,
+            "loss": 0.44250400800749784,
+            "accuracy": 0.872,
+            "macroPrecision": 0.8710803680061696,
+            "macroRecall": 0.8709512222691205,
+            "macroF1": 0.870387769439651
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 880,
+            "loss": 0.4410706401907812,
+            "accuracy": 0.88,
+            "macroPrecision": 0.8792587748290099,
+            "macroRecall": 0.8794553459886346,
+            "macroF1": 0.878536451451442
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8567,
+            "loss": 0.4788746239553826,
+            "accuracy": 0.8567,
+            "macroPrecision": 0.8545732231394224,
+            "macroRecall": 0.8547351556665573,
+            "macroF1": 0.8543696867166322
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.1754218,
+          "activeNeurons": 19,
+          "activeLinks": 261,
+          "allocatedNeurons": 20,
+          "allocatedLinks": 262,
+          "inferenceMsPerImage": 0.0003746233333333333,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "9a7b7b2f9687ac7ae40c6def7b55a43ea8a76b690e482957d49b7ce3f3ca1f0b",
+            "seed": 45678,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 42,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 872,
+            "loss": 0.44250400800749784,
+            "accuracy": 0.872,
+            "macroPrecision": 0.8710803680061696,
+            "macroRecall": 0.8709512222691205,
+            "macroF1": 0.870387769439651
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 83,
+            "loss": 2.454439006792365,
+            "accuracy": 0.083,
+            "macroPrecision": 0.08469561956782123,
+            "macroRecall": 0.0837587349721327,
+            "macroF1": 0.07088936948853322
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 883,
+            "loss": 0.4390448755733386,
+            "accuracy": 0.883,
+            "macroPrecision": 0.8825859669208415,
+            "macroRecall": 0.8823089874452172,
+            "macroF1": 0.8815216783126898
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8573,
+            "loss": 0.4768343674748416,
+            "accuracy": 0.8573,
+            "macroPrecision": 0.8552500012304443,
+            "macroRecall": 0.8553082437973588,
+            "macroF1": 0.8549951884448415
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.2303953,
+          "activeNeurons": 19,
+          "activeLinks": 261,
+          "allocatedNeurons": 20,
+          "allocatedLinks": 262,
+          "inferenceMsPerImage": 0.00036104,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "9a7b7b2f9687ac7ae40c6def7b55a43ea8a76b690e482957d49b7ce3f3ca1f0b",
+            "seed": 45678,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 32,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8434,
+            "loss": 0.5227682966243173,
+            "accuracy": 0.8434,
+            "macroPrecision": 0.8410957783979696,
+            "macroRecall": 0.8405982591959024,
+            "macroF1": 0.8405583285329324
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8434,
+            "loss": 0.5227682966243173,
+            "accuracy": 0.8434,
+            "macroPrecision": 0.8410957783979696,
+            "macroRecall": 0.8405982591959024,
+            "macroF1": 0.8405583285329324
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8529,
+            "loss": 0.4860985607777502,
+            "accuracy": 0.8529,
+            "macroPrecision": 0.8508393176225196,
+            "macroRecall": 0.8504017893057808,
+            "macroF1": 0.8502468200492517
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8603,
+            "loss": 0.4693579475720996,
+            "accuracy": 0.8603,
+            "macroPrecision": 0.8584366719388979,
+            "macroRecall": 0.8582915797560556,
+            "macroF1": 0.8578779574871616
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 3.4750391,
+          "activeNeurons": 19,
+          "activeLinks": 261,
+          "allocatedNeurons": 20,
+          "allocatedLinks": 262,
+          "inferenceMsPerImage": 0.0003497033333333333,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "9a7b7b2f9687ac7ae40c6def7b55a43ea8a76b690e482957d49b7ce3f3ca1f0b",
+            "seed": 45678,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 32,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8434,
+            "loss": 0.5227682966243173,
+            "accuracy": 0.8434,
+            "macroPrecision": 0.8410957783979696,
+            "macroRecall": 0.8405982591959024,
+            "macroF1": 0.8405583285329324
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 795,
+            "loss": 2.4649148165059307,
+            "accuracy": 0.0795,
+            "macroPrecision": 0.09386378130654846,
+            "macroRecall": 0.08048389647039497,
+            "macroF1": 0.07172484336101143
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8522,
+            "loss": 0.4863294401386273,
+            "accuracy": 0.8522,
+            "macroPrecision": 0.8501081407512707,
+            "macroRecall": 0.8496726417550577,
+            "macroF1": 0.8494824489136616
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8605,
+            "loss": 0.469662281937461,
+            "accuracy": 0.8605,
+            "macroPrecision": 0.8586402365010979,
+            "macroRecall": 0.8584697094798152,
+            "macroF1": 0.8580802028093941
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 3.5218984,
+          "activeNeurons": 19,
+          "activeLinks": 261,
+          "allocatedNeurons": 20,
+          "allocatedLinks": 262,
+          "inferenceMsPerImage": 0.00036450333333333334,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879697,
+    "name": "fixed-compact-28-98765",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "e9921fd918e30a29c77b00d4a899994d1ec9aefd3ab61f6309d68115301b6d75",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 0,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 859,
+            "loss": 0.4552867558487106,
+            "accuracy": 0.859,
+            "macroPrecision": 0.8580151028419027,
+            "macroRecall": 0.8564441956822619,
+            "macroF1": 0.856719492652292
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 859,
+            "loss": 0.4552867558487106,
+            "accuracy": 0.859,
+            "macroPrecision": 0.8580151028419027,
+            "macroRecall": 0.8564441956822619,
+            "macroF1": 0.856719492652292
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 859,
+            "loss": 0.4552867558487106,
+            "accuracy": 0.859,
+            "macroPrecision": 0.8580151028419027,
+            "macroRecall": 0.8564441956822619,
+            "macroF1": 0.856719492652292
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8514,
+            "loss": 0.49794235435646034,
+            "accuracy": 0.8514,
+            "macroPrecision": 0.8493023117336778,
+            "macroRecall": 0.8493225185523338,
+            "macroF1": 0.8490803286469797
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.7096154,
+          "activeNeurons": 21,
+          "activeLinks": 268,
+          "allocatedNeurons": 22,
+          "allocatedLinks": 270,
+          "inferenceMsPerImage": 0.0006294233333333333,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "e9921fd918e30a29c77b00d4a899994d1ec9aefd3ab61f6309d68115301b6d75",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 29,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 859,
+            "loss": 0.4552867558487106,
+            "accuracy": 0.859,
+            "macroPrecision": 0.8580151028419027,
+            "macroRecall": 0.8564441956822619,
+            "macroF1": 0.856719492652292
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 117,
+            "loss": 2.4648621999041826,
+            "accuracy": 0.117,
+            "macroPrecision": 0.12008890927560505,
+            "macroRecall": 0.1143946659600086,
+            "macroF1": 0.10383908237051578
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 859,
+            "loss": 0.46675419772758153,
+            "accuracy": 0.859,
+            "macroPrecision": 0.8572451505558453,
+            "macroRecall": 0.856255740346748,
+            "macroF1": 0.8563508074619076
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8588,
+            "loss": 0.4764384482991308,
+            "accuracy": 0.8588,
+            "macroPrecision": 0.8566740695836005,
+            "macroRecall": 0.8564834456017382,
+            "macroF1": 0.8561864438065407
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.6433634,
+          "activeNeurons": 21,
+          "activeLinks": 268,
+          "allocatedNeurons": 22,
+          "allocatedLinks": 270,
+          "inferenceMsPerImage": 0.0006124966666666667,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "e9921fd918e30a29c77b00d4a899994d1ec9aefd3ab61f6309d68115301b6d75",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 39,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8429,
+            "loss": 0.5281244073282646,
+            "accuracy": 0.8429,
+            "macroPrecision": 0.841431500890218,
+            "macroRecall": 0.8406218521803457,
+            "macroF1": 0.8405217599582085
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8429,
+            "loss": 0.5281244073282646,
+            "accuracy": 0.8429,
+            "macroPrecision": 0.841431500890218,
+            "macroRecall": 0.8406218521803457,
+            "macroF1": 0.8405217599582085
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8545,
+            "loss": 0.48463217255424806,
+            "accuracy": 0.8545,
+            "macroPrecision": 0.852251728393868,
+            "macroRecall": 0.8521648088647558,
+            "macroF1": 0.8519029139181317
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8631,
+            "loss": 0.46365518329637295,
+            "accuracy": 0.8631,
+            "macroPrecision": 0.8606352574993515,
+            "macroRecall": 0.8609568799963935,
+            "macroF1": 0.8604759879616669
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 4.8806111,
+          "activeNeurons": 21,
+          "activeLinks": 268,
+          "allocatedNeurons": 22,
+          "allocatedLinks": 270,
+          "inferenceMsPerImage": 0.0007125699999999999,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "e9921fd918e30a29c77b00d4a899994d1ec9aefd3ab61f6309d68115301b6d75",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 39,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8429,
+            "loss": 0.5281244073282646,
+            "accuracy": 0.8429,
+            "macroPrecision": 0.841431500890218,
+            "macroRecall": 0.8406218521803457,
+            "macroF1": 0.8405217599582085
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 1119,
+            "loss": 2.474222724785299,
+            "accuracy": 0.1119,
+            "macroPrecision": 0.11743637327460159,
+            "macroRecall": 0.1093122597838331,
+            "macroF1": 0.10044046733610741
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8561,
+            "loss": 0.4843627007172803,
+            "accuracy": 0.8561,
+            "macroPrecision": 0.8538860533021151,
+            "macroRecall": 0.8538318164859884,
+            "macroF1": 0.8535607342751325
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8643,
+            "loss": 0.46287667740262867,
+            "accuracy": 0.8643,
+            "macroPrecision": 0.8619169645668674,
+            "macroRecall": 0.8622994778356091,
+            "macroF1": 0.8618098164109635
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 5.1416058,
+          "activeNeurons": 21,
+          "activeLinks": 268,
+          "allocatedNeurons": 22,
+          "allocatedLinks": 270,
+          "inferenceMsPerImage": 0.0007114533333333333,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879597,
+    "name": "fixed-compact-14-45678",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "1af20b787edf98da686d3185d0376221e7f8e7f17e35030e5010f9eea7abdd5d",
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 50,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 887,
+            "loss": 0.38352300343115486,
+            "accuracy": 0.887,
+            "macroPrecision": 0.8862196448860453,
+            "macroRecall": 0.8856449552401644,
+            "macroF1": 0.8856121122706562
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 887,
+            "loss": 0.38352300343115486,
+            "accuracy": 0.887,
+            "macroPrecision": 0.8862196448860453,
+            "macroRecall": 0.8856449552401644,
+            "macroF1": 0.8856121122706562
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 885,
+            "loss": 0.3698564991673862,
+            "accuracy": 0.885,
+            "macroPrecision": 0.884932895048663,
+            "macroRecall": 0.8837076264673076,
+            "macroF1": 0.8839392400424362
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8841,
+            "loss": 0.3970050927544927,
+            "accuracy": 0.8841,
+            "macroPrecision": 0.8824194890123866,
+            "macroRecall": 0.8824726829024865,
+            "macroF1": 0.8821717923788818
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.4619598,
+          "activeNeurons": 14,
+          "activeLinks": 234,
+          "allocatedNeurons": 14,
+          "allocatedLinks": 234,
+          "inferenceMsPerImage": 0.0002765333333333333,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "1af20b787edf98da686d3185d0376221e7f8e7f17e35030e5010f9eea7abdd5d",
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 56,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 887,
+            "loss": 0.38352300343115486,
+            "accuracy": 0.887,
+            "macroPrecision": 0.8862196448860453,
+            "macroRecall": 0.8856449552401644,
+            "macroF1": 0.8856121122706562
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 170,
+            "loss": 2.4836538770200978,
+            "accuracy": 0.17,
+            "macroPrecision": 0.09548476817479587,
+            "macroRecall": 0.1610951018357022,
+            "macroF1": 0.11639347565458724
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 891,
+            "loss": 0.36906316037094306,
+            "accuracy": 0.891,
+            "macroPrecision": 0.8917630029685937,
+            "macroRecall": 0.8898459559249648,
+            "macroF1": 0.8901648073794904
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8870,
+            "loss": 0.39292323965279774,
+            "accuracy": 0.887,
+            "macroPrecision": 0.8859422163948556,
+            "macroRecall": 0.885306322368353,
+            "macroF1": 0.8852741210862405
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.5281676,
+          "activeNeurons": 14,
+          "activeLinks": 234,
+          "allocatedNeurons": 14,
+          "allocatedLinks": 234,
+          "inferenceMsPerImage": 0.0014669933333333334,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "1af20b787edf98da686d3185d0376221e7f8e7f17e35030e5010f9eea7abdd5d",
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 24,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8723,
+            "loss": 0.4288587425220615,
+            "accuracy": 0.8723,
+            "macroPrecision": 0.8704989476376287,
+            "macroRecall": 0.8703229560936515,
+            "macroF1": 0.8702154237424008
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8723,
+            "loss": 0.4288587425220615,
+            "accuracy": 0.8723,
+            "macroPrecision": 0.8704989476376287,
+            "macroRecall": 0.8703229560936515,
+            "macroF1": 0.8702154237424008
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8853,
+            "loss": 0.3998160785173535,
+            "accuracy": 0.8853,
+            "macroPrecision": 0.8839447556028823,
+            "macroRecall": 0.8834176949782536,
+            "macroF1": 0.8833792252666852
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8926,
+            "loss": 0.37937578194701826,
+            "accuracy": 0.8926,
+            "macroPrecision": 0.8912281991525409,
+            "macroRecall": 0.8911186819541005,
+            "macroF1": 0.8909635502340733
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 3.1801155,
+          "activeNeurons": 14,
+          "activeLinks": 234,
+          "allocatedNeurons": 14,
+          "allocatedLinks": 234,
+          "inferenceMsPerImage": 0.0003139966666666667,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "1af20b787edf98da686d3185d0376221e7f8e7f17e35030e5010f9eea7abdd5d",
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 24,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8723,
+            "loss": 0.4288587425220615,
+            "accuracy": 0.8723,
+            "macroPrecision": 0.8704989476376287,
+            "macroRecall": 0.8703229560936515,
+            "macroF1": 0.8702154237424008
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 1650,
+            "loss": 2.4885025567392725,
+            "accuracy": 0.165,
+            "macroPrecision": 0.08879541611336135,
+            "macroRecall": 0.15549501327427154,
+            "macroF1": 0.110226219389811
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8844,
+            "loss": 0.4002106436631085,
+            "accuracy": 0.8844,
+            "macroPrecision": 0.8830615125256902,
+            "macroRecall": 0.882545061604123,
+            "macroF1": 0.8824913295458225
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8927,
+            "loss": 0.38003473804518545,
+            "accuracy": 0.8927,
+            "macroPrecision": 0.8913207374874528,
+            "macroRecall": 0.8912485223373124,
+            "macroF1": 0.8910922452712923
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 3.60832,
+          "activeNeurons": 14,
+          "activeLinks": 234,
+          "allocatedNeurons": 14,
+          "allocatedLinks": 234,
+          "inferenceMsPerImage": 0.0002775233333333333,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879658,
+    "name": "fixed-linear-28-98765",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "48c3350555a2500491d30817ab5f433a25b8f2924c0fa3fb581b877de0f86f19",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 19,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 877,
+            "loss": 0.4563365884122711,
+            "accuracy": 0.877,
+            "macroPrecision": 0.8760100523305304,
+            "macroRecall": 0.8751416778592338,
+            "macroF1": 0.8753699870263473
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 877,
+            "loss": 0.4563365884122711,
+            "accuracy": 0.877,
+            "macroPrecision": 0.8760100523305304,
+            "macroRecall": 0.8751416778592338,
+            "macroF1": 0.8753699870263473
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 881,
+            "loss": 0.4482703620529108,
+            "accuracy": 0.881,
+            "macroPrecision": 0.8800042583030334,
+            "macroRecall": 0.8795006554877256,
+            "macroF1": 0.8795597642729444
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8701,
+            "loss": 0.4560453841890575,
+            "accuracy": 0.8701,
+            "macroPrecision": 0.8687065667035168,
+            "macroRecall": 0.8681635252444979,
+            "macroF1": 0.8680111089712279
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 1.9271948,
+          "activeNeurons": 10,
+          "activeLinks": 430,
+          "allocatedNeurons": 10,
+          "allocatedLinks": 430,
+          "inferenceMsPerImage": 0.0006747733333333334,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "48c3350555a2500491d30817ab5f433a25b8f2924c0fa3fb581b877de0f86f19",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 34,
+          "sourceValidation": {
+            "samples": 1000,
+            "correct": 877,
+            "loss": 0.4563365884122711,
+            "accuracy": 0.877,
+            "macroPrecision": 0.8760100523305304,
+            "macroRecall": 0.8751416778592338,
+            "macroF1": 0.8753699870263473
+          },
+          "startingValidation": {
+            "samples": 1000,
+            "correct": 81,
+            "loss": 2.532487338410112,
+            "accuracy": 0.081,
+            "macroPrecision": 0.06310649511105933,
+            "macroRecall": 0.08257477816301347,
+            "macroF1": 0.055411316639308
+          },
+          "validation": {
+            "samples": 1000,
+            "correct": 885,
+            "loss": 0.4414182203318985,
+            "accuracy": 0.885,
+            "macroPrecision": 0.8841490446140575,
+            "macroRecall": 0.8833731199326149,
+            "macroF1": 0.8834956979660362
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8711,
+            "loss": 0.44443301395844664,
+            "accuracy": 0.8711,
+            "macroPrecision": 0.8696652476185205,
+            "macroRecall": 0.8690335077247482,
+            "macroF1": 0.8689421320924329
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 3.4708046,
+          "activeNeurons": 10,
+          "activeLinks": 430,
+          "allocatedNeurons": 10,
+          "allocatedLinks": 430,
+          "inferenceMsPerImage": 0.0006698466666666667,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "48c3350555a2500491d30817ab5f433a25b8f2924c0fa3fb581b877de0f86f19",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "evolved",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 14,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8514,
+            "loss": 0.49700751736182164,
+            "accuracy": 0.8514,
+            "macroPrecision": 0.8494340588545066,
+            "macroRecall": 0.849261524521852,
+            "macroF1": 0.8491875720338118
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8514,
+            "loss": 0.49700751736182164,
+            "accuracy": 0.8514,
+            "macroPrecision": 0.8494340588545066,
+            "macroRecall": 0.849261524521852,
+            "macroF1": 0.8491875720338118
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8690,
+            "loss": 0.4408863220160197,
+            "accuracy": 0.869,
+            "macroPrecision": 0.8671363327540629,
+            "macroRecall": 0.8671480261711061,
+            "macroF1": 0.8668538718070756
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8740,
+            "loss": 0.4235198773503428,
+            "accuracy": 0.874,
+            "macroPrecision": 0.8721692013871314,
+            "macroRecall": 0.8723354613297399,
+            "macroF1": 0.8719084792483486
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 6.0005718,
+          "activeNeurons": 10,
+          "activeLinks": 430,
+          "allocatedNeurons": 10,
+          "allocatedLinks": 430,
+          "inferenceMsPerImage": 0.00076878,
+          "runtime": "10.0.16"
+        }
+      },
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "48c3350555a2500491d30817ab5f433a25b8f2924c0fa3fb581b877de0f86f19",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "random",
+            "extraHidden": 0,
+            "extraFanIn": 0,
+            "batchSize": 128,
+            "learningRate": 0.01,
+            "shift": 0
+          },
+          "completedEpochs": 40,
+          "bestEpoch": 9,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8514,
+            "loss": 0.49700751736182164,
+            "accuracy": 0.8514,
+            "macroPrecision": 0.8494340588545066,
+            "macroRecall": 0.849261524521852,
+            "macroF1": 0.8491875720338118
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 865,
+            "loss": 2.528260832639081,
+            "accuracy": 0.0865,
+            "macroPrecision": 0.07651869616787917,
+            "macroRecall": 0.08745370781662537,
+            "macroF1": 0.056656661959534727
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 8693,
+            "loss": 0.4404071300691767,
+            "accuracy": 0.8693,
+            "macroPrecision": 0.8677178807710971,
+            "macroRecall": 0.8675523343895154,
+            "macroF1": 0.867428083161213
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 8780,
+            "loss": 0.4219997046486641,
+            "accuracy": 0.878,
+            "macroPrecision": 0.8765412493176088,
+            "macroRecall": 0.8765341973054104,
+            "macroF1": 0.8762360944465646
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 6.0902961,
+          "activeNeurons": 10,
+          "activeLinks": 430,
+          "allocatedNeurons": 10,
+          "allocatedLinks": 430,
+          "inferenceMsPerImage": 0.0007274566666666667,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879797,
+    "name": "expanded-wide-28-98765",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "e9921fd918e30a29c77b00d4a899994d1ec9aefd3ab61f6309d68115301b6d75",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "expanded",
+            "extraHidden": 384,
+            "extraFanIn": 196,
+            "batchSize": 128,
+            "learningRate": 0.003,
+            "shift": 2
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 41,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8429,
+            "loss": 0.5281244073282646,
+            "accuracy": 0.8429,
+            "macroPrecision": 0.841431500890218,
+            "macroRecall": 0.8406218521803457,
+            "macroF1": 0.8405217599582085
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8405,
+            "loss": 0.5325845759140411,
+            "accuracy": 0.8405,
+            "macroPrecision": 0.8409005008629954,
+            "macroRecall": 0.8386265643259581,
+            "macroF1": 0.8385442698240781
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 9847,
+            "loss": 0.05274517976149641,
+            "accuracy": 0.9847,
+            "macroPrecision": 0.9846148305250184,
+            "macroRecall": 0.9846183036885368,
+            "macroF1": 0.9846027052365767
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 9846,
+            "loss": 0.047567632192953534,
+            "accuracy": 0.9846,
+            "macroPrecision": 0.9844920746040525,
+            "macroRecall": 0.9844404536937816,
+            "macroF1": 0.9844586686775271
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 379.9652052,
+          "activeNeurons": 405,
+          "activeLinks": 79372,
+          "allocatedNeurons": 406,
+          "allocatedLinks": 79374,
+          "inferenceMsPerImage": 0.06869333666666666,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879932,
+    "name": "expanded-small-14-45678",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "1af20b787edf98da686d3185d0376221e7f8e7f17e35030e5010f9eea7abdd5d",
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "expanded",
+            "extraHidden": 128,
+            "extraFanIn": 64,
+            "batchSize": 128,
+            "learningRate": 0.003,
+            "shift": 1
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 60,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8723,
+            "loss": 0.4288587425220615,
+            "accuracy": 0.8723,
+            "macroPrecision": 0.8704989476376287,
+            "macroRecall": 0.8703229560936515,
+            "macroF1": 0.8702154237424008
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8705,
+            "loss": 0.4341985902691551,
+            "accuracy": 0.8705,
+            "macroPrecision": 0.8689920945821659,
+            "macroRecall": 0.8681879582772496,
+            "macroF1": 0.8681376419996857
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 9720,
+            "loss": 0.09153582206419011,
+            "accuracy": 0.972,
+            "macroPrecision": 0.9718268588933228,
+            "macroRecall": 0.9717122477500739,
+            "macroF1": 0.9717252733766172
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 9735,
+            "loss": 0.0852849217628776,
+            "accuracy": 0.9735,
+            "macroPrecision": 0.9735265348717512,
+            "macroRecall": 0.973379754519365,
+            "macroF1": 0.9734022333789717
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 90.9616998,
+          "activeNeurons": 142,
+          "activeLinks": 9706,
+          "allocatedNeurons": 142,
+          "allocatedLinks": 9706,
+          "inferenceMsPerImage": 0.011719326666666667,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879894,
+    "name": "expanded-small-28-98765",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "e9921fd918e30a29c77b00d4a899994d1ec9aefd3ab61f6309d68115301b6d75",
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "expanded",
+            "extraHidden": 128,
+            "extraFanIn": 64,
+            "batchSize": 128,
+            "learningRate": 0.003,
+            "shift": 2
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 52,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8429,
+            "loss": 0.5281244073282646,
+            "accuracy": 0.8429,
+            "macroPrecision": 0.841431500890218,
+            "macroRecall": 0.8406218521803457,
+            "macroF1": 0.8405217599582085
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8398,
+            "loss": 0.5305200975449561,
+            "accuracy": 0.8398,
+            "macroPrecision": 0.8391040808915038,
+            "macroRecall": 0.8375004302525563,
+            "macroF1": 0.8376869287875065
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 9646,
+            "loss": 0.11322615579436894,
+            "accuracy": 0.9646,
+            "macroPrecision": 0.9643360312029593,
+            "macroRecall": 0.9643141577722611,
+            "macroF1": 0.9642618851328086
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 9709,
+            "loss": 0.09369556194381681,
+            "accuracy": 0.9709,
+            "macroPrecision": 0.9708566595784671,
+            "macroRecall": 0.9707175547815506,
+            "macroF1": 0.9707568666591415
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 71.397535,
+          "activeNeurons": 149,
+          "activeLinks": 9740,
+          "allocatedNeurons": 150,
+          "allocatedLinks": 9742,
+          "inferenceMsPerImage": 0.009791006666666668,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879764,
+    "name": "expanded-wide-28-45678",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "9a7b7b2f9687ac7ae40c6def7b55a43ea8a76b690e482957d49b7ce3f3ca1f0b",
+            "seed": 45678,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "expanded",
+            "extraHidden": 384,
+            "extraFanIn": 196,
+            "batchSize": 128,
+            "learningRate": 0.003,
+            "shift": 2
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 49,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8434,
+            "loss": 0.5227682966243173,
+            "accuracy": 0.8434,
+            "macroPrecision": 0.8410957783979696,
+            "macroRecall": 0.8405982591959024,
+            "macroF1": 0.8405583285329324
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8424,
+            "loss": 0.5272274990770409,
+            "accuracy": 0.8424,
+            "macroPrecision": 0.8402987247212217,
+            "macroRecall": 0.8397709928532592,
+            "macroF1": 0.8397028574863089
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 9855,
+            "loss": 0.046259931012438416,
+            "accuracy": 0.9855,
+            "macroPrecision": 0.9855162466282298,
+            "macroRecall": 0.9853498703337582,
+            "macroF1": 0.9854049723370792
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 9841,
+            "loss": 0.047889889279138384,
+            "accuracy": 0.9841,
+            "macroPrecision": 0.9841856335125081,
+            "macroRecall": 0.9839430161127293,
+            "macroF1": 0.9840196668286204
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 499.4728935,
+          "activeNeurons": 403,
+          "activeLinks": 79365,
+          "allocatedNeurons": 404,
+          "allocatedLinks": 79366,
+          "inferenceMsPerImage": 0.09369466333333333,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  },
+  {
+    "run": 52365622804,
+    "job": 161968879889,
+    "name": "expanded-small-28-45678",
+    "results": [
+      {
+        "label": "FINAL_HYBRID_SUMMARY",
+        "data": {
+          "status": "complete",
+          "config": {
+            "sourceSha256": "9a7b7b2f9687ac7ae40c6def7b55a43ea8a76b690e482957d49b7ce3f3ca1f0b",
+            "seed": 45678,
+            "resolution": 28,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "mode": "expanded",
+            "extraHidden": 128,
+            "extraFanIn": 64,
+            "batchSize": 128,
+            "learningRate": 0.003,
+            "shift": 2
+          },
+          "completedEpochs": 60,
+          "bestEpoch": 52,
+          "sourceValidation": {
+            "samples": 10000,
+            "correct": 8434,
+            "loss": 0.5227682966243173,
+            "accuracy": 0.8434,
+            "macroPrecision": 0.8410957783979696,
+            "macroRecall": 0.8405982591959024,
+            "macroF1": 0.8405583285329324
+          },
+          "startingValidation": {
+            "samples": 10000,
+            "correct": 8410,
+            "loss": 0.5277872071083016,
+            "accuracy": 0.841,
+            "macroPrecision": 0.8397862231131785,
+            "macroRecall": 0.8381959075345549,
+            "macroF1": 0.8384776675750855
+          },
+          "validation": {
+            "samples": 10000,
+            "correct": 9639,
+            "loss": 0.11846401376082279,
+            "accuracy": 0.9639,
+            "macroPrecision": 0.9636437925755699,
+            "macroRecall": 0.963595095064786,
+            "macroF1": 0.9635586174629285
+          },
+          "test": {
+            "samples": 10000,
+            "correct": 9650,
+            "loss": 0.1122901910523411,
+            "accuracy": 0.965,
+            "macroPrecision": 0.9649085838104245,
+            "macroRecall": 0.9648030762186943,
+            "macroF1": 0.9647868156614194
+          },
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "trainingSeconds": 89.9940321,
+          "activeNeurons": 147,
+          "activeLinks": 9733,
+          "allocatedNeurons": 148,
+          "allocatedLinks": 9734,
+          "inferenceMsPerImage": 0.014998436666666667,
+          "runtime": "10.0.16"
+        }
+      }
+    ]
+  }
+]
