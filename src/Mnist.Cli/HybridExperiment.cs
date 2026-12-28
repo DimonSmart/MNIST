@@ -17,6 +17,11 @@ internal static class HybridExperiment
         int BestEpoch, Metrics BestValidation, Metrics SourceValidation, Metrics StartingValidation,
         double TrainingSeconds, ImmutableArray<EpochResult> Progress);
 
+    private sealed record Summary(string Status, Settings Config, int CompletedEpochs, int BestEpoch,
+        Metrics SourceValidation, Metrics StartingValidation, Metrics Validation, Metrics? Test, string? TestFingerprint,
+        double TrainingSeconds, int ActiveNeurons, int ActiveLinks, int AllocatedNeurons, int AllocatedLinks,
+        double? InferenceMsPerImage, string Runtime);
+
     public static async Task<int> Run(string[] args, CancellationToken token)
     {
         var options = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -183,13 +188,10 @@ internal static class HybridExperiment
         CheckpointStore.WriteJson(Path.Combine(directory, "hybrid-checkpoint.json"), state);
         CheckpointStore.WriteJson(Path.Combine(directory, "best-genome.json"), state.Best);
         var evaluator = new GraphEvaluator(state.Best);
-        CheckpointStore.WriteJson(Path.Combine(directory, "summary.json"), new
-        {
-            status, state.Config, CompletedEpochs = state.Epoch, state.BestEpoch, state.SourceValidation, state.StartingValidation,
-            Validation = state.BestValidation, Test = test, TestFingerprint = fingerprint, state.TrainingSeconds,
-            evaluator.ActiveNeurons, evaluator.ActiveLinks, AllocatedNeurons = state.Best.Nodes.Length,
-            AllocatedLinks = state.Best.LinkCount, InferenceMsPerImage = inference, Runtime = Environment.Version.ToString()
-        });
+        CheckpointStore.WriteJson(Path.Combine(directory, "summary.json"), new Summary(status, state.Config,
+            state.Epoch, state.BestEpoch, state.SourceValidation, state.StartingValidation, state.BestValidation,
+            test, fingerprint, state.TrainingSeconds, evaluator.ActiveNeurons, evaluator.ActiveLinks,
+            state.Best.Nodes.Length, state.Best.LinkCount, inference, Environment.Version.ToString()));
         var csv = new StringBuilder("epoch,train_loss,validation_accuracy,validation_macro_precision,validation_macro_recall,validation_macro_f1,validation_loss,completed_training_seconds\n");
         foreach (var e in state.Progress)
             csv.Append(FormattableString.Invariant($"{e.Epoch},{e.TrainLoss:R},{e.Validation.Accuracy:R},{e.Validation.MacroPrecision:R},{e.Validation.MacroRecall:R},{e.Validation.MacroF1:R},{e.Validation.Loss:R},{e.Seconds:R}\n"));
