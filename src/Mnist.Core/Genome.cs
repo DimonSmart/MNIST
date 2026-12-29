@@ -5,6 +5,7 @@ namespace Mnist.Core;
 
 public enum Activation { Linear, Tanh, Relu, LeakyRelu, Softsign, Sigmoid }
 public enum Aggregation { Sum, Mean, Max, Min }
+public enum NeuronBirthMode { SplitLink, Parallel }
 public readonly record struct Link(int Source, float Weight);
 public sealed record Neuron(int Id, float Bias, Activation Activation, ImmutableArray<Link> Inputs,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] Aggregation Aggregation = Aggregation.Sum);
@@ -69,12 +70,13 @@ public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeigh
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Activation? HiddenActivation = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ExtendedActivations = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] Aggregation HiddenAggregation = Aggregation.Sum,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool EvolveAggregation = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool EvolveAggregation = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] NeuronBirthMode BirthMode = NeuronBirthMode.SplitLink)
 {
     public static MutationSettings Default { get; } = new();
     public void Validate()
     {
-        if ((HiddenActivation is Activation activation && !Enum.IsDefined(activation)) || !Enum.IsDefined(HiddenAggregation) ||
+        if ((HiddenActivation is Activation activation && !Enum.IsDefined(activation)) || !Enum.IsDefined(HiddenAggregation) || !Enum.IsDefined(BirthMode) ||
             (HiddenActivation.HasValue && ExtendedActivations) || (EvolveAggregation && HiddenAggregation != Aggregation.Sum) ||
             !float.IsFinite(WeightStep) || WeightStep <= 0 || WeightStep > 8 ||
             !float.IsFinite(LargeWeightStep) || LargeWeightStep < WeightStep || LargeWeightStep > 8 ||
@@ -153,6 +155,33 @@ public static class GenomeEvolution
                     break;
                 case 2 when hiddenCount < limits.MaxHidden && count < limits.MaxLinks:
                 {
+                    if (settings.BirthMode == NeuronBirthMode.Parallel)
+                    {
+                        // Add a small contribution without removing a useful existing path.
+                        // Only sum targets have this near-neutral additive interpretation.
+                        int available = genome.InputCount + Math.Min(index, hiddenCount);
+                        int maxInputs = Math.Min(8, Math.Min(available,
+                            Math.Min(limits.FanInLimit, limits.MaxLinks - count - 1)));
+                        if (node.Aggregation != Aggregation.Sum || node.Inputs.Length >= limits.FanInLimit || maxInputs < 2)
+                            break;
+                        int fanIn = 2 + random.Next(maxInputs - 1);
+                        var incoming = ImmutableArray.CreateBuilder<Link>(fanIn);
+                        var used = new HashSet<int>();
+                        int first = node.Inputs[random.Next(node.Inputs.Length)].Source;
+                        used.Add(first);
+                        float weightScale = 1f / MathF.Sqrt(fanIn);
+                        incoming.Add(new Link(first, random.Signed(weightScale)));
+                        while (incoming.Count < fanIn)
+                        {
+                            int source = SourceAt(random.Next(available), genome.InputCount, nodes);
+                            if (used.Add(source)) incoming.Add(new Link(source, random.Signed(weightScale)));
+                        }
+                        int newId = checked(nextId++);
+                        nodes[index] = node with { Inputs = node.Inputs.Add(new Link(newId, random.Signed(0.02f))) };
+                        nodes.Insert(Math.Min(index, hiddenCount), new Neuron(newId, 0,
+                            settings.HiddenActivation ?? Activation.Linear, incoming.MoveToImmutable(), settings.HiddenAggregation));
+                        break;
+                    }
                     // Insert a neuron before its target. Default mode inserts an identity; fixed nonlinear mode inserts its chosen activation.
                     // Outputs remain sinks even when the target is an output.
                     int j = random.Next(node.Inputs.Length);

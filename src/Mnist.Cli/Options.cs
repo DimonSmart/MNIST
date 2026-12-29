@@ -16,7 +16,7 @@ internal sealed class Options
         string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only", "visualize-best"];
         string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size",
             "initial-fan-in", "max-hidden", "max-links", "max-fan-in", "link-penalty", "baseline-hidden", "baseline-epochs",
-            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features"];
+            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features", "neuron-birth"];
         var allowed = new HashSet<string>(Command switch
         {
             "visualize" => ["output", "hide-direct"],
@@ -67,6 +67,11 @@ internal sealed class Options
             "max" => Aggregation.Max, "min" => Aggregation.Min,
             _ => throw new ArgumentException("Unknown --aggregation.")
         };
+        NeuronBirthMode birth = String("neuron-birth", "split").ToLowerInvariant() switch
+        {
+            "split" => NeuronBirthMode.SplitLink, "parallel" => NeuronBirthMode.Parallel,
+            _ => throw new ArgumentException("Unknown --neuron-birth.")
+        };
         var config = new ExperimentConfig(Seed: ULong("seed", 12345), Resolution: Int("resolution", 14),
             TrainCount: Int("train-count", 10000), ValidationCount: Int("validation-count", 2000),
             Population: Int("population", 128), BatchSize: Int("batch-size", 1000),
@@ -75,7 +80,7 @@ internal sealed class Options
             Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048), Flag("max-fan-in") ? Int("max-fan-in", 0) : null),
             Mutation: new MutationSettings((float)Double("weight-step", 0.22), (float)Double("large-weight-step", 0.8),
                 Int("weight-edit-divisor", 12), (float)Double("structure-rate", 0.65), fixedActivation, activation == "extended",
-                fixedAggregation, aggregation == "mixed"),
+                fixedAggregation, aggregation == "mixed", birth),
             Features: String("features", "raw").ToLowerInvariant() switch
             {
                 "raw" => InputFeatureMode.Raw,

@@ -32,11 +32,13 @@ public sealed class EvolutionTests
         Assert.Equal(Evolution.Rank(seq, Config.LinkPenalty), Evolution.Rank(par, Config.LinkPenalty));
     }
 
-    [Fact]
-    public void CheckpointRoundTripAndResumeMatchUninterruptedEvolution()
+    [Theory]
+    [InlineData(NeuronBirthMode.SplitLink)]
+    [InlineData(NeuronBirthMode.Parallel)]
+    public void CheckpointRoundTripAndResumeMatchUninterruptedEvolution(NeuronBirthMode birthMode)
     {
         var data = Synthetic();
-        var whole = Evolution.Initialize(Config, data.Fingerprint);
+        var whole = Evolution.Initialize(Config with { Mutation = new MutationSettings(BirthMode: birthMode) }, data.Fingerprint);
         var partial = whole;
         for (int i = 0; i < 6; i++) whole = Evolution.Advance(whole, data, 1);
         for (int i = 0; i < 3; i++) partial = Evolution.Advance(partial, data, 4);

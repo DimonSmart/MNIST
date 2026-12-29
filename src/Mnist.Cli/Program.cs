@@ -31,6 +31,7 @@ internal static class Program
                        --weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65
                        --activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid
                        --aggregation sum|mean|max|min|mixed
+                       --neuron-birth split|parallel (default split)
                        --features raw|center|deskew|hog|deskew-hog (HOG requires resolution 14)
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only

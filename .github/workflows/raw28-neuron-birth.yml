@@ -1,0 +1,85 @@
+name: MNIST raw 28x28 neuron birth comparison
+on:
+  push:
+    branches:
+      - 'experiment/raw28-neuron-birth-*'
+permissions:
+  contents: read
+concurrency:
+  group: raw28-neuron-birth-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  birth:
+    name: Raw28 birth ${{ matrix.birth }}, seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        birth: [split, parallel]
+        seed: [45678, 98765]
+    env:
+      BIRTH: ${{ matrix.birth }}
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: One-hour fresh raw-pixel graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- train \
+            --output runs/raw28 --hours 1 --features raw --resolution 28 \
+            --train-count 50000 --validation-count 10000 --seed "$SEED" \
+            --population 96 --batch-size 3000 --initial-fan-in 32 \
+            --max-hidden 512 --max-links 8192 --max-fan-in 96 \
+            --activation sigmoid --aggregation sum --weight-step 0.08 --large-weight-step 0.28 \
+            --weight-edit-divisor 12 --structure-rate 0.65 --neuron-birth "$BIRTH" \
+            --link-penalty 0.00001 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee runs/raw28-console.log
+      - name: Save hour-one checkpoint
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-birth-${{ matrix.birth }}-s${{ matrix.seed }}-hour-1
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28-console.log
+      - name: Evaluate the frozen final champion on official test
+        shell: bash
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --generations "$generation" --workers 4 \
+            --visualize-best --download-test | tee -a runs/raw28-console.log
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- visualize --output runs/raw28 --hide-direct
+      - name: Publish final metrics
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PYTHON'
+          import json, pathlib
+          p = pathlib.Path('runs/raw28/summary.json')
+          if p.exists():
+              print('FINAL_RAW28_SUMMARY ' + json.dumps(json.loads(p.read_text())))
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-birth-${{ matrix.birth }}-s${{ matrix.seed }}-final
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/best-network.svg
+            runs/raw28/best-network-hidden-paths.svg
+            runs/raw28-console.log
