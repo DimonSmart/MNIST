@@ -25,7 +25,7 @@ internal static class Program
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
                        --batch-size 1000 --population 128 --seed 12345 --initial-fan-in 8
-                       --max-hidden 128 --max-links 2048 --link-penalty 0.0001
+                       --max-hidden 128 --max-links 2048 --link-penalty 0.00001
                        --max-fan-in N (optional per-neuron cap)
                        --baseline-hidden 32 --baseline-epochs 8
                        --weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65

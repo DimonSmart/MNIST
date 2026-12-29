@@ -70,7 +70,7 @@ internal sealed class Options
         var config = new ExperimentConfig(Seed: ULong("seed", 12345), Resolution: Int("resolution", 14),
             TrainCount: Int("train-count", 10000), ValidationCount: Int("validation-count", 2000),
             Population: Int("population", 128), BatchSize: Int("batch-size", 1000),
-            LinkPenalty: Double("link-penalty", 0.0001), BaselineHidden: Int("baseline-hidden", 32),
+            LinkPenalty: Double("link-penalty", 0.00001), BaselineHidden: Int("baseline-hidden", 32),
             BaselineEpochs: Int("baseline-epochs", 8),
             Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048), Flag("max-fan-in") ? Int("max-fan-in", 0) : null),
             Mutation: new MutationSettings((float)Double("weight-step", 0.22), (float)Double("large-weight-step", 0.8),
