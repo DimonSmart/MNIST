@@ -98,6 +98,40 @@ public sealed class BestSnapshotTests : IDisposable
         Assert.Contains(edges, e => (float)e.Attribute("data-weight")! < 0 && e.Attribute("stroke-dasharray") != null);
     }
 
+    [Fact]
+    public void HiddenPathsOnlyOmitsDirectInputToOutputAndKeepsOtherEdges()
+    {
+        var champion = Candidate(5, 0.5);
+        var root = XDocument.Parse(NetworkGraph.RenderSvg(champion, hideDirect: true)).Root!;
+        XNamespace svg = "http://www.w3.org/2000/svg";
+        var edges = root.Descendants(svg + "path").ToArray();
+        Assert.Equal(champion.ActiveLinks - 1, edges.Length);
+        Assert.DoesNotContain(edges, e => (int)e.Attribute("data-source")! < 4 && (int)e.Attribute("data-target")! < 14);
+        Assert.Contains(edges, e => (int)e.Attribute("data-source")! == 14 && (int)e.Attribute("data-target")! == 15);
+        Assert.Contains(edges, e => (int)e.Attribute("data-source")! == 15 && (int)e.Attribute("data-target")! == 4);
+        Assert.Contains("1 direct input", root.Value);
+        Assert.Equal(10, root.Elements(svg + "g").Count(n => (string?)n.Attribute("data-kind") == "output"));
+        // The nine rank-skipping links from N14 travel through distinct free
+        // lanes, rather than disappearing behind N15 or looking like a branch.
+        var skipLanes = edges.Where(e => (int)e.Attribute("data-source")! == 14 && (int)e.Attribute("data-target")! < 14)
+            .Select(e => ((string)e.Attribute("d")!).Split(" L")[1].Split(" C")[0]).ToArray();
+        Assert.Equal(9, skipLanes.Length);
+        Assert.Equal(9, skipLanes.Distinct().Count());
+    }
+
+    [Fact]
+    public void HiddenPathsOnlyHandlesPurelyLinearNetwork()
+    {
+        var random = new RandomSource(42);
+        var genome = GenomeEvolution.Create(4, new GraphLimits(InitialFanIn: 2), ref random);
+        var champion = Candidate(1, 0.9) with { Genome = genome, ActiveNeurons = 10, ActiveLinks = 20 };
+        var root = XDocument.Parse(NetworkGraph.RenderSvg(champion, hideDirect: true)).Root!;
+        XNamespace svg = "http://www.w3.org/2000/svg";
+        Assert.Empty(root.Descendants(svg + "path"));
+        Assert.Equal(10, root.Elements(svg + "g").Count(n => (string?)n.Attribute("data-kind") == "output"));
+        Assert.Contains("20 direct input", root.Value);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);

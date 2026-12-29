@@ -64,7 +64,12 @@ dotnet run -c Release --project src/Mnist.Cli -- visualize --output runs/hog-vis
 ```
 
 The second command reads the last saved `best.json` and creates
-`best-network-view.svg` without loading MNIST or stopping the trainer. The
+`best-network-view.svg` without loading MNIST or stopping the trainer.
+Add `--hide-direct` to that command to create `best-network-hidden-paths.svg`:
+a display-only view retaining all hidden-neuron paths and all ten digit
+outputs while omitting direct input-to-output edges and now unused inputs.
+Gray output cards indicate no hidden input; green cards have nonlinear paths.
+The full graph and trained model remain unchanged. The
 separate name avoids overwriting the continuously refreshed SVG. On resume,
 the best model on disk is never downgraded by an older checkpoint. The live
 snapshot can therefore be ahead of or briefly behind the checkpoint; the

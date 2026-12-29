@@ -21,7 +21,7 @@ internal static class Program
                     MNIST sparse graph evolution (.NET 10).
                     train --output runs/experiment --generations 1000 --workers 0 --download-test
                     resume --output runs/experiment --generations 2000 --workers 0 --download-test
-                    visualize --output runs/experiment
+                    visualize --output runs/experiment [--hide-direct]
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
                        --batch-size 1000 --population 128 --seed 12345 --initial-fan-in 8
@@ -53,8 +53,9 @@ internal static class Program
         Champion best = BestSnapshotWriter.Read(Path.Combine(directory, "best.json"));
         // Reading the small summary avoids loading the entire saved population.
         var features = Results.ReadFeatures(directory);
-        string file = Path.Combine(directory, "best-network-view.svg");
-        CheckpointStore.WriteText(file, NetworkGraph.RenderSvg(best, features));
+        bool hideDirect = options.Flag("hide-direct");
+        string file = Path.Combine(directory, hideDirect ? "best-network-hidden-paths.svg" : "best-network-view.svg");
+        CheckpointStore.WriteText(file, NetworkGraph.RenderSvg(best, features, hideDirect));
         Console.WriteLine($"Generation {best.Generation}: {Results.MetricsLine(best.Validation)}; graph {file}");
         return 0;
     }

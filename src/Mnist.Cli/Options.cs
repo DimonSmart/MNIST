@@ -19,7 +19,7 @@ internal sealed class Options
             "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features"];
         var allowed = new HashSet<string>(Command switch
         {
-            "visualize" => ["output"],
+            "visualize" => ["output", "hide-direct"],
             "resume" => common,
             _ => common.Concat(defining)
         });
@@ -29,7 +29,7 @@ internal sealed class Options
             string name = args[i][2..];
             if (!allowed.Contains(name) || _values.ContainsKey(name))
                 throw new ArgumentException($"Unknown, duplicate or immutable option --{name}.");
-            if (name is "download-test" or "validation-only" or "visualize-best") { _values.Add(name, "true"); continue; }
+            if (name is "download-test" or "validation-only" or "visualize-best" or "hide-direct") { _values.Add(name, "true"); continue; }
             if (++i == args.Length || args[i].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException($"Missing value for --{name}.");
             _values.Add(name, args[i]);
