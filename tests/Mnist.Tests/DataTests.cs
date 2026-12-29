@@ -35,6 +35,25 @@ public sealed class DataTests
     }
 
     [Fact]
+    public void OriginalResolutionRawPixelsRemainExactlyRowMajor()
+    {
+        string directory = Directory.CreateTempSubdirectory("mnist-raw28-").FullName;
+        try
+        {
+            string images = Path.Combine(directory, "images.gz"), labels = Path.Combine(directory, "labels.gz");
+            var pixels = Enumerable.Range(0, 784).Select(i => (byte)((i * 73 + 19) % 256)).ToArray();
+            Write(images, [2051, 1, 28, 28], pixels);
+            Write(labels, [2049, 1], [7]);
+            var data = MnistDataset.Read(images, labels);
+            var sample = data.Get(0, 28, InputFeatureMode.Raw);
+            Assert.Equal(784, sample.Pixels.Length);
+            Assert.Equal(pixels.Select(p => p / 255f).ToArray(), sample.Pixels.ToArray());
+            Assert.Equal((byte)7, sample.Label);
+        }
+        finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    [Fact]
     public void TruncatedAndInvalidLabelsAreRejected()
     {
         string directory = Directory.CreateTempSubdirectory("mnist-idx-").FullName;

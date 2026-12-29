@@ -41,6 +41,47 @@ Send **`runs/first/result.zip`** for analysis, even during a long run after a ch
 - `progress.csv`: trajectory including macro P/R/F1, size, baseline and time.
 - `summary.json`: machine-readable config, data hashes, runtime and quality/complexity/timing; official test metrics and per-class data only when verified.
 
+### Full original-resolution initial experiment (raw 28×28)
+
+Start from a fresh population with all 784 original pixel inputs available.
+There is no image centering, deskew, pooling, HOG, CNN or other feature
+engineering. The only representation change is scaling intensity bytes to
+floating-point values in [0,1]. Each neuron evolves its own sparse links
+from the input pixels and preceding hidden neurons. The initial population
+uses 32 randomly selected pixel inputs per output (4× the 14×14 fan-in),
+with no initial hidden neurons; hidden topology grows by mutation.
+50,000 training and 10,000 validation images are disjoint; each generation
+uses a deterministic fresh batch of 750 or 3000 training images and validates the
+best candidates on all 10,000 validation images. The separate conventional
+baseline is a comparison, never a feature extractor for the evolved graph.
+
+Fresh three-hour run with a batch of 3000, using all logical CPU cores (one line in PowerShell,
+bash or CMD):
+```bash
+dotnet run -c Release --project src/Mnist.Cli -- train --output runs/raw28 --hours 3 --features raw --resolution 28 --train-count 50000 --validation-count 10000 --seed 98765 --population 96 --batch-size 3000 --initial-fan-in 32 --max-hidden 512 --max-links 8192 --max-fan-in 96 --activation sigmoid --aggregation sum --weight-step 0.08 --large-weight-step 0.28 --link-penalty 0.0001 --workers 0 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+```
+
+Continue the **same experiment** for another three hours, even after
+Ctrl+C or restarting the computer:
+```bash
+dotnet run -c Release --project src/Mnist.Cli -- resume --output runs/raw28 --hours 3 --workers 0 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+```
+All genotype/search settings and the exact population are read from
+`checkpoint.json`; no new seed, topology or training data is selected.
+Use a new folder for a new experiment, not `train` over the existing run.
+When you have chosen a final stopping generation N, run
+`resume --output runs/raw28 --generations N --workers 0 --visualize-best --download-test`
+to evaluate the frozen champion once on the held-out official test.
+
+The [raw28 workflow](.github/workflows/raw-28-initial.yml) runs a paired
+comparison of batches 750 and 3000 in parallel, three sequential one-hour
+segments per case with exact resumption. It uploads a recoverable ZIP after
+each hour and only then evaluates each frozen champion. All other settings
+are the same, including seed, split and time budget. Use a separate output
+folder and change only `--batch-size 750` to reproduce the comparison locally.
+Uploads are available for 30 days. See [dataset identity and measured
+coverage](docs/evaluations/raw28-dataset-verification.md).
+
 ### Watch the best network while training
 
 The run maintains a live `best.json`: the first improvement starts a 60-second

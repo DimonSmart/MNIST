@@ -89,6 +89,14 @@ public sealed class MnistDataset
         int offset = index * Rows * Columns;
         if (features != InputFeatureMode.Raw)
             return new Sample(InputFeatures.Extract(_pixels.AsSpan(offset, Rows * Columns), Rows, Columns, resolution, features), _labels[index]);
+        // Original-resolution input: each of the 784 features is its exact
+        // source pixel intensity (scaled to [0,1]), without a spatial transform.
+        if (resolution == Rows && resolution == Columns)
+        {
+            for (int i = 0; i < result.Length; i++)
+                result[i] = _pixels[offset + i] / 255f;
+            return new Sample(result, _labels[index]);
+        }
         // Exact row-major indexing and deterministic box-average downsampling.
         for (int y = 0; y < resolution; y++)
             for (int x = 0; x < resolution; x++)

@@ -134,7 +134,7 @@ internal static class Program
         var best = new BestSnapshotWriter(directory, config, visualize);
         best.Observe(state.Champion);
         Results.Save(directory, state, workers);
-        Console.WriteLine($"seed={config.Seed} resolution={config.Resolution} train={data.Train.Length} validation={data.Validation.Length} pop={config.Population} batch={config.BatchSize} workers={workers} CPU={Environment.ProcessorCount} start={state.NextGeneration} target={target}");
+        Console.WriteLine($"seed={config.Seed} resolution={config.Resolution} features={config.Features} inputs={config.Resolution * config.Resolution} train={data.Train.Length} validation={data.Validation.Length} pop={config.Population} batch={config.BatchSize} workers={workers} CPU={Environment.ProcessorCount} start={state.NextGeneration} target={target}");
         Console.WriteLine($"External orientation (*): {Results.Reference.Name} accuracy={Results.Reference.Accuracy:P2}; P/R/F1=n/a; different test set, non-comparable.");
         var sinceSave = Stopwatch.StartNew();
         var runTime = Stopwatch.StartNew();

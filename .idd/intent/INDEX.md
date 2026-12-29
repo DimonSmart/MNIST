@@ -33,3 +33,4 @@ opened.
 | IDD-0002 | spec | Reproducible evaluation | MNIST benchmark, comparison, complexity and parallel correctness |
 | IDD-0003 | spike | Topology and learning research | Unresolved experimental choices and comparative evaluation |
 | IDD-0004 | spec | Best network visualization | Live coalesced champion export and readable graph |
+| IDD-0005 | spec | Original-size raw pixel experiment | Fresh 28×28 training protocol and resumable budget |
