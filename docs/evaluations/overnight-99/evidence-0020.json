@@ -1,0 +1,191 @@
+[
+  {
+    "run": 52402699435,
+    "job": 162094898626,
+    "name": "wide-continue-98765",
+    "results": [
+      {
+        "label": "FINAL_HOG_WIDE_CONTINUE_VALIDATION",
+        "data": {
+          "status": "complete-validation-only",
+          "completedGenerations": 250000,
+          "config": {
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.000025,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 32,
+              "maxHidden": 2048,
+              "maxLinks": 8192,
+              "maxFanIn": 96
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            },
+            "features": "DeskewHog"
+          },
+          "runtime": ".NET 10.0.16",
+          "os": "Ubuntu 26.04.1 LTS",
+          "buildVersion": "1.0.0+9e0a43c802fb0850c03c8e864d6049e9417f8b85",
+          "logicalProcessors": 4,
+          "workers": 4,
+          "reportEvery": 1000,
+          "runWallSeconds": 9968.0548417,
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d:features-v1:DeskewHog",
+          "testFingerprint": null,
+          "evolvedGraph": {
+            "name": "evolved sparse DAG",
+            "validation": {
+              "samples": 10000,
+              "correct": 9915,
+              "loss": 0.029438654487756673,
+              "accuracy": 0.9915,
+              "macroPrecision": 0.9914714784403662,
+              "macroRecall": 0.9914691358900265,
+              "macroF1": 0.9914672584243924
+            },
+            "test": null,
+            "activeNeurons": 18,
+            "activeLinks": 413,
+            "inferenceMsPerImage": null,
+            "trainingSeconds": 9958.338646600323
+          },
+          "denseBaseline": {
+            "name": "dense MLP baseline",
+            "validation": {
+              "samples": 10000,
+              "correct": 9847,
+              "loss": 0.05236251012258286,
+              "accuracy": 0.9847,
+              "macroPrecision": 0.9847170415591296,
+              "macroRecall": 0.9844823002407594,
+              "macroF1": 0.984565552223397
+            },
+            "test": null,
+            "activeNeurons": 42,
+            "activeLinks": 6592,
+            "inferenceMsPerImage": null,
+            "trainingSeconds": 5.7376529
+          },
+          "reference": {
+            "name": "Kaggle CNN example",
+            "accuracy": 0.995,
+            "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+            "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+            "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+          },
+          "inputPipelineMsPerImage": null
+        }
+      },
+      {
+        "label": "FINAL_HOG_WIDE_CONTINUE_SUMMARY",
+        "data": {
+          "status": "complete",
+          "completedGenerations": 250000,
+          "config": {
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 50000,
+            "validationCount": 10000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.000025,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 32,
+              "maxHidden": 2048,
+              "maxLinks": 8192,
+              "maxFanIn": 96
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            },
+            "features": "DeskewHog"
+          },
+          "runtime": ".NET 10.0.16",
+          "os": "Ubuntu 26.04.1 LTS",
+          "buildVersion": "1.0.0+9e0a43c802fb0850c03c8e864d6049e9417f8b85",
+          "logicalProcessors": 4,
+          "workers": 4,
+          "reportEvery": 1000,
+          "runWallSeconds": 9968.0548464,
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d:features-v1:DeskewHog",
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "evolvedGraph": {
+            "name": "evolved sparse DAG",
+            "validation": {
+              "samples": 10000,
+              "correct": 9915,
+              "loss": 0.029438654487756673,
+              "accuracy": 0.9915,
+              "macroPrecision": 0.9914714784403662,
+              "macroRecall": 0.9914691358900265,
+              "macroF1": 0.9914672584243924
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 9816,
+              "loss": 0.06426864902396053,
+              "accuracy": 0.9816,
+              "macroPrecision": 0.9816274238504276,
+              "macroRecall": 0.9815731743237734,
+              "macroF1": 0.9815801831562405
+            },
+            "activeNeurons": 18,
+            "activeLinks": 413,
+            "inferenceMsPerImage": 0.007920406666666666,
+            "trainingSeconds": 9958.338646600323
+          },
+          "denseBaseline": {
+            "name": "dense MLP baseline",
+            "validation": {
+              "samples": 10000,
+              "correct": 9847,
+              "loss": 0.05236251012258286,
+              "accuracy": 0.9847,
+              "macroPrecision": 0.9847170415591296,
+              "macroRecall": 0.9844823002407594,
+              "macroF1": 0.984565552223397
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 9851,
+              "loss": 0.04614284431540075,
+              "accuracy": 0.9851,
+              "macroPrecision": 0.9851201767319013,
+              "macroRecall": 0.9849755375301552,
+              "macroF1": 0.9850302445799353
+            },
+            "activeNeurons": 42,
+            "activeLinks": 6592,
+            "inferenceMsPerImage": 0.007795303333333334,
+            "trainingSeconds": 5.7376529
+          },
+          "reference": {
+            "name": "Kaggle CNN example",
+            "accuracy": 0.995,
+            "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+            "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+            "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+          },
+          "inputPipelineMsPerImage": 0.018439940000000002
+        }
+      }
+    ]
+  }
+]
