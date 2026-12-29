@@ -156,3 +156,51 @@ for res,ax in zip([14,28],axs):
     ax.set_yticks(range(len(v)),[name for name,_ in v]);ax.set_xlabel('Validation accuracy (%)');ax.set_title(f'{res}×{res}');ax.set_xlim(80,92)
 fig.suptitle('Genetic algorithm settings, 10,000 generations and two seeds',fontweight='bold')
 save(fig,'26-overnight-genetic-screen.png')
+# Final HOG trajectories: archived stdout samples, not interpolation or synthetic data.
+from datetime import datetime
+samples=defaultdict(list)
+for f in sorted(p.glob('progress-*.csv')):
+    with f.open() as stream:
+        for r in csv.DictReader(stream):
+            if r['case'].startswith(('base-', 'wide-')) and r['run'] in ('52388043674','52402699435'):
+                samples[r['case']].append(r)
+fig,axs=plt.subplots(1,2,figsize=(10,4.2))
+for case,v in sorted(samples.items()):
+    v=sorted(v,key=lambda r:int(r['generation']))
+    wide=case.startswith('wide-')
+    seed=case.split('-')[-1]
+    c=colors[0 if wide else 2]
+    ls='-' if seed=='98765' else '--'
+    g=np.array([int(r['generation']) for r in v])
+    acc=np.array([float(r['validationAccuracyPct']) for r in v])
+    t=[datetime.fromisoformat(r['logTimestamp'].replace('Z','+00:00')) for r in v]
+    if not case.startswith('wide-continue'):
+        axs[0].plot(g/1000,acc,color=c,ls=ls,lw=1.2,label=f"{'Wide' if wide else 'Base'} {seed}")
+    else:
+        axs[0].plot(g/1000,acc,color=c,ls=ls,lw=1.2)
+    if case.startswith('base-'):
+        axs[1].plot([(x-t[0]).total_seconds()/3600 for x in t],acc,color=c,ls=ls,lw=1.2,label=f"Base {seed}")
+    elif case.startswith('wide-continue'):
+        axs[1].plot([(x-t[0]).total_seconds()/3600 for x in t],acc,color=colors[0],ls=ls,lw=1.2,label=f"Wide continuation {seed}")
+for ax in axs:
+    ax.set_ylim(95,99.4);ax.axhline(99,c='#777',ls=':',lw=1)
+    ax.set_ylabel('Validation accuracy (%)')
+axs[0].set_xlabel('Generations (thousands)');axs[0].set_title('Generation budget');axs[0].legend(fontsize=7,loc='lower right')
+axs[1].set_xlabel('Hours from first logged sample');axs[1].set_title('Individual long-run stages');axs[1].legend(fontsize=7,loc='lower right')
+fig.suptitle('Deskew + HOG: observed learning curves',fontweight='bold')
+save(fig,'27-overnight-hog-curves.png')
+# Comparing frozen validation and official test at 100k and 250k, with matched seeds.
+initial={r['results'][-1]['data']['config']['seed']:r['results'][-1]['data'] for r in rows(52388043674) if r['name'].startswith('wide-')}
+continued={r['results'][-1]['data']['config']['seed']:r['results'][-1]['data'] for r in rows(52402699435)}
+fig,axs=plt.subplots(1,2,figsize=(9,3.8),sharey=True)
+for ax,seed in zip(axs,[45678,98765]):
+    d=[initial[seed],continued[seed]]
+    for key,c in [('validation',colors[0]),('test',colors[2])]:
+        a=[100*x['evolvedGraph'][key]['accuracy'] for x in d]
+        ax.plot([0,1],a,'o-',color=c,label='Validation' if key=='validation' else 'Official test')
+        for i,y in enumerate(a):ax.annotate(f'{y:.2f}%',(i,y),xytext=(0,7),textcoords='offset points',ha='center',fontsize=9)
+    ax.set_xticks([0,1],['100k','250k']);ax.set_xlim(-.3,1.3);ax.set_ylim(97.65,99.45)
+    ax.set_xlabel('Generations');ax.set_title(f'Seed {seed}');ax.legend(fontsize=8,loc='lower center')
+axs[0].set_ylabel('Accuracy (%)')
+fig.suptitle('More generations improve validation, not held-out accuracy',fontweight='bold')
+save(fig,'28-overnight-hog-gap.png')
