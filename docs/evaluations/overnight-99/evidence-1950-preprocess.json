@@ -1,0 +1,139 @@
+[
+  {
+    "name": "screen deskew-14-45678",
+    "job": 161967432546,
+    "lines": [
+      "2026-12-28T19:16:06.6092785Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:18:10.7772251Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:18:10.7775504Z evolved sparse DAG: validation acc=93.00 % P=92.95 % R=92.97 % F1=92.94 %; nodes=14 links=213 train=116.54s"
+    ]
+  },
+  {
+    "name": "screen raw-14-98765",
+    "job": 161967432474,
+    "lines": [
+      "2026-12-28T19:08:58.8764942Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:11:55.1886054Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:11:55.1890694Z evolved sparse DAG: validation acc=87.90 % P=87.78 % R=87.69 % F1=87.69 %; nodes=14 links=224 train=170.78s"
+    ]
+  },
+  {
+    "name": "screen raw-14-45678",
+    "job": 161967432593,
+    "lines": [
+      "2026-12-28T19:08:58.6410601Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:11:24.7504641Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:11:24.7508771Z evolved sparse DAG: validation acc=88.70 % P=88.62 % R=88.56 % F1=88.56 %; nodes=14 links=234 train=141.49s"
+    ]
+  },
+  {
+    "name": "screen deskew-14-98765",
+    "job": 161967432468,
+    "lines": [
+      "2026-12-28T19:13:30.8235273Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:15:52.1122850Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:15:52.1126075Z evolved sparse DAG: validation acc=93.10 % P=93.11 % R=93.01 % F1=93.03 %; nodes=18 links=236 train=133.60s"
+    ]
+  },
+  {
+    "name": "screen hog-14-45678",
+    "job": 161967432556,
+    "lines": [
+      "2026-12-28T19:18:26.4828901Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:21:37.1728433Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:21:37.1735214Z evolved sparse DAG: validation acc=92.60 % P=92.60 % R=92.60 % F1=92.57 %; nodes=21 links=249 train=184.21s"
+    ]
+  },
+  {
+    "name": "screen deskew-hog-14-45678",
+    "job": 161967432577,
+    "lines": [
+      "2026-12-28T19:21:17.0061680Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:23:22.0478667Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:23:22.0482933Z evolved sparse DAG: validation acc=96.20 % P=96.21 % R=96.19 % F1=96.19 %; nodes=15 links=189 train=119.38s"
+    ]
+  },
+  {
+    "name": "screen deskew-28-98765",
+    "job": 161967435508,
+    "lines": [
+      "2026-12-28T19:25:34.8879985Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:28:45.7790476Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:28:45.7796058Z evolved sparse DAG: validation acc=91.10 % P=91.09 % R=90.98 % F1=91.00 %; nodes=21 links=237 train=182.34s"
+    ]
+  },
+  {
+    "name": "screen deskew-28-45678",
+    "job": 161967435852,
+    "lines": [
+      "2026-12-28T19:25:39.5114441Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:29:47.0740731Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:29:47.0747157Z evolved sparse DAG: validation acc=93.10 % P=93.05 % R=93.04 % F1=93.02 %; nodes=15 links=215 train=238.43s"
+    ]
+  },
+  {
+    "name": "screen center-14-45678",
+    "job": 161967432452,
+    "lines": [
+      "2026-12-28T19:12:12.2870273Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:15:36.8009052Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:15:36.8013900Z evolved sparse DAG: validation acc=91.40 % P=91.52 % R=91.35 % F1=91.37 %; nodes=16 links=251 train=198.01s"
+    ]
+  },
+  {
+    "name": "screen center-14-98765",
+    "job": 161967432492,
+    "lines": [
+      "2026-12-28T19:11:36.2659257Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:13:19.0283521Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:13:19.0288699Z evolved sparse DAG: validation acc=87.40 % P=87.28 % R=87.24 % F1=87.23 %; nodes=14 links=239 train=97.17s"
+    ]
+  },
+  {
+    "name": "choose",
+    "job": 161980052193,
+    "lines": [
+      "2026-12-28T19:30:12.7842659Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:30:16.9403960Z ##[group]Run cat runs/short/selection.json",
+      "2026-12-28T19:30:16.9404405Z \u001b[36;1mcat runs/short/selection.json\u001b[0m",
+      "2026-12-28T19:30:16.9585051Z   \"selected\": [",
+      "2026-12-28T19:30:16.9667531Z   path: runs/short/selection.json"
+    ]
+  },
+  {
+    "name": "screen deskew-hog-14-98765",
+    "job": 161967432648,
+    "lines": [
+      "2026-12-28T19:18:49.6083446Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:20:51.1225374Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:20:51.1229018Z evolved sparse DAG: validation acc=95.40 % P=95.49 % R=95.41 % F1=95.43 %; nodes=14 links=200 train=115.26s"
+    ]
+  },
+  {
+    "name": "screen hog-14-98765",
+    "job": 161967432534,
+    "lines": [
+      "2026-12-28T19:16:12.4591755Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:18:19.7964814Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:18:19.7967847Z evolved sparse DAG: validation acc=94.90 % P=94.91 % R=94.86 % F1=94.88 %; nodes=13 links=228 train=119.86s"
+    ]
+  },
+  {
+    "name": "screen raw-28-45678",
+    "job": 161967432517,
+    "lines": [
+      "2026-12-28T19:23:31.9899484Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:25:21.6810076Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:25:21.6814622Z evolved sparse DAG: validation acc=87.20 % P=87.11 % R=87.10 % F1=87.04 %; nodes=19 links=261 train=104.85s"
+    ]
+  },
+  {
+    "name": "screen raw-28-98765",
+    "job": 161967432881,
+    "lines": [
+      "2026-12-28T19:21:50.4985875Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and",
+      "2026-12-28T19:25:25.5011349Z Status: complete-validation-only; completed generations 10000.",
+      "2026-12-28T19:25:25.5017798Z evolved sparse DAG: validation acc=85.90 % P=85.80 % R=85.64 % F1=85.67 %; nodes=21 links=268 train=208.00s"
+    ]
+  }
+]

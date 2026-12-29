@@ -1,0 +1,48 @@
+START mixed:sum seed=98765
+DONE mixed:sum seed=98765 accuracy=75.00% F1=74.34% nodes=69 links=232 evolution=15.1s
+START extended:sum seed=98765
+DONE extended:sum seed=98765 accuracy=71.20% F1=70.35% nodes=65 links=220 evolution=14.6s
+START linear:sum seed=98765
+DONE linear:sum seed=98765 accuracy=70.40% F1=69.56% nodes=85 links=261 evolution=14.6s
+START tanh:sum seed=98765
+DONE tanh:sum seed=98765 accuracy=73.50% F1=72.72% nodes=57 links=227 evolution=15.7s
+START relu:sum seed=98765
+DONE relu:sum seed=98765 accuracy=70.20% F1=68.85% nodes=68 links=219 evolution=14.0s
+START leakyrelu:sum seed=98765
+DONE leakyrelu:sum seed=98765 accuracy=72.30% F1=71.21% nodes=55 links=204 evolution=14.2s
+START softsign:sum seed=98765
+DONE softsign:sum seed=98765 accuracy=75.50% F1=74.90% nodes=19 links=176 evolution=11.7s
+START sigmoid:sum seed=98765
+DONE sigmoid:sum seed=98765 accuracy=76.30% F1=75.60% nodes=12 links=187 evolution=11.2s
+START mixed:mean seed=98765
+DONE mixed:mean seed=98765 accuracy=64.90% F1=63.29% nodes=93 links=202 evolution=18.0s
+START mixed:max seed=98765
+DONE mixed:max seed=98765 accuracy=67.00% F1=65.32% nodes=77 links=229 evolution=17.5s
+START mixed:min seed=98765
+DONE mixed:min seed=98765 accuracy=67.00% F1=65.68% nodes=84 links=184 evolution=17.1s
+START mixed:mixed seed=98765
+DONE mixed:mixed seed=98765 accuracy=73.60% F1=72.39% nodes=89 links=249 evolution=17.6s
+START mixed:sum seed=45678
+DONE mixed:sum seed=45678 accuracy=71.00% F1=70.23% nodes=67 links=230 evolution=15.0s
+START extended:sum seed=45678
+DONE extended:sum seed=45678 accuracy=77.30% F1=76.96% nodes=67 links=237 evolution=14.2s
+START linear:sum seed=45678
+DONE linear:sum seed=45678 accuracy=77.20% F1=76.66% nodes=56 links=227 evolution=13.0s
+START tanh:sum seed=45678
+DONE tanh:sum seed=45678 accuracy=73.40% F1=72.92% nodes=34 links=204 evolution=15.9s
+START relu:sum seed=45678
+DONE relu:sum seed=45678 accuracy=69.60% F1=68.95% nodes=59 links=224 evolution=15.6s
+START leakyrelu:sum seed=45678
+DONE leakyrelu:sum seed=45678 accuracy=72.30% F1=71.38% nodes=73 links=261 evolution=17.4s
+START softsign:sum seed=45678
+DONE softsign:sum seed=45678 accuracy=76.40% F1=75.62% nodes=21 links=181 evolution=11.2s
+START sigmoid:sum seed=45678
+DONE sigmoid:sum seed=45678 accuracy=77.30% F1=76.71% nodes=11 links=176 evolution=10.6s
+START mixed:mean seed=45678
+DONE mixed:mean seed=45678 accuracy=69.90% F1=68.16% nodes=70 links=200 evolution=16.6s
+START mixed:max seed=45678
+DONE mixed:max seed=45678 accuracy=67.60% F1=66.72% nodes=54 links=206 evolution=13.8s
+START mixed:min seed=45678
+DONE mixed:min seed=45678 accuracy=65.60% F1=64.02% nodes=96 links=207 evolution=15.9s
+START mixed:mixed seed=45678
+DONE mixed:mixed seed=45678 accuracy=73.00% F1=71.34% nodes=76 links=237 evolution=14.3s

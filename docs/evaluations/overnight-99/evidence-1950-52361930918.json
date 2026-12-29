@@ -1,0 +1,282 @@
+[
+  {
+    "run": 52361930918,
+    "job": 161955831497,
+    "name": "fanin-96-hidden-512 seed 98765",
+    "results": [
+      {
+        "label": "FINAL_LONG_SUMMARY",
+        "data": {
+          "status": "complete-validation-only",
+          "config": {
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 96
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "generations": 100000,
+          "wall": 1917.2717245,
+          "accuracy": 0.9,
+          "precision": 0.8993225856779071,
+          "recall": 0.8985918864698211,
+          "f1": 0.898571685898467,
+          "loss": 0.33806988260580395,
+          "nodes": 32,
+          "links": 343,
+          "seconds": 1915.2000120999762
+        }
+      }
+    ]
+  },
+  {
+    "run": 52361930918,
+    "job": 161955831215,
+    "name": "control-no-hidden seed 45678",
+    "results": [
+      {
+        "label": "FINAL_LONG_SUMMARY",
+        "data": {
+          "status": "complete-validation-only",
+          "config": {
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 0,
+              "maxLinks": 2048
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Linear"
+            }
+          },
+          "generations": 100000,
+          "wall": 1980.7661389,
+          "accuracy": 0.911,
+          "precision": 0.9108015903420871,
+          "recall": 0.910145563884843,
+          "f1": 0.9103264919219674,
+          "loss": 0.29701286013764744,
+          "nodes": 10,
+          "links": 420,
+          "seconds": 1977.9583324999917
+        }
+      }
+    ]
+  },
+  {
+    "run": 52361930918,
+    "job": 161955831336,
+    "name": "control-no-hidden seed 98765",
+    "results": [
+      {
+        "label": "FINAL_LONG_SUMMARY",
+        "data": {
+          "status": "complete-validation-only",
+          "config": {
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 0,
+              "maxLinks": 2048
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Linear"
+            }
+          },
+          "generations": 100000,
+          "wall": 1399.6632424000002,
+          "accuracy": 0.898,
+          "precision": 0.8966931233987927,
+          "recall": 0.896724351492934,
+          "f1": 0.8965500947041616,
+          "loss": 0.36210722493063036,
+          "nodes": 10,
+          "links": 336,
+          "seconds": 1397.9447430000057
+        }
+      }
+    ]
+  },
+  {
+    "run": 52361930918,
+    "job": 161955831318,
+    "name": "fanin-24-hidden-512 seed 98765",
+    "results": [
+      {
+        "label": "FINAL_LONG_SUMMARY",
+        "data": {
+          "status": "complete-validation-only",
+          "config": {
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "generations": 100000,
+          "wall": 2241.6115925000004,
+          "accuracy": 0.919,
+          "precision": 0.9183998301363181,
+          "recall": 0.9181092537103757,
+          "f1": 0.9181413785528578,
+          "loss": 0.27950175917878173,
+          "nodes": 68,
+          "links": 410,
+          "seconds": 2238.807678099983
+        }
+      }
+    ]
+  },
+  {
+    "run": 52361930918,
+    "job": 161955830871,
+    "name": "fanin-24-hidden-512 seed 45678",
+    "results": [
+      {
+        "label": "FINAL_LONG_SUMMARY",
+        "data": {
+          "status": "complete-validation-only",
+          "config": {
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "generations": 100000,
+          "wall": 1245.5944197000001,
+          "accuracy": 0.898,
+          "precision": 0.8975886997706695,
+          "recall": 0.8969415526766301,
+          "f1": 0.8967811556587293,
+          "loss": 0.3307489094751162,
+          "nodes": 19,
+          "links": 252,
+          "seconds": 1244.2573242999954
+        }
+      }
+    ]
+  },
+  {
+    "run": 52361930918,
+    "job": 161955831206,
+    "name": "fanin-96-hidden-512 seed 45678",
+    "results": [
+      {
+        "label": "FINAL_LONG_SUMMARY",
+        "data": {
+          "status": "complete-validation-only",
+          "config": {
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 96
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "generations": 100000,
+          "wall": 2032.9479205999999,
+          "accuracy": 0.907,
+          "precision": 0.9064556334740093,
+          "recall": 0.9062005243305599,
+          "f1": 0.905941213291601,
+          "loss": 0.31182421044730113,
+          "nodes": 22,
+          "links": 313,
+          "seconds": 2031.2506014000026
+        }
+      }
+    ]
+  }
+]

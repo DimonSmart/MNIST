@@ -1,0 +1,93 @@
+[
+  {
+    "job_id": 161955830871,
+    "name": "fanin-24-hidden-512 seed 45678",
+    "results": [
+      {
+        "kind": "FINAL_LONG_SUMMARY",
+        "data": {
+          "status": "complete-validation-only",
+          "config": {
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "generations": 100000,
+          "wall": 1245.5944197000001,
+          "accuracy": 0.898,
+          "precision": 0.8975886997706695,
+          "recall": 0.8969415526766301,
+          "f1": 0.8967811556587293,
+          "loss": 0.3307489094751162,
+          "nodes": 19,
+          "links": 252,
+          "seconds": 1244.2573242999954
+        }
+      }
+    ]
+  },
+  {
+    "job_id": 161955831336,
+    "name": "control-no-hidden seed 98765",
+    "results": [
+      {
+        "kind": "FINAL_LONG_SUMMARY",
+        "data": {
+          "status": "complete-validation-only",
+          "config": {
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 0,
+              "maxLinks": 2048
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Linear"
+            }
+          },
+          "generations": 100000,
+          "wall": 1399.6632424000002,
+          "accuracy": 0.898,
+          "precision": 0.8966931233987927,
+          "recall": 0.896724351492934,
+          "f1": 0.8965500947041616,
+          "loss": 0.36210722493063036,
+          "nodes": 10,
+          "links": 336,
+          "seconds": 1397.9447430000057
+        }
+      }
+    ]
+  }
+]

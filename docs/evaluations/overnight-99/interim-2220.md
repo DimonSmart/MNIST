@@ -1,0 +1,3 @@
+# Проверка 23:20 CET
+
+Генетический эксперимент: 42 из 46 jobs завершены успешно. Оба wide-output (14×14, 100000 поколений) завершены: seed 98765 — validation 90.90%, official test 89.32%, macro F1 89.16%, 583 связи / 26 активных нейронов; seed 45678 — validation 91.60%, official test 89.91%, 627 связей / 38 нейронов. Средняя validation 91.25%, test 89.615%, 605 связей. Четыре другие генетические ветви ещё не завершены. Все четыре долгих HOG-эксперимента выполняются. Источник: [генетика](https://github.com/DimonSmart/MNIST/actions/runs/52365247939), [HOG](https://github.com/DimonSmart/MNIST/actions/runs/52388043674).

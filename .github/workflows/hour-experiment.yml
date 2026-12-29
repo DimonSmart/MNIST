@@ -1,0 +1,81 @@
+name: MNIST one-hour experiment
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-hour-*'
+
+concurrency:
+  group: mnist-hour-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Evolve sparse graph for one hour (validation only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- train \
+            --output runs/hour --hours 1 --report-every 1000 --workers 0 \
+            --checkpoint-every 5000 --checkpoint-seconds 120 --validation-only \
+            --seed 20261228 --resolution 14 --train-count 6000 --validation-count 1000 \
+            --population 96 --batch-size 750 --initial-fan-in 8 --max-hidden 128 --max-links 2048 \
+            --weight-step 0.08 --large-weight-step 0.28 --weight-edit-divisor 12 --structure-rate 0.65 \
+            --baseline-hidden 32 --baseline-epochs 8 --link-penalty 0.0001 | tee runs/hour-console.log
+      - name: Evaluate selected graph on official held-out test once
+        shell: bash
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/hour/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/hour --generations "$generation" --workers 0 --download-test | tee -a runs/hour-console.log
+      - name: Draw progress charts
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          python3 -m pip install matplotlib==3.10.8
+          python3 experiments/plot_progress.py runs/hour/progress.csv runs/hour-learning.png
+      - name: Publish experiment summary
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path('runs/hour/summary.json')
+          if not p.exists():
+              print('No completed summary.')
+          else:
+              d = json.loads(p.read_text())
+              print(f"## {d['completedGenerations']:,} completed generations · run wall {d.get('runWallSeconds',0):.2f}s")
+              print('| Model | Split | Accuracy | Macro precision | Macro recall | Macro F1 | Active neurons | Active links |')
+              print('|---|---|---:|---:|---:|---:|---:|---:|')
+              for k in ['evolvedGraph','denseBaseline']:
+                  m=d.get(k)
+                  if not m: continue
+                  for split in ['validation','test']:
+                      a=m.get(split)
+                      if not a: continue
+                      print(f"| {m['name']} | {split} | {a['accuracy']:.2%} | {a['macroPrecision']:.2%} | {a['macroRecall']:.2%} | {a['macroF1']:.2%} | {m['activeNeurons']} | {m['activeLinks']} |")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mnist-one-hour
+          retention-days: 7
+          path: |
+            runs/hour/result.zip
+            runs/hour/progress.csv
+            runs/hour/summary.json
+            runs/hour-learning.png
+            runs/hour-console.log

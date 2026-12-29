@@ -1,0 +1,59 @@
+name: Execute one 28x28 experiment
+on:
+  workflow_call:
+    inputs:
+      case:
+        required: true
+        type: string
+      source:
+        required: false
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    name: ${{ inputs.case }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          name: resolution28-cli
+          path: src/Mnist.Cli/bin/Release/net10.0
+      - name: Restore corresponding 28x28 checkpoint
+        if: inputs.source != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: resolution28-${{ inputs.source }}
+          path: runs/previous
+      - name: Run specified reproduction
+        shell: bash
+        env:
+          CASE: ${{ inputs.case }}
+          SOURCE: ${{ inputs.source }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          opts=()
+          if [ -n "$SOURCE" ]; then
+            mapfile -t archives < <(find runs/previous -type f -name result.zip)
+            test "${#archives[@]}" -eq 1
+            opts+=(--source-zip "${archives[0]}")
+          fi
+          python3 experiments/resolution_replay.py --case "$CASE" --output runs/replay "${opts[@]}" | tee runs/replay-console.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resolution28-${{ inputs.case }}
+          retention-days: 7
+          path: |
+            runs/replay/result.zip
+            runs/replay/summary.json
+            runs/replay/progress.csv
+            runs/replay-console.log

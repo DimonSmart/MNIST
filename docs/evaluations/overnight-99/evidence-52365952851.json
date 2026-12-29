@@ -1,0 +1,3066 @@
+[
+  {
+    "job_id": 161969540478,
+    "name": "source-compact-14-98765",
+    "results": [
+      {
+        "kind": "FINAL_SOURCE_CONTROL",
+        "data": {
+          "status": "complete",
+          "completedGenerations": 10000,
+          "config": {
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "runtime": ".NET 10.0.16",
+          "os": "Ubuntu 26.04.1 LTS",
+          "buildVersion": "1.0.0+0798fd12d4002b6f4a3eaa51b3d38345a7aa76ec",
+          "logicalProcessors": 4,
+          "workers": 4,
+          "reportEvery": 100,
+          "runWallSeconds": 135.3976005,
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "evolvedGraph": {
+            "name": "evolved sparse DAG",
+            "validation": {
+              "samples": 1000,
+              "correct": 879,
+              "loss": 0.40996739812893096,
+              "accuracy": 0.879,
+              "macroPrecision": 0.8778008240499695,
+              "macroRecall": 0.8768514484110517,
+              "macroF1": 0.8769038082528938,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 95,
+                  "falsePositive": 7,
+                  "falseNegative": 4,
+                  "precision": 0.9313725490196079,
+                  "recall": 0.9595959595959596,
+                  "f1": 0.945273631840796
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 108,
+                  "falsePositive": 13,
+                  "falseNegative": 4,
+                  "precision": 0.8925619834710744,
+                  "recall": 0.9642857142857143,
+                  "f1": 0.927038626609442
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 85,
+                  "falsePositive": 14,
+                  "falseNegative": 14,
+                  "precision": 0.8585858585858586,
+                  "recall": 0.8585858585858586,
+                  "f1": 0.8585858585858586
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 88,
+                  "falsePositive": 15,
+                  "falseNegative": 14,
+                  "precision": 0.8543689320388349,
+                  "recall": 0.8627450980392157,
+                  "f1": 0.8585365853658536
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 87,
+                  "falsePositive": 13,
+                  "falseNegative": 10,
+                  "precision": 0.87,
+                  "recall": 0.8969072164948454,
+                  "f1": 0.883248730964467
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 70,
+                  "falsePositive": 14,
+                  "falseNegative": 21,
+                  "precision": 0.8333333333333334,
+                  "recall": 0.7692307692307693,
+                  "f1": 0.8
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 87,
+                  "falsePositive": 10,
+                  "falseNegative": 12,
+                  "precision": 0.8969072164948454,
+                  "recall": 0.8787878787878788,
+                  "f1": 0.8877551020408163
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 95,
+                  "falsePositive": 11,
+                  "falseNegative": 9,
+                  "precision": 0.8962264150943396,
+                  "recall": 0.9134615384615384,
+                  "f1": 0.9047619047619048
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 81,
+                  "falsePositive": 12,
+                  "falseNegative": 17,
+                  "precision": 0.8709677419354839,
+                  "recall": 0.826530612244898,
+                  "f1": 0.8481675392670157
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 83,
+                  "falsePositive": 12,
+                  "falseNegative": 16,
+                  "precision": 0.8736842105263158,
+                  "recall": 0.8383838383838383,
+                  "f1": 0.8556701030927836
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 8688,
+              "loss": 0.43705075713081704,
+              "accuracy": 0.8688,
+              "macroPrecision": 0.8666917099094718,
+              "macroRecall": 0.8667387531685614,
+              "macroF1": 0.8665257281871941,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 929,
+                  "falsePositive": 79,
+                  "falseNegative": 51,
+                  "precision": 0.9216269841269841,
+                  "recall": 0.9479591836734694,
+                  "f1": 0.9346076458752516
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1091,
+                  "falsePositive": 89,
+                  "falseNegative": 44,
+                  "precision": 0.9245762711864407,
+                  "recall": 0.9612334801762115,
+                  "f1": 0.942548596112311
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 869,
+                  "falsePositive": 125,
+                  "falseNegative": 163,
+                  "precision": 0.8742454728370221,
+                  "recall": 0.8420542635658915,
+                  "f1": 0.8578479763079961
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 859,
+                  "falsePositive": 164,
+                  "falseNegative": 151,
+                  "precision": 0.8396871945259042,
+                  "recall": 0.8504950495049505,
+                  "f1": 0.8450565666502705
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 867,
+                  "falsePositive": 135,
+                  "falseNegative": 115,
+                  "precision": 0.8652694610778443,
+                  "recall": 0.8828920570264766,
+                  "f1": 0.8739919354838709
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 690,
+                  "falsePositive": 157,
+                  "falseNegative": 202,
+                  "precision": 0.8146399055489965,
+                  "recall": 0.773542600896861,
+                  "f1": 0.7935595169637724
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 868,
+                  "falsePositive": 103,
+                  "falseNegative": 90,
+                  "precision": 0.893923789907312,
+                  "recall": 0.906054279749478,
+                  "f1": 0.899948159668222
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 917,
+                  "falsePositive": 127,
+                  "falseNegative": 111,
+                  "precision": 0.8783524904214559,
+                  "recall": 0.892023346303502,
+                  "f1": 0.8851351351351352
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 769,
+                  "falsePositive": 185,
+                  "falseNegative": 205,
+                  "precision": 0.8060796645702306,
+                  "recall": 0.7895277207392197,
+                  "f1": 0.7977178423236514
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 829,
+                  "falsePositive": 148,
+                  "falseNegative": 180,
+                  "precision": 0.8485158648925282,
+                  "recall": 0.821605550049554,
+                  "f1": 0.8348439073514603
+                }
+              ]
+            },
+            "activeNeurons": 14,
+            "activeLinks": 224,
+            "inferenceMsPerImage": 0.0035605399999999996,
+            "trainingSeconds": 133.31942539999994
+          },
+          "denseBaseline": {
+            "name": "dense MLP baseline",
+            "validation": {
+              "samples": 1000,
+              "correct": 939,
+              "loss": 0.23510682690474244,
+              "accuracy": 0.939,
+              "macroPrecision": 0.9402714559775667,
+              "macroRecall": 0.9383295286970673,
+              "macroF1": 0.9386806976760061,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 96,
+                  "falsePositive": 1,
+                  "falseNegative": 3,
+                  "precision": 0.9896907216494846,
+                  "recall": 0.9696969696969697,
+                  "f1": 0.9795918367346939
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 108,
+                  "falsePositive": 4,
+                  "falseNegative": 4,
+                  "precision": 0.9642857142857143,
+                  "recall": 0.9642857142857143,
+                  "f1": 0.9642857142857143
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 88,
+                  "falsePositive": 5,
+                  "falseNegative": 11,
+                  "precision": 0.946236559139785,
+                  "recall": 0.8888888888888888,
+                  "f1": 0.9166666666666667
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 96,
+                  "falsePositive": 6,
+                  "falseNegative": 6,
+                  "precision": 0.9411764705882353,
+                  "recall": 0.9411764705882353,
+                  "f1": 0.9411764705882353
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 93,
+                  "falsePositive": 15,
+                  "falseNegative": 4,
+                  "precision": 0.8611111111111112,
+                  "recall": 0.9587628865979382,
+                  "f1": 0.9073170731707317
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 82,
+                  "falsePositive": 2,
+                  "falseNegative": 9,
+                  "precision": 0.9761904761904762,
+                  "recall": 0.9010989010989011,
+                  "f1": 0.937142857142857
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 95,
+                  "falsePositive": 6,
+                  "falseNegative": 4,
+                  "precision": 0.9405940594059405,
+                  "recall": 0.9595959595959596,
+                  "f1": 0.95
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 99,
+                  "falsePositive": 6,
+                  "falseNegative": 5,
+                  "precision": 0.9428571428571428,
+                  "recall": 0.9519230769230769,
+                  "f1": 0.9473684210526315
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 92,
+                  "falsePositive": 11,
+                  "falseNegative": 6,
+                  "precision": 0.8932038834951457,
+                  "recall": 0.9387755102040817,
+                  "f1": 0.9154228855721394
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 90,
+                  "falsePositive": 5,
+                  "falseNegative": 9,
+                  "precision": 0.9473684210526315,
+                  "recall": 0.9090909090909091,
+                  "f1": 0.9278350515463918
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 9320,
+              "loss": 0.2796392614374397,
+              "accuracy": 0.932,
+              "macroPrecision": 0.9329302450232471,
+              "macroRecall": 0.930736304672085,
+              "macroF1": 0.9309788058134231,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 959,
+                  "falsePositive": 61,
+                  "falseNegative": 21,
+                  "precision": 0.9401960784313725,
+                  "recall": 0.9785714285714285,
+                  "f1": 0.9590000000000001
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1110,
+                  "falsePositive": 52,
+                  "falseNegative": 25,
+                  "precision": 0.955249569707401,
+                  "recall": 0.9779735682819384,
+                  "f1": 0.9664780148019155
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 943,
+                  "falsePositive": 52,
+                  "falseNegative": 89,
+                  "precision": 0.9477386934673366,
+                  "recall": 0.9137596899224806,
+                  "f1": 0.9304390725209668
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 962,
+                  "falsePositive": 118,
+                  "falseNegative": 48,
+                  "precision": 0.8907407407407407,
+                  "recall": 0.9524752475247524,
+                  "f1": 0.9205741626794257
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 945,
+                  "falsePositive": 112,
+                  "falseNegative": 37,
+                  "precision": 0.8940397350993378,
+                  "recall": 0.9623217922606925,
+                  "f1": 0.9269249632172634
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 751,
+                  "falsePositive": 26,
+                  "falseNegative": 141,
+                  "precision": 0.9665379665379665,
+                  "recall": 0.8419282511210763,
+                  "f1": 0.8999400838825643
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 924,
+                  "falsePositive": 69,
+                  "falseNegative": 34,
+                  "precision": 0.9305135951661632,
+                  "recall": 0.964509394572025,
+                  "f1": 0.947206560738083
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 941,
+                  "falsePositive": 37,
+                  "falseNegative": 87,
+                  "precision": 0.9621676891615542,
+                  "recall": 0.9153696498054474,
+                  "f1": 0.9381854436689929
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 881,
+                  "falsePositive": 75,
+                  "falseNegative": 93,
+                  "precision": 0.9215481171548117,
+                  "recall": 0.9045174537987679,
+                  "f1": 0.9129533678756476
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 904,
+                  "falsePositive": 78,
+                  "falseNegative": 105,
+                  "precision": 0.9205702647657841,
+                  "recall": 0.8959365708622399,
+                  "f1": 0.9080863887493721
+                }
+              ]
+            },
+            "activeNeurons": 42,
+            "activeLinks": 6592,
+            "inferenceMsPerImage": 0.006782056666666667,
+            "trainingSeconds": 0.6982705
+          },
+          "reference": {
+            "name": "Kaggle CNN example",
+            "accuracy": 0.995,
+            "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+            "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+            "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+          }
+        }
+      }
+    ]
+  },
+  {
+    "job_id": 161969541056,
+    "name": "source-compact-28-98765",
+    "results": [
+      {
+        "kind": "FINAL_SOURCE_CONTROL",
+        "data": {
+          "status": "complete",
+          "completedGenerations": 10000,
+          "config": {
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "runtime": ".NET 10.0.16",
+          "os": "Ubuntu 26.04.1 LTS",
+          "buildVersion": "1.0.0+0798fd12d4002b6f4a3eaa51b3d38345a7aa76ec",
+          "logicalProcessors": 4,
+          "workers": 4,
+          "reportEvery": 100,
+          "runWallSeconds": 154.08994710000002,
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "evolvedGraph": {
+            "name": "evolved sparse DAG",
+            "validation": {
+              "samples": 1000,
+              "correct": 859,
+              "loss": 0.4552867558487106,
+              "accuracy": 0.859,
+              "macroPrecision": 0.8580151028419027,
+              "macroRecall": 0.8564441956822619,
+              "macroF1": 0.856719492652292,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 93,
+                  "falsePositive": 3,
+                  "falseNegative": 6,
+                  "precision": 0.96875,
+                  "recall": 0.9393939393939394,
+                  "f1": 0.9538461538461539
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 108,
+                  "falsePositive": 16,
+                  "falseNegative": 4,
+                  "precision": 0.8709677419354839,
+                  "recall": 0.9642857142857143,
+                  "f1": 0.9152542372881356
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 80,
+                  "falsePositive": 14,
+                  "falseNegative": 19,
+                  "precision": 0.851063829787234,
+                  "recall": 0.8080808080808081,
+                  "f1": 0.8290155440414508
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 87,
+                  "falsePositive": 9,
+                  "falseNegative": 15,
+                  "precision": 0.90625,
+                  "recall": 0.8529411764705882,
+                  "f1": 0.8787878787878787
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 83,
+                  "falsePositive": 11,
+                  "falseNegative": 14,
+                  "precision": 0.8829787234042553,
+                  "recall": 0.8556701030927835,
+                  "f1": 0.8691099476439791
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 67,
+                  "falsePositive": 23,
+                  "falseNegative": 24,
+                  "precision": 0.7444444444444445,
+                  "recall": 0.7362637362637363,
+                  "f1": 0.7403314917127072
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 92,
+                  "falsePositive": 13,
+                  "falseNegative": 7,
+                  "precision": 0.8761904761904762,
+                  "recall": 0.9292929292929293,
+                  "f1": 0.9019607843137255
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 92,
+                  "falsePositive": 11,
+                  "falseNegative": 12,
+                  "precision": 0.8932038834951457,
+                  "recall": 0.8846153846153846,
+                  "f1": 0.8888888888888888
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 78,
+                  "falsePositive": 19,
+                  "falseNegative": 20,
+                  "precision": 0.8041237113402062,
+                  "recall": 0.7959183673469388,
+                  "f1": 0.8
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 79,
+                  "falsePositive": 22,
+                  "falseNegative": 20,
+                  "precision": 0.7821782178217822,
+                  "recall": 0.797979797979798,
+                  "f1": 0.7899999999999999
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 8514,
+              "loss": 0.49794235435646034,
+              "accuracy": 0.8514,
+              "macroPrecision": 0.8493023117336778,
+              "macroRecall": 0.8493225185523338,
+              "macroF1": 0.8490803286469797,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 931,
+                  "falsePositive": 91,
+                  "falseNegative": 49,
+                  "precision": 0.910958904109589,
+                  "recall": 0.95,
+                  "f1": 0.93006993006993
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1089,
+                  "falsePositive": 126,
+                  "falseNegative": 46,
+                  "precision": 0.8962962962962963,
+                  "recall": 0.9594713656387666,
+                  "f1": 0.9268085106382978
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 839,
+                  "falsePositive": 168,
+                  "falseNegative": 193,
+                  "precision": 0.8331678252234359,
+                  "recall": 0.812984496124031,
+                  "f1": 0.8229524276606179
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 816,
+                  "falsePositive": 146,
+                  "falseNegative": 194,
+                  "precision": 0.8482328482328483,
+                  "recall": 0.807920792079208,
+                  "f1": 0.8275862068965517
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 841,
+                  "falsePositive": 153,
+                  "falseNegative": 141,
+                  "precision": 0.8460764587525151,
+                  "recall": 0.8564154786150713,
+                  "f1": 0.8512145748987855
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 688,
+                  "falsePositive": 186,
+                  "falseNegative": 204,
+                  "precision": 0.7871853546910755,
+                  "recall": 0.7713004484304933,
+                  "f1": 0.7791619479048697
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 832,
+                  "falsePositive": 120,
+                  "falseNegative": 126,
+                  "precision": 0.8739495798319328,
+                  "recall": 0.8684759916492694,
+                  "f1": 0.8712041884816754
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 898,
+                  "falsePositive": 122,
+                  "falseNegative": 130,
+                  "precision": 0.8803921568627451,
+                  "recall": 0.8735408560311284,
+                  "f1": 0.8769531250000001
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 764,
+                  "falsePositive": 195,
+                  "falseNegative": 210,
+                  "precision": 0.7966631908237748,
+                  "recall": 0.784394250513347,
+                  "f1": 0.7904811174340403
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 816,
+                  "falsePositive": 179,
+                  "falseNegative": 193,
+                  "precision": 0.8201005025125628,
+                  "recall": 0.8087215064420218,
+                  "f1": 0.8143712574850299
+                }
+              ]
+            },
+            "activeNeurons": 21,
+            "activeLinks": 268,
+            "inferenceMsPerImage": 0.006768746666666666,
+            "trainingSeconds": 151.45690679999967
+          },
+          "denseBaseline": {
+            "name": "dense MLP baseline",
+            "validation": {
+              "samples": 1000,
+              "correct": 923,
+              "loss": 0.2926658625706865,
+              "accuracy": 0.923,
+              "macroPrecision": 0.9235457994321006,
+              "macroRecall": 0.922401646117318,
+              "macroF1": 0.9224780235041665,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 95,
+                  "falsePositive": 1,
+                  "falseNegative": 4,
+                  "precision": 0.9895833333333334,
+                  "recall": 0.9595959595959596,
+                  "f1": 0.9743589743589745
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 110,
+                  "falsePositive": 4,
+                  "falseNegative": 2,
+                  "precision": 0.9649122807017544,
+                  "recall": 0.9821428571428571,
+                  "f1": 0.9734513274336283
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 87,
+                  "falsePositive": 8,
+                  "falseNegative": 12,
+                  "precision": 0.9157894736842105,
+                  "recall": 0.8787878787878788,
+                  "f1": 0.8969072164948454
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 91,
+                  "falsePositive": 13,
+                  "falseNegative": 11,
+                  "precision": 0.875,
+                  "recall": 0.8921568627450981,
+                  "f1": 0.883495145631068
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 90,
+                  "falsePositive": 8,
+                  "falseNegative": 7,
+                  "precision": 0.9183673469387755,
+                  "recall": 0.9278350515463918,
+                  "f1": 0.923076923076923
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 84,
+                  "falsePositive": 10,
+                  "falseNegative": 7,
+                  "precision": 0.8936170212765957,
+                  "recall": 0.9230769230769231,
+                  "f1": 0.908108108108108
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 90,
+                  "falsePositive": 5,
+                  "falseNegative": 9,
+                  "precision": 0.9473684210526315,
+                  "recall": 0.9090909090909091,
+                  "f1": 0.9278350515463918
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 95,
+                  "falsePositive": 7,
+                  "falseNegative": 9,
+                  "precision": 0.9313725490196079,
+                  "recall": 0.9134615384615384,
+                  "f1": 0.9223300970873786
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 93,
+                  "falsePositive": 16,
+                  "falseNegative": 5,
+                  "precision": 0.8532110091743119,
+                  "recall": 0.9489795918367347,
+                  "f1": 0.8985507246376812
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 88,
+                  "falsePositive": 5,
+                  "falseNegative": 11,
+                  "precision": 0.946236559139785,
+                  "recall": 0.8888888888888888,
+                  "f1": 0.9166666666666667
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 9189,
+              "loss": 0.32627308484388645,
+              "accuracy": 0.9189,
+              "macroPrecision": 0.9195120691765064,
+              "macroRecall": 0.9178400571496003,
+              "macroF1": 0.9179795124487308,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 950,
+                  "falsePositive": 47,
+                  "falseNegative": 30,
+                  "precision": 0.9528585757271816,
+                  "recall": 0.9693877551020408,
+                  "f1": 0.9610520991401112
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1116,
+                  "falsePositive": 32,
+                  "falseNegative": 19,
+                  "precision": 0.9721254355400697,
+                  "recall": 0.9832599118942731,
+                  "f1": 0.9776609724047306
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 945,
+                  "falsePositive": 52,
+                  "falseNegative": 87,
+                  "precision": 0.9478435305917753,
+                  "recall": 0.9156976744186046,
+                  "f1": 0.9314933464760966
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 871,
+                  "falsePositive": 98,
+                  "falseNegative": 139,
+                  "precision": 0.8988648090815273,
+                  "recall": 0.8623762376237624,
+                  "f1": 0.8802425467407782
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 886,
+                  "falsePositive": 74,
+                  "falseNegative": 96,
+                  "precision": 0.9229166666666667,
+                  "recall": 0.9022403258655805,
+                  "f1": 0.9124613800205973
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 787,
+                  "falsePositive": 119,
+                  "falseNegative": 105,
+                  "precision": 0.8686534216335541,
+                  "recall": 0.8822869955156951,
+                  "f1": 0.875417130144605
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 892,
+                  "falsePositive": 35,
+                  "falseNegative": 66,
+                  "precision": 0.9622437971952535,
+                  "recall": 0.9311064718162839,
+                  "f1": 0.9464190981432361
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 960,
+                  "falsePositive": 82,
+                  "falseNegative": 68,
+                  "precision": 0.9213051823416507,
+                  "recall": 0.933852140077821,
+                  "f1": 0.927536231884058
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 901,
+                  "falsePositive": 221,
+                  "falseNegative": 73,
+                  "precision": 0.803030303030303,
+                  "recall": 0.9250513347022588,
+                  "f1": 0.8597328244274809
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 881,
+                  "falsePositive": 51,
+                  "falseNegative": 128,
+                  "precision": 0.9452789699570815,
+                  "recall": 0.8731417244796829,
+                  "f1": 0.9077794951056156
+                }
+              ]
+            },
+            "activeNeurons": 42,
+            "activeLinks": 25408,
+            "inferenceMsPerImage": 0.023645313333333334,
+            "trainingSeconds": 2.2071816
+          },
+          "reference": {
+            "name": "Kaggle CNN example",
+            "accuracy": 0.995,
+            "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+            "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+            "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+          }
+        }
+      }
+    ]
+  },
+  {
+    "job_id": 161969541119,
+    "name": "source-linear-14-98765",
+    "results": [
+      {
+        "kind": "FINAL_SOURCE_CONTROL",
+        "data": {
+          "status": "complete",
+          "completedGenerations": 10000,
+          "config": {
+            "seed": 98765,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 0,
+              "maxLinks": 2048
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Linear"
+            }
+          },
+          "runtime": ".NET 10.0.16",
+          "os": "Ubuntu 26.04.1 LTS",
+          "buildVersion": "1.0.0+0798fd12d4002b6f4a3eaa51b3d38345a7aa76ec",
+          "logicalProcessors": 4,
+          "workers": 4,
+          "reportEvery": 100,
+          "runWallSeconds": 185.9597069,
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "evolvedGraph": {
+            "name": "evolved sparse DAG",
+            "validation": {
+              "samples": 1000,
+              "correct": 898,
+              "loss": 0.36210722493063036,
+              "accuracy": 0.898,
+              "macroPrecision": 0.8966931233987927,
+              "macroRecall": 0.896724351492934,
+              "macroF1": 0.8965500947041616,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 96,
+                  "falsePositive": 5,
+                  "falseNegative": 3,
+                  "precision": 0.9504950495049505,
+                  "recall": 0.9696969696969697,
+                  "f1": 0.96
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 107,
+                  "falsePositive": 7,
+                  "falseNegative": 5,
+                  "precision": 0.9385964912280702,
+                  "recall": 0.9553571428571429,
+                  "f1": 0.9469026548672567
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 82,
+                  "falsePositive": 14,
+                  "falseNegative": 17,
+                  "precision": 0.8541666666666666,
+                  "recall": 0.8282828282828283,
+                  "f1": 0.8410256410256411
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 90,
+                  "falsePositive": 6,
+                  "falseNegative": 12,
+                  "precision": 0.9375,
+                  "recall": 0.8823529411764706,
+                  "f1": 0.9090909090909091
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 85,
+                  "falsePositive": 13,
+                  "falseNegative": 12,
+                  "precision": 0.8673469387755102,
+                  "recall": 0.8762886597938144,
+                  "f1": 0.8717948717948717
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 78,
+                  "falsePositive": 14,
+                  "falseNegative": 13,
+                  "precision": 0.8478260869565217,
+                  "recall": 0.8571428571428571,
+                  "f1": 0.8524590163934426
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 92,
+                  "falsePositive": 10,
+                  "falseNegative": 7,
+                  "precision": 0.9019607843137255,
+                  "recall": 0.9292929292929293,
+                  "f1": 0.9154228855721392
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 97,
+                  "falsePositive": 9,
+                  "falseNegative": 7,
+                  "precision": 0.9150943396226415,
+                  "recall": 0.9326923076923077,
+                  "f1": 0.9238095238095239
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 86,
+                  "falsePositive": 11,
+                  "falseNegative": 12,
+                  "precision": 0.8865979381443299,
+                  "recall": 0.8775510204081632,
+                  "f1": 0.882051282051282
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 85,
+                  "falsePositive": 13,
+                  "falseNegative": 14,
+                  "precision": 0.8673469387755102,
+                  "recall": 0.8585858585858586,
+                  "f1": 0.8629441624365481
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 8828,
+              "loss": 0.4052500053532842,
+              "accuracy": 0.8828,
+              "macroPrecision": 0.881152182602904,
+              "macroRecall": 0.8811237567518514,
+              "macroF1": 0.8810178173832185,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 934,
+                  "falsePositive": 61,
+                  "falseNegative": 46,
+                  "precision": 0.9386934673366835,
+                  "recall": 0.9530612244897959,
+                  "f1": 0.9458227848101266
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1099,
+                  "falsePositive": 70,
+                  "falseNegative": 36,
+                  "precision": 0.9401197604790419,
+                  "recall": 0.9682819383259912,
+                  "f1": 0.9539930555555556
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 887,
+                  "falsePositive": 111,
+                  "falseNegative": 145,
+                  "precision": 0.8887775551102205,
+                  "recall": 0.8594961240310077,
+                  "f1": 0.8738916256157636
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 875,
+                  "falsePositive": 143,
+                  "falseNegative": 135,
+                  "precision": 0.8595284872298625,
+                  "recall": 0.8663366336633663,
+                  "f1": 0.8629191321499013
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 844,
+                  "falsePositive": 121,
+                  "falseNegative": 138,
+                  "precision": 0.8746113989637305,
+                  "recall": 0.8594704684317719,
+                  "f1": 0.866974833076528
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 725,
+                  "falsePositive": 149,
+                  "falseNegative": 167,
+                  "precision": 0.8295194508009154,
+                  "recall": 0.8127802690582959,
+                  "f1": 0.8210645526613817
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 885,
+                  "falsePositive": 106,
+                  "falseNegative": 73,
+                  "precision": 0.893037336024218,
+                  "recall": 0.9237995824634656,
+                  "f1": 0.9081580297588507
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 915,
+                  "falsePositive": 106,
+                  "falseNegative": 113,
+                  "precision": 0.8961802154750245,
+                  "recall": 0.8900778210116731,
+                  "f1": 0.8931185944363104
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 808,
+                  "falsePositive": 136,
+                  "falseNegative": 166,
+                  "precision": 0.8559322033898306,
+                  "recall": 0.8295687885010267,
+                  "f1": 0.8425443169968717
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 856,
+                  "falsePositive": 169,
+                  "falseNegative": 153,
+                  "precision": 0.8351219512195122,
+                  "recall": 0.848364717542121,
+                  "f1": 0.8416912487708949
+                }
+              ]
+            },
+            "activeNeurons": 10,
+            "activeLinks": 336,
+            "inferenceMsPerImage": 0.005222163333333333,
+            "trainingSeconds": 184.84218740000057
+          },
+          "denseBaseline": {
+            "name": "dense MLP baseline",
+            "validation": {
+              "samples": 1000,
+              "correct": 939,
+              "loss": 0.23510682690474244,
+              "accuracy": 0.939,
+              "macroPrecision": 0.9402714559775667,
+              "macroRecall": 0.9383295286970673,
+              "macroF1": 0.9386806976760061,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 96,
+                  "falsePositive": 1,
+                  "falseNegative": 3,
+                  "precision": 0.9896907216494846,
+                  "recall": 0.9696969696969697,
+                  "f1": 0.9795918367346939
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 108,
+                  "falsePositive": 4,
+                  "falseNegative": 4,
+                  "precision": 0.9642857142857143,
+                  "recall": 0.9642857142857143,
+                  "f1": 0.9642857142857143
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 88,
+                  "falsePositive": 5,
+                  "falseNegative": 11,
+                  "precision": 0.946236559139785,
+                  "recall": 0.8888888888888888,
+                  "f1": 0.9166666666666667
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 96,
+                  "falsePositive": 6,
+                  "falseNegative": 6,
+                  "precision": 0.9411764705882353,
+                  "recall": 0.9411764705882353,
+                  "f1": 0.9411764705882353
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 93,
+                  "falsePositive": 15,
+                  "falseNegative": 4,
+                  "precision": 0.8611111111111112,
+                  "recall": 0.9587628865979382,
+                  "f1": 0.9073170731707317
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 82,
+                  "falsePositive": 2,
+                  "falseNegative": 9,
+                  "precision": 0.9761904761904762,
+                  "recall": 0.9010989010989011,
+                  "f1": 0.937142857142857
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 95,
+                  "falsePositive": 6,
+                  "falseNegative": 4,
+                  "precision": 0.9405940594059405,
+                  "recall": 0.9595959595959596,
+                  "f1": 0.95
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 99,
+                  "falsePositive": 6,
+                  "falseNegative": 5,
+                  "precision": 0.9428571428571428,
+                  "recall": 0.9519230769230769,
+                  "f1": 0.9473684210526315
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 92,
+                  "falsePositive": 11,
+                  "falseNegative": 6,
+                  "precision": 0.8932038834951457,
+                  "recall": 0.9387755102040817,
+                  "f1": 0.9154228855721394
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 90,
+                  "falsePositive": 5,
+                  "falseNegative": 9,
+                  "precision": 0.9473684210526315,
+                  "recall": 0.9090909090909091,
+                  "f1": 0.9278350515463918
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 9320,
+              "loss": 0.2796392614374397,
+              "accuracy": 0.932,
+              "macroPrecision": 0.9329302450232471,
+              "macroRecall": 0.930736304672085,
+              "macroF1": 0.9309788058134231,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 959,
+                  "falsePositive": 61,
+                  "falseNegative": 21,
+                  "precision": 0.9401960784313725,
+                  "recall": 0.9785714285714285,
+                  "f1": 0.9590000000000001
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1110,
+                  "falsePositive": 52,
+                  "falseNegative": 25,
+                  "precision": 0.955249569707401,
+                  "recall": 0.9779735682819384,
+                  "f1": 0.9664780148019155
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 943,
+                  "falsePositive": 52,
+                  "falseNegative": 89,
+                  "precision": 0.9477386934673366,
+                  "recall": 0.9137596899224806,
+                  "f1": 0.9304390725209668
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 962,
+                  "falsePositive": 118,
+                  "falseNegative": 48,
+                  "precision": 0.8907407407407407,
+                  "recall": 0.9524752475247524,
+                  "f1": 0.9205741626794257
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 945,
+                  "falsePositive": 112,
+                  "falseNegative": 37,
+                  "precision": 0.8940397350993378,
+                  "recall": 0.9623217922606925,
+                  "f1": 0.9269249632172634
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 751,
+                  "falsePositive": 26,
+                  "falseNegative": 141,
+                  "precision": 0.9665379665379665,
+                  "recall": 0.8419282511210763,
+                  "f1": 0.8999400838825643
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 924,
+                  "falsePositive": 69,
+                  "falseNegative": 34,
+                  "precision": 0.9305135951661632,
+                  "recall": 0.964509394572025,
+                  "f1": 0.947206560738083
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 941,
+                  "falsePositive": 37,
+                  "falseNegative": 87,
+                  "precision": 0.9621676891615542,
+                  "recall": 0.9153696498054474,
+                  "f1": 0.9381854436689929
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 881,
+                  "falsePositive": 75,
+                  "falseNegative": 93,
+                  "precision": 0.9215481171548117,
+                  "recall": 0.9045174537987679,
+                  "f1": 0.9129533678756476
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 904,
+                  "falsePositive": 78,
+                  "falseNegative": 105,
+                  "precision": 0.9205702647657841,
+                  "recall": 0.8959365708622399,
+                  "f1": 0.9080863887493721
+                }
+              ]
+            },
+            "activeNeurons": 42,
+            "activeLinks": 6592,
+            "inferenceMsPerImage": 0.0063074233333333335,
+            "trainingSeconds": 0.745312
+          },
+          "reference": {
+            "name": "Kaggle CNN example",
+            "accuracy": 0.995,
+            "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+            "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+            "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+          }
+        }
+      }
+    ]
+  },
+  {
+    "job_id": 161969541126,
+    "name": "source-linear-28-98765",
+    "results": [
+      {
+        "kind": "FINAL_SOURCE_CONTROL",
+        "data": {
+          "status": "complete",
+          "completedGenerations": 10000,
+          "config": {
+            "seed": 98765,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 0,
+              "maxLinks": 2048
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Linear"
+            }
+          },
+          "runtime": ".NET 10.0.16",
+          "os": "Ubuntu 26.04.1 LTS",
+          "buildVersion": "1.0.0+0798fd12d4002b6f4a3eaa51b3d38345a7aa76ec",
+          "logicalProcessors": 4,
+          "workers": 4,
+          "reportEvery": 100,
+          "runWallSeconds": 180.77587839999998,
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "evolvedGraph": {
+            "name": "evolved sparse DAG",
+            "validation": {
+              "samples": 1000,
+              "correct": 877,
+              "loss": 0.4563365884122711,
+              "accuracy": 0.877,
+              "macroPrecision": 0.8760100523305304,
+              "macroRecall": 0.8751416778592338,
+              "macroF1": 0.8753699870263473,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 93,
+                  "falsePositive": 5,
+                  "falseNegative": 6,
+                  "precision": 0.9489795918367347,
+                  "recall": 0.9393939393939394,
+                  "f1": 0.9441624365482234
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 107,
+                  "falsePositive": 11,
+                  "falseNegative": 5,
+                  "precision": 0.9067796610169492,
+                  "recall": 0.9553571428571429,
+                  "f1": 0.9304347826086956
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 82,
+                  "falsePositive": 16,
+                  "falseNegative": 17,
+                  "precision": 0.8367346938775511,
+                  "recall": 0.8282828282828283,
+                  "f1": 0.8324873096446701
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 88,
+                  "falsePositive": 9,
+                  "falseNegative": 14,
+                  "precision": 0.9072164948453608,
+                  "recall": 0.8627450980392157,
+                  "f1": 0.8844221105527639
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 82,
+                  "falsePositive": 16,
+                  "falseNegative": 15,
+                  "precision": 0.8367346938775511,
+                  "recall": 0.845360824742268,
+                  "f1": 0.8410256410256411
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 73,
+                  "falsePositive": 14,
+                  "falseNegative": 18,
+                  "precision": 0.8390804597701149,
+                  "recall": 0.8021978021978022,
+                  "f1": 0.8202247191011236
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 89,
+                  "falsePositive": 12,
+                  "falseNegative": 10,
+                  "precision": 0.8811881188118812,
+                  "recall": 0.898989898989899,
+                  "f1": 0.89
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 95,
+                  "falsePositive": 7,
+                  "falseNegative": 9,
+                  "precision": 0.9313725490196079,
+                  "recall": 0.9134615384615384,
+                  "f1": 0.9223300970873786
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 84,
+                  "falsePositive": 15,
+                  "falseNegative": 14,
+                  "precision": 0.8484848484848485,
+                  "recall": 0.8571428571428571,
+                  "f1": 0.8527918781725888
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 84,
+                  "falsePositive": 18,
+                  "falseNegative": 15,
+                  "precision": 0.8235294117647058,
+                  "recall": 0.8484848484848485,
+                  "f1": 0.8358208955223881
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 8575,
+              "loss": 0.48222217267885936,
+              "accuracy": 0.8575,
+              "macroPrecision": 0.8559243379281117,
+              "macroRecall": 0.8554885019860917,
+              "macroF1": 0.8554622811261362,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 925,
+                  "falsePositive": 67,
+                  "falseNegative": 55,
+                  "precision": 0.9324596774193549,
+                  "recall": 0.9438775510204082,
+                  "f1": 0.9381338742393509
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1086,
+                  "falsePositive": 109,
+                  "falseNegative": 49,
+                  "precision": 0.9087866108786611,
+                  "recall": 0.9568281938325991,
+                  "f1": 0.9321888412017167
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 841,
+                  "falsePositive": 157,
+                  "falseNegative": 191,
+                  "precision": 0.842685370741483,
+                  "recall": 0.814922480620155,
+                  "f1": 0.8285714285714285
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 844,
+                  "falsePositive": 191,
+                  "falseNegative": 166,
+                  "precision": 0.8154589371980676,
+                  "recall": 0.8356435643564356,
+                  "f1": 0.8254278728606358
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 856,
+                  "falsePositive": 170,
+                  "falseNegative": 126,
+                  "precision": 0.834307992202729,
+                  "recall": 0.8716904276985743,
+                  "f1": 0.852589641434263
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 691,
+                  "falsePositive": 160,
+                  "falseNegative": 201,
+                  "precision": 0.8119858989424207,
+                  "recall": 0.7746636771300448,
+                  "f1": 0.7928858290304073
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 844,
+                  "falsePositive": 99,
+                  "falseNegative": 114,
+                  "precision": 0.8950159066808059,
+                  "recall": 0.8810020876826722,
+                  "f1": 0.8879537085744343
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 913,
+                  "falsePositive": 123,
+                  "falseNegative": 115,
+                  "precision": 0.8812741312741312,
+                  "recall": 0.8881322957198443,
+                  "f1": 0.8846899224806202
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 763,
+                  "falsePositive": 200,
+                  "falseNegative": 211,
+                  "precision": 0.7923156801661475,
+                  "recall": 0.7833675564681725,
+                  "f1": 0.7878162106350027
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 812,
+                  "falsePositive": 149,
+                  "falseNegative": 197,
+                  "precision": 0.8449531737773153,
+                  "recall": 0.8047571853320119,
+                  "f1": 0.8243654822335026
+                }
+              ]
+            },
+            "activeNeurons": 10,
+            "activeLinks": 430,
+            "inferenceMsPerImage": 0.006153113333333333,
+            "trainingSeconds": 177.98935170000027
+          },
+          "denseBaseline": {
+            "name": "dense MLP baseline",
+            "validation": {
+              "samples": 1000,
+              "correct": 923,
+              "loss": 0.2926658625706865,
+              "accuracy": 0.923,
+              "macroPrecision": 0.9235457994321006,
+              "macroRecall": 0.922401646117318,
+              "macroF1": 0.9224780235041665,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 95,
+                  "falsePositive": 1,
+                  "falseNegative": 4,
+                  "precision": 0.9895833333333334,
+                  "recall": 0.9595959595959596,
+                  "f1": 0.9743589743589745
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 110,
+                  "falsePositive": 4,
+                  "falseNegative": 2,
+                  "precision": 0.9649122807017544,
+                  "recall": 0.9821428571428571,
+                  "f1": 0.9734513274336283
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 87,
+                  "falsePositive": 8,
+                  "falseNegative": 12,
+                  "precision": 0.9157894736842105,
+                  "recall": 0.8787878787878788,
+                  "f1": 0.8969072164948454
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 91,
+                  "falsePositive": 13,
+                  "falseNegative": 11,
+                  "precision": 0.875,
+                  "recall": 0.8921568627450981,
+                  "f1": 0.883495145631068
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 90,
+                  "falsePositive": 8,
+                  "falseNegative": 7,
+                  "precision": 0.9183673469387755,
+                  "recall": 0.9278350515463918,
+                  "f1": 0.923076923076923
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 84,
+                  "falsePositive": 10,
+                  "falseNegative": 7,
+                  "precision": 0.8936170212765957,
+                  "recall": 0.9230769230769231,
+                  "f1": 0.908108108108108
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 90,
+                  "falsePositive": 5,
+                  "falseNegative": 9,
+                  "precision": 0.9473684210526315,
+                  "recall": 0.9090909090909091,
+                  "f1": 0.9278350515463918
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 95,
+                  "falsePositive": 7,
+                  "falseNegative": 9,
+                  "precision": 0.9313725490196079,
+                  "recall": 0.9134615384615384,
+                  "f1": 0.9223300970873786
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 93,
+                  "falsePositive": 16,
+                  "falseNegative": 5,
+                  "precision": 0.8532110091743119,
+                  "recall": 0.9489795918367347,
+                  "f1": 0.8985507246376812
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 88,
+                  "falsePositive": 5,
+                  "falseNegative": 11,
+                  "precision": 0.946236559139785,
+                  "recall": 0.8888888888888888,
+                  "f1": 0.9166666666666667
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 9189,
+              "loss": 0.32627308484388645,
+              "accuracy": 0.9189,
+              "macroPrecision": 0.9195120691765064,
+              "macroRecall": 0.9178400571496003,
+              "macroF1": 0.9179795124487308,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 950,
+                  "falsePositive": 47,
+                  "falseNegative": 30,
+                  "precision": 0.9528585757271816,
+                  "recall": 0.9693877551020408,
+                  "f1": 0.9610520991401112
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1116,
+                  "falsePositive": 32,
+                  "falseNegative": 19,
+                  "precision": 0.9721254355400697,
+                  "recall": 0.9832599118942731,
+                  "f1": 0.9776609724047306
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 945,
+                  "falsePositive": 52,
+                  "falseNegative": 87,
+                  "precision": 0.9478435305917753,
+                  "recall": 0.9156976744186046,
+                  "f1": 0.9314933464760966
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 871,
+                  "falsePositive": 98,
+                  "falseNegative": 139,
+                  "precision": 0.8988648090815273,
+                  "recall": 0.8623762376237624,
+                  "f1": 0.8802425467407782
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 886,
+                  "falsePositive": 74,
+                  "falseNegative": 96,
+                  "precision": 0.9229166666666667,
+                  "recall": 0.9022403258655805,
+                  "f1": 0.9124613800205973
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 787,
+                  "falsePositive": 119,
+                  "falseNegative": 105,
+                  "precision": 0.8686534216335541,
+                  "recall": 0.8822869955156951,
+                  "f1": 0.875417130144605
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 892,
+                  "falsePositive": 35,
+                  "falseNegative": 66,
+                  "precision": 0.9622437971952535,
+                  "recall": 0.9311064718162839,
+                  "f1": 0.9464190981432361
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 960,
+                  "falsePositive": 82,
+                  "falseNegative": 68,
+                  "precision": 0.9213051823416507,
+                  "recall": 0.933852140077821,
+                  "f1": 0.927536231884058
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 901,
+                  "falsePositive": 221,
+                  "falseNegative": 73,
+                  "precision": 0.803030303030303,
+                  "recall": 0.9250513347022588,
+                  "f1": 0.8597328244274809
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 881,
+                  "falsePositive": 51,
+                  "falseNegative": 128,
+                  "precision": 0.9452789699570815,
+                  "recall": 0.8731417244796829,
+                  "f1": 0.9077794951056156
+                }
+              ]
+            },
+            "activeNeurons": 42,
+            "activeLinks": 25408,
+            "inferenceMsPerImage": 0.014502026666666666,
+            "trainingSeconds": 2.3950699
+          },
+          "reference": {
+            "name": "Kaggle CNN example",
+            "accuracy": 0.995,
+            "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+            "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+            "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+          }
+        }
+      }
+    ]
+  },
+  {
+    "job_id": 161969541220,
+    "name": "source-compact-14-45678",
+    "results": [
+      {
+        "kind": "FINAL_SOURCE_CONTROL",
+        "data": {
+          "status": "complete",
+          "completedGenerations": 10000,
+          "config": {
+            "seed": 45678,
+            "resolution": 14,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "runtime": ".NET 10.0.16",
+          "os": "Ubuntu 26.04.1 LTS",
+          "buildVersion": "1.0.0+0798fd12d4002b6f4a3eaa51b3d38345a7aa76ec",
+          "logicalProcessors": 4,
+          "workers": 4,
+          "reportEvery": 100,
+          "runWallSeconds": 128.075606,
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "evolvedGraph": {
+            "name": "evolved sparse DAG",
+            "validation": {
+              "samples": 1000,
+              "correct": 887,
+              "loss": 0.38352300343115486,
+              "accuracy": 0.887,
+              "macroPrecision": 0.8862196448860453,
+              "macroRecall": 0.8856449552401644,
+              "macroF1": 0.8856121122706562,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 95,
+                  "falsePositive": 4,
+                  "falseNegative": 4,
+                  "precision": 0.9595959595959596,
+                  "recall": 0.9595959595959596,
+                  "f1": 0.9595959595959596
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 106,
+                  "falsePositive": 10,
+                  "falseNegative": 6,
+                  "precision": 0.9137931034482759,
+                  "recall": 0.9464285714285714,
+                  "f1": 0.9298245614035087
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 88,
+                  "falsePositive": 8,
+                  "falseNegative": 11,
+                  "precision": 0.9166666666666666,
+                  "recall": 0.8888888888888888,
+                  "f1": 0.9025641025641026
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 87,
+                  "falsePositive": 12,
+                  "falseNegative": 15,
+                  "precision": 0.8787878787878788,
+                  "recall": 0.8529411764705882,
+                  "f1": 0.8656716417910447
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 83,
+                  "falsePositive": 8,
+                  "falseNegative": 14,
+                  "precision": 0.9120879120879121,
+                  "recall": 0.8556701030927835,
+                  "f1": 0.8829787234042552
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 77,
+                  "falsePositive": 19,
+                  "falseNegative": 14,
+                  "precision": 0.8020833333333334,
+                  "recall": 0.8461538461538461,
+                  "f1": 0.823529411764706
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 92,
+                  "falsePositive": 9,
+                  "falseNegative": 7,
+                  "precision": 0.9108910891089109,
+                  "recall": 0.9292929292929293,
+                  "f1": 0.9199999999999999
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 96,
+                  "falsePositive": 11,
+                  "falseNegative": 8,
+                  "precision": 0.897196261682243,
+                  "recall": 0.9230769230769231,
+                  "f1": 0.9099526066350712
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 77,
+                  "falsePositive": 16,
+                  "falseNegative": 21,
+                  "precision": 0.8279569892473119,
+                  "recall": 0.7857142857142857,
+                  "f1": 0.806282722513089
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 86,
+                  "falsePositive": 16,
+                  "falseNegative": 13,
+                  "precision": 0.8431372549019608,
+                  "recall": 0.8686868686868687,
+                  "f1": 0.855721393034826
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 8808,
+              "loss": 0.4080533276060989,
+              "accuracy": 0.8808,
+              "macroPrecision": 0.8800121658720979,
+              "macroRecall": 0.8792477376874628,
+              "macroF1": 0.8790642899478783,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 951,
+                  "falsePositive": 84,
+                  "falseNegative": 29,
+                  "precision": 0.9188405797101449,
+                  "recall": 0.9704081632653061,
+                  "f1": 0.9439205955334987
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1089,
+                  "falsePositive": 61,
+                  "falseNegative": 46,
+                  "precision": 0.9469565217391305,
+                  "recall": 0.9594713656387666,
+                  "f1": 0.9531728665207878
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 859,
+                  "falsePositive": 90,
+                  "falseNegative": 173,
+                  "precision": 0.9051633298208641,
+                  "recall": 0.8323643410852714,
+                  "f1": 0.867238768298839
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 888,
+                  "falsePositive": 205,
+                  "falseNegative": 122,
+                  "precision": 0.8124428179322964,
+                  "recall": 0.8792079207920792,
+                  "f1": 0.8445078459343796
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 871,
+                  "falsePositive": 121,
+                  "falseNegative": 111,
+                  "precision": 0.8780241935483871,
+                  "recall": 0.8869653767820774,
+                  "f1": 0.8824721377912867
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 724,
+                  "falsePositive": 124,
+                  "falseNegative": 168,
+                  "precision": 0.8537735849056604,
+                  "recall": 0.8116591928251121,
+                  "f1": 0.832183908045977
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 876,
+                  "falsePositive": 79,
+                  "falseNegative": 82,
+                  "precision": 0.9172774869109948,
+                  "recall": 0.9144050104384134,
+                  "f1": 0.915838996340826
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 934,
+                  "falsePositive": 150,
+                  "falseNegative": 94,
+                  "precision": 0.8616236162361623,
+                  "recall": 0.9085603112840467,
+                  "f1": 0.884469696969697
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 782,
+                  "falsePositive": 153,
+                  "falseNegative": 192,
+                  "precision": 0.8363636363636363,
+                  "recall": 0.8028747433264887,
+                  "f1": 0.819277108433735
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 834,
+                  "falsePositive": 125,
+                  "falseNegative": 175,
+                  "precision": 0.8696558915537018,
+                  "recall": 0.8265609514370664,
+                  "f1": 0.8475609756097562
+                }
+              ]
+            },
+            "activeNeurons": 14,
+            "activeLinks": 234,
+            "inferenceMsPerImage": 0.0041284166666666665,
+            "trainingSeconds": 127.2706708999998
+          },
+          "denseBaseline": {
+            "name": "dense MLP baseline",
+            "validation": {
+              "samples": 1000,
+              "correct": 949,
+              "loss": 0.1590230033250587,
+              "accuracy": 0.949,
+              "macroPrecision": 0.9493748181405863,
+              "macroRecall": 0.949124172895073,
+              "macroF1": 0.9487034273027982,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 94,
+                  "falsePositive": 4,
+                  "falseNegative": 5,
+                  "precision": 0.9591836734693877,
+                  "recall": 0.9494949494949495,
+                  "f1": 0.9543147208121828
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 108,
+                  "falsePositive": 4,
+                  "falseNegative": 4,
+                  "precision": 0.9642857142857143,
+                  "recall": 0.9642857142857143,
+                  "f1": 0.9642857142857143
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 95,
+                  "falsePositive": 6,
+                  "falseNegative": 4,
+                  "precision": 0.9405940594059405,
+                  "recall": 0.9595959595959596,
+                  "f1": 0.95
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 91,
+                  "falsePositive": 5,
+                  "falseNegative": 11,
+                  "precision": 0.9479166666666666,
+                  "recall": 0.8921568627450981,
+                  "f1": 0.9191919191919192
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 93,
+                  "falsePositive": 4,
+                  "falseNegative": 4,
+                  "precision": 0.9587628865979382,
+                  "recall": 0.9587628865979382,
+                  "f1": 0.9587628865979382
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 89,
+                  "falsePositive": 10,
+                  "falseNegative": 2,
+                  "precision": 0.898989898989899,
+                  "recall": 0.978021978021978,
+                  "f1": 0.9368421052631579
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 90,
+                  "falsePositive": 1,
+                  "falseNegative": 9,
+                  "precision": 0.989010989010989,
+                  "recall": 0.9090909090909091,
+                  "f1": 0.9473684210526315
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 101,
+                  "falsePositive": 2,
+                  "falseNegative": 3,
+                  "precision": 0.9805825242718447,
+                  "recall": 0.9711538461538461,
+                  "f1": 0.9758454106280192
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 94,
+                  "falsePositive": 11,
+                  "falseNegative": 4,
+                  "precision": 0.8952380952380953,
+                  "recall": 0.9591836734693877,
+                  "f1": 0.9261083743842364
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 94,
+                  "falsePositive": 4,
+                  "falseNegative": 5,
+                  "precision": 0.9591836734693877,
+                  "recall": 0.9494949494949495,
+                  "f1": 0.9543147208121828
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 9443,
+              "loss": 0.20910829319048435,
+              "accuracy": 0.9443,
+              "macroPrecision": 0.9439080892351681,
+              "macroRecall": 0.9438582265053157,
+              "macroF1": 0.943665840257841,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 960,
+                  "falsePositive": 42,
+                  "falseNegative": 20,
+                  "precision": 0.9580838323353293,
+                  "recall": 0.9795918367346939,
+                  "f1": 0.9687184661957619
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1113,
+                  "falsePositive": 22,
+                  "falseNegative": 22,
+                  "precision": 0.9806167400881057,
+                  "recall": 0.9806167400881057,
+                  "f1": 0.9806167400881057
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 959,
+                  "falsePositive": 49,
+                  "falseNegative": 73,
+                  "precision": 0.9513888888888888,
+                  "recall": 0.9292635658914729,
+                  "f1": 0.9401960784313724
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 923,
+                  "falsePositive": 66,
+                  "falseNegative": 87,
+                  "precision": 0.9332659251769464,
+                  "recall": 0.9138613861386139,
+                  "f1": 0.9234617308654327
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 930,
+                  "falsePositive": 51,
+                  "falseNegative": 52,
+                  "precision": 0.9480122324159022,
+                  "recall": 0.9470468431771895,
+                  "f1": 0.9475292919001528
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 830,
+                  "falsePositive": 88,
+                  "falseNegative": 62,
+                  "precision": 0.9041394335511983,
+                  "recall": 0.9304932735426009,
+                  "f1": 0.9171270718232045
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 903,
+                  "falsePositive": 27,
+                  "falseNegative": 55,
+                  "precision": 0.9709677419354839,
+                  "recall": 0.94258872651357,
+                  "f1": 0.9565677966101694
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 968,
+                  "falsePositive": 33,
+                  "falseNegative": 60,
+                  "precision": 0.967032967032967,
+                  "recall": 0.9416342412451362,
+                  "f1": 0.9541646131099064
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 928,
+                  "falsePositive": 118,
+                  "falseNegative": 46,
+                  "precision": 0.887189292543021,
+                  "recall": 0.9527720739219713,
+                  "f1": 0.9188118811881189
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 929,
+                  "falsePositive": 61,
+                  "falseNegative": 80,
+                  "precision": 0.9383838383838384,
+                  "recall": 0.9207135777998018,
+                  "f1": 0.9294647323661831
+                }
+              ]
+            },
+            "activeNeurons": 42,
+            "activeLinks": 6592,
+            "inferenceMsPerImage": 0.009905766666666666,
+            "trainingSeconds": 0.6000403
+          },
+          "reference": {
+            "name": "Kaggle CNN example",
+            "accuracy": 0.995,
+            "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+            "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+            "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+          }
+        }
+      }
+    ]
+  },
+  {
+    "job_id": 161969541354,
+    "name": "source-compact-28-45678",
+    "results": [
+      {
+        "kind": "FINAL_SOURCE_CONTROL",
+        "data": {
+          "status": "complete",
+          "completedGenerations": 10000,
+          "config": {
+            "seed": 45678,
+            "resolution": 28,
+            "trainCount": 6000,
+            "validationCount": 1000,
+            "population": 96,
+            "batchSize": 750,
+            "linkPenalty": 0.0001,
+            "baselineHidden": 32,
+            "baselineEpochs": 8,
+            "limits": {
+              "initialFanIn": 8,
+              "maxHidden": 512,
+              "maxLinks": 2048,
+              "maxFanIn": 24
+            },
+            "mutation": {
+              "weightStep": 0.08,
+              "largeWeightStep": 0.28,
+              "weightEditDivisor": 12,
+              "structureRate": 0.65,
+              "hiddenActivation": "Sigmoid"
+            }
+          },
+          "runtime": ".NET 10.0.16",
+          "os": "Ubuntu 26.04.1 LTS",
+          "buildVersion": "1.0.0+0798fd12d4002b6f4a3eaa51b3d38345a7aa76ec",
+          "logicalProcessors": 4,
+          "workers": 4,
+          "reportEvery": 100,
+          "runWallSeconds": 109.6147309,
+          "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+          "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "evolvedGraph": {
+            "name": "evolved sparse DAG",
+            "validation": {
+              "samples": 1000,
+              "correct": 872,
+              "loss": 0.44250400800749784,
+              "accuracy": 0.872,
+              "macroPrecision": 0.8710803680061696,
+              "macroRecall": 0.8709512222691205,
+              "macroF1": 0.870387769439651,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 92,
+                  "falsePositive": 7,
+                  "falseNegative": 7,
+                  "precision": 0.9292929292929293,
+                  "recall": 0.9292929292929293,
+                  "f1": 0.9292929292929293
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 106,
+                  "falsePositive": 12,
+                  "falseNegative": 6,
+                  "precision": 0.8983050847457628,
+                  "recall": 0.9464285714285714,
+                  "f1": 0.9217391304347826
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 85,
+                  "falsePositive": 14,
+                  "falseNegative": 14,
+                  "precision": 0.8585858585858586,
+                  "recall": 0.8585858585858586,
+                  "f1": 0.8585858585858586
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 83,
+                  "falsePositive": 12,
+                  "falseNegative": 19,
+                  "precision": 0.8736842105263158,
+                  "recall": 0.8137254901960784,
+                  "f1": 0.8426395939086295
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 83,
+                  "falsePositive": 19,
+                  "falseNegative": 14,
+                  "precision": 0.8137254901960784,
+                  "recall": 0.8556701030927835,
+                  "f1": 0.8341708542713568
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 78,
+                  "falsePositive": 17,
+                  "falseNegative": 13,
+                  "precision": 0.8210526315789474,
+                  "recall": 0.8571428571428571,
+                  "f1": 0.8387096774193549
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 94,
+                  "falsePositive": 10,
+                  "falseNegative": 5,
+                  "precision": 0.9038461538461539,
+                  "recall": 0.9494949494949495,
+                  "f1": 0.9261083743842364
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 90,
+                  "falsePositive": 5,
+                  "falseNegative": 14,
+                  "precision": 0.9473684210526315,
+                  "recall": 0.8653846153846154,
+                  "f1": 0.9045226130653268
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 73,
+                  "falsePositive": 18,
+                  "falseNegative": 25,
+                  "precision": 0.8021978021978022,
+                  "recall": 0.7448979591836735,
+                  "f1": 0.7724867724867726
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 88,
+                  "falsePositive": 14,
+                  "falseNegative": 11,
+                  "precision": 0.8627450980392157,
+                  "recall": 0.8888888888888888,
+                  "f1": 0.8756218905472637
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 8521,
+              "loss": 0.4938029983238415,
+              "accuracy": 0.8521,
+              "macroPrecision": 0.8498053896651012,
+              "macroRecall": 0.8496963735946801,
+              "macroF1": 0.8494492269263517,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 915,
+                  "falsePositive": 90,
+                  "falseNegative": 65,
+                  "precision": 0.9104477611940298,
+                  "recall": 0.9336734693877551,
+                  "f1": 0.9219143576826196
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1089,
+                  "falsePositive": 93,
+                  "falseNegative": 46,
+                  "precision": 0.9213197969543148,
+                  "recall": 0.9594713656387666,
+                  "f1": 0.9400086318515322
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 855,
+                  "falsePositive": 132,
+                  "falseNegative": 177,
+                  "precision": 0.8662613981762918,
+                  "recall": 0.8284883720930233,
+                  "f1": 0.8469539375928677
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 837,
+                  "falsePositive": 181,
+                  "falseNegative": 173,
+                  "precision": 0.8222003929273084,
+                  "recall": 0.8287128712871287,
+                  "f1": 0.8254437869822485
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 841,
+                  "falsePositive": 200,
+                  "falseNegative": 141,
+                  "precision": 0.8078770413064361,
+                  "recall": 0.8564154786150713,
+                  "f1": 0.8314384577360356
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 660,
+                  "falsePositive": 170,
+                  "falseNegative": 232,
+                  "precision": 0.7951807228915663,
+                  "recall": 0.7399103139013453,
+                  "f1": 0.7665505226480837
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 859,
+                  "falsePositive": 118,
+                  "falseNegative": 99,
+                  "precision": 0.8792221084953941,
+                  "recall": 0.8966597077244259,
+                  "f1": 0.8878552971576228
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 894,
+                  "falsePositive": 131,
+                  "falseNegative": 134,
+                  "precision": 0.8721951219512195,
+                  "recall": 0.8696498054474708,
+                  "f1": 0.8709206039941549
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 758,
+                  "falsePositive": 186,
+                  "falseNegative": 216,
+                  "precision": 0.8029661016949152,
+                  "recall": 0.7782340862422998,
+                  "f1": 0.7904066736183525
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 813,
+                  "falsePositive": 178,
+                  "falseNegative": 196,
+                  "precision": 0.8203834510595358,
+                  "recall": 0.8057482656095144,
+                  "f1": 0.813
+                }
+              ]
+            },
+            "activeNeurons": 19,
+            "activeLinks": 261,
+            "inferenceMsPerImage": 0.005167633333333334,
+            "trainingSeconds": 108.00077389999991
+          },
+          "denseBaseline": {
+            "name": "dense MLP baseline",
+            "validation": {
+              "samples": 1000,
+              "correct": 917,
+              "loss": 0.33231058102314354,
+              "accuracy": 0.917,
+              "macroPrecision": 0.9180666973519644,
+              "macroRecall": 0.9168345220600915,
+              "macroF1": 0.9166897224345932,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 99,
+                  "truePositive": 91,
+                  "falsePositive": 2,
+                  "falseNegative": 8,
+                  "precision": 0.978494623655914,
+                  "recall": 0.9191919191919192,
+                  "f1": 0.9479166666666667
+                },
+                {
+                  "digit": 1,
+                  "support": 112,
+                  "truePositive": 105,
+                  "falsePositive": 3,
+                  "falseNegative": 7,
+                  "precision": 0.9722222222222222,
+                  "recall": 0.9375,
+                  "f1": 0.9545454545454546
+                },
+                {
+                  "digit": 2,
+                  "support": 99,
+                  "truePositive": 92,
+                  "falsePositive": 13,
+                  "falseNegative": 7,
+                  "precision": 0.8761904761904762,
+                  "recall": 0.9292929292929293,
+                  "f1": 0.9019607843137255
+                },
+                {
+                  "digit": 3,
+                  "support": 102,
+                  "truePositive": 94,
+                  "falsePositive": 11,
+                  "falseNegative": 8,
+                  "precision": 0.8952380952380953,
+                  "recall": 0.9215686274509803,
+                  "f1": 0.9082125603864734
+                },
+                {
+                  "digit": 4,
+                  "support": 97,
+                  "truePositive": 87,
+                  "falsePositive": 7,
+                  "falseNegative": 10,
+                  "precision": 0.925531914893617,
+                  "recall": 0.8969072164948454,
+                  "f1": 0.9109947643979057
+                },
+                {
+                  "digit": 5,
+                  "support": 91,
+                  "truePositive": 84,
+                  "falsePositive": 10,
+                  "falseNegative": 7,
+                  "precision": 0.8936170212765957,
+                  "recall": 0.9230769230769231,
+                  "f1": 0.908108108108108
+                },
+                {
+                  "digit": 6,
+                  "support": 99,
+                  "truePositive": 92,
+                  "falsePositive": 5,
+                  "falseNegative": 7,
+                  "precision": 0.9484536082474226,
+                  "recall": 0.9292929292929293,
+                  "f1": 0.9387755102040816
+                },
+                {
+                  "digit": 7,
+                  "support": 104,
+                  "truePositive": 94,
+                  "falsePositive": 3,
+                  "falseNegative": 10,
+                  "precision": 0.9690721649484536,
+                  "recall": 0.9038461538461539,
+                  "f1": 0.9353233830845771
+                },
+                {
+                  "digit": 8,
+                  "support": 98,
+                  "truePositive": 94,
+                  "falsePositive": 17,
+                  "falseNegative": 4,
+                  "precision": 0.8468468468468469,
+                  "recall": 0.9591836734693877,
+                  "f1": 0.8995215311004784
+                },
+                {
+                  "digit": 9,
+                  "support": 99,
+                  "truePositive": 84,
+                  "falsePositive": 12,
+                  "falseNegative": 15,
+                  "precision": 0.875,
+                  "recall": 0.8484848484848485,
+                  "f1": 0.8615384615384615
+                }
+              ]
+            },
+            "test": {
+              "samples": 10000,
+              "correct": 9200,
+              "loss": 0.3179836339772896,
+              "accuracy": 0.92,
+              "macroPrecision": 0.9198436061403209,
+              "macroRecall": 0.9190885876912713,
+              "macroF1": 0.9190651457318892,
+              "perClass": [
+                {
+                  "digit": 0,
+                  "support": 980,
+                  "truePositive": 935,
+                  "falsePositive": 52,
+                  "falseNegative": 45,
+                  "precision": 0.9473150962512664,
+                  "recall": 0.9540816326530612,
+                  "f1": 0.9506863243518048
+                },
+                {
+                  "digit": 1,
+                  "support": 1135,
+                  "truePositive": 1098,
+                  "falsePositive": 19,
+                  "falseNegative": 37,
+                  "precision": 0.9829901521933752,
+                  "recall": 0.9674008810572687,
+                  "f1": 0.9751332149200711
+                },
+                {
+                  "digit": 2,
+                  "support": 1032,
+                  "truePositive": 961,
+                  "falsePositive": 98,
+                  "falseNegative": 71,
+                  "precision": 0.9074598677998111,
+                  "recall": 0.9312015503875969,
+                  "f1": 0.9191774270683885
+                },
+                {
+                  "digit": 3,
+                  "support": 1010,
+                  "truePositive": 931,
+                  "falsePositive": 82,
+                  "falseNegative": 79,
+                  "precision": 0.9190523198420533,
+                  "recall": 0.9217821782178218,
+                  "f1": 0.9204152249134948
+                },
+                {
+                  "digit": 4,
+                  "support": 982,
+                  "truePositive": 868,
+                  "falsePositive": 60,
+                  "falseNegative": 114,
+                  "precision": 0.9353448275862069,
+                  "recall": 0.8839103869653768,
+                  "f1": 0.9089005235602095
+                },
+                {
+                  "digit": 5,
+                  "support": 892,
+                  "truePositive": 790,
+                  "falsePositive": 90,
+                  "falseNegative": 102,
+                  "precision": 0.8977272727272727,
+                  "recall": 0.8856502242152466,
+                  "f1": 0.891647855530474
+                },
+                {
+                  "digit": 6,
+                  "support": 958,
+                  "truePositive": 898,
+                  "falsePositive": 75,
+                  "falseNegative": 60,
+                  "precision": 0.9229188078108942,
+                  "recall": 0.9373695198329853,
+                  "f1": 0.9300880372863801
+                },
+                {
+                  "digit": 7,
+                  "support": 1028,
+                  "truePositive": 945,
+                  "falsePositive": 62,
+                  "falseNegative": 83,
+                  "precision": 0.9384309831181727,
+                  "recall": 0.919260700389105,
+                  "f1": 0.9287469287469287
+                },
+                {
+                  "digit": 8,
+                  "support": 974,
+                  "truePositive": 900,
+                  "falsePositive": 178,
+                  "falseNegative": 74,
+                  "precision": 0.8348794063079777,
+                  "recall": 0.9240246406570842,
+                  "f1": 0.8771929824561405
+                },
+                {
+                  "digit": 9,
+                  "support": 1009,
+                  "truePositive": 874,
+                  "falsePositive": 84,
+                  "falseNegative": 135,
+                  "precision": 0.9123173277661796,
+                  "recall": 0.8662041625371655,
+                  "f1": 0.8886629384850026
+                }
+              ]
+            },
+            "activeNeurons": 42,
+            "activeLinks": 25408,
+            "inferenceMsPerImage": 0.01799940666666667,
+            "trainingSeconds": 1.3277713
+          },
+          "reference": {
+            "name": "Kaggle CNN example",
+            "accuracy": 0.995,
+            "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+            "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+            "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+          }
+        }
+      }
+    ]
+  }
+]

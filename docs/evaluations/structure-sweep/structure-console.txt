@@ -1,0 +1,24 @@
+START linear-tight seed=98765 through gen=1000
+DONE linear-tight seed=98765 acc=64.80% F1=63.96% nodes=10 links=80 population hidden=0..0, links=79..80, mutated hidden +0/-0 links +2822/-10807 evolution=8.3s wall=10.3s
+START linear-wide seed=98765 through gen=1000
+DONE linear-wide seed=98765 acc=74.30% F1=73.72% nodes=10 links=183 population hidden=0..0, links=80..183, mutated hidden +0/-0 links +10619/-10724 evolution=9.9s wall=11.3s
+START small-hidden seed=98765 through gen=1000
+DONE small-hidden seed=98765 acc=70.70% F1=70.09% nodes=26 links=161 population hidden=0..16, links=80..162, mutated hidden +3180/-10154 links +13778/-18978 evolution=12.6s wall=14.2s
+START tight-links seed=98765 through gen=1000
+DONE tight-links seed=98765 acc=71.10% F1=70.86% nodes=39 links=158 population hidden=0..32, links=80..160, mutated hidden +7297/-10259 links +14766/-17073 evolution=13.6s wall=15.2s
+START reference seed=98765 through gen=1000
+DONE reference seed=98765 acc=71.60% F1=70.92% nodes=63 links=206 population hidden=0..64, links=80..219, mutated hidden +10632/-10098 links +21273/-16805 evolution=14.1s wall=15.6s
+START wide-start seed=98765 through gen=1000
+DONE wide-start seed=98765 acc=68.30% F1=67.11% nodes=51 links=389 population hidden=0..45, links=320..393, mutated hidden +10441/-10503 links +21283/-16511 evolution=20.4s wall=22.1s
+START linear-tight seed=45678 through gen=1000
+DONE linear-tight seed=45678 acc=66.00% F1=65.05% nodes=10 links=80 population hidden=0..0, links=78..80, mutated hidden +0/-0 links +3025/-10332 evolution=8.6s wall=10.0s
+START linear-wide seed=45678 through gen=1000
+DONE linear-wide seed=45678 acc=73.40% F1=72.77% nodes=10 links=148 population hidden=0..0, links=80..150, mutated hidden +0/-0 links +10790/-10692 evolution=9.2s wall=10.7s
+START small-hidden seed=45678 through gen=1000
+DONE small-hidden seed=45678 acc=70.00% F1=68.99% nodes=26 links=150 population hidden=0..16, links=80..153, mutated hidden +3007/-10386 links +13717/-18932 evolution=11.4s wall=12.9s
+START tight-links seed=45678 through gen=1000
+DONE tight-links seed=45678 acc=67.90% F1=66.54% nodes=40 links=155 population hidden=0..33, links=80..160, mutated hidden +9332/-10518 links +18678/-17920 evolution=13.6s wall=15.1s
+START reference seed=45678 through gen=1000
+DONE reference seed=45678 acc=69.80% F1=68.49% nodes=51 links=175 population hidden=0..48, links=80..184, mutated hidden +10564/-10434 links +21236/-17596 evolution=12.7s wall=14.2s
+START wide-start seed=45678 through gen=1000
+DONE wide-start seed=45678 acc=72.30% F1=71.72% nodes=44 links=368 population hidden=0..40, links=320..382, mutated hidden +10754/-10239 links +21392/-16842 evolution=18.9s wall=20.5s

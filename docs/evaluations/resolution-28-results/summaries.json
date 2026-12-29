@@ -1,0 +1,4902 @@
+[
+  {
+    "job_id": 161949410882,
+    "id": "long-control-no-hidden-45678",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "control-no-hidden",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 267.2905365,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.871,
+        "macroPrecision": 0.8709538876725741,
+        "macroRecall": 0.870004478853998,
+        "macroF1": 0.8701406481450833,
+        "loss": 0.4128183641442553,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 449,
+      "trainingSeconds": 263.8808034999995,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.3110774,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949410909,
+    "id": "long-runnerup-softsign-sum-45678",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "runnerup-softsign-sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Softsign"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 321.2181944,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.862,
+        "macroPrecision": 0.8636638435160785,
+        "macroRecall": 0.8607091862890833,
+        "macroF1": 0.8611254729102189,
+        "loss": 0.46688665656804035,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 60,
+      "activeLinks": 324,
+      "trainingSeconds": 318.04119810000043,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.6442081,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949410946,
+    "id": "long-control-mixed-sum-45678",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "control-mixed-sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 344.3815129,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.849,
+        "macroPrecision": 0.8484410811114109,
+        "macroRecall": 0.8480551211665308,
+        "macroF1": 0.847815926966142,
+        "loss": 0.47973651005969825,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 133,
+      "activeLinks": 507,
+      "trainingSeconds": 341.4214607000007,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.2139397,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949410975,
+    "id": "structure-wide-start-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "wide-start",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 30.8750907,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.683,
+        "macroPrecision": 0.6776153121633718,
+        "macroRecall": 0.6772508999995355,
+        "macroF1": 0.6733351950772948,
+        "loss": 1.011604132827422,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 49,
+      "activeLinks": 371,
+      "trainingSeconds": 27.880999400000043,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.8202581,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949410994,
+    "id": "long-winner-sigmoid-sum-45678",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "winner-sigmoid-sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 192.1341045,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.867,
+        "macroPrecision": 0.8668580233583759,
+        "macroRecall": 0.8660968880739519,
+        "macroF1": 0.8662613773236366,
+        "loss": 0.42085479308991003,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 13,
+      "activeLinks": 311,
+      "trainingSeconds": 190.10826050000026,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.6977447,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411004,
+    "id": "structure-small-hidden-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "small-hidden",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 19.0357512,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.642,
+        "macroPrecision": 0.6391632432809492,
+        "macroRecall": 0.6349756306651176,
+        "macroF1": 0.6277658769831722,
+        "loss": 1.0520559873304862,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 26,
+      "activeLinks": 154,
+      "trainingSeconds": 16.053007200000025,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.8599592,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411015,
+    "id": "long-runnerup-softsign-sum-98765",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "runnerup-softsign-sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Softsign"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 179.8131219,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.861,
+        "macroPrecision": 0.8601985390735816,
+        "macroRecall": 0.8587107252965348,
+        "macroF1": 0.8587819015407969,
+        "loss": 0.5103118819407687,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 87,
+      "activeLinks": 388,
+      "trainingSeconds": 178.06175190000025,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.2973627,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411052,
+    "id": "structure-linear-tight-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-tight",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 80
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 12.9261264,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.635,
+        "macroPrecision": 0.6206038703598219,
+        "macroRecall": 0.6293513444476149,
+        "macroF1": 0.6211730652256942,
+        "loss": 1.0968309422906983,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 80,
+      "trainingSeconds": 10.9773627,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.8530891,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411079,
+    "id": "long-control-mixed-sum-98765",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "control-mixed-sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 534.3049867,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.826,
+        "macroPrecision": 0.8272153626097069,
+        "macroRecall": 0.8243089878875635,
+        "macroF1": 0.8242554232279298,
+        "loss": 0.5846572613697213,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 136,
+      "activeLinks": 525,
+      "trainingSeconds": 530.9154633000018,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.8088982,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411115,
+    "id": "structure-reference-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "reference",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 20.6910058,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.639,
+        "macroPrecision": 0.6243433822231486,
+        "macroRecall": 0.6314726803897731,
+        "macroF1": 0.6237506218142244,
+        "loss": 1.04158567153265,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 59,
+      "activeLinks": 196,
+      "trainingSeconds": 17.952681099999992,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.604891,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411136,
+    "id": "structure-linear-tight-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-tight",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 80
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 15.7289376,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.599,
+        "macroPrecision": 0.5673061384031947,
+        "macroRecall": 0.5899336994307973,
+        "macroF1": 0.5729125680361866,
+        "loss": 1.160438672826367,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 80,
+      "trainingSeconds": 12.957852199999998,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.6604645,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411164,
+    "id": "structure-tight-links-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "tight-links",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 160
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 20.7878806,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.644,
+        "macroPrecision": 0.6407441574582378,
+        "macroRecall": 0.6374350134161275,
+        "macroF1": 0.6333199247043139,
+        "loss": 1.0920995778437659,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 47,
+      "activeLinks": 160,
+      "trainingSeconds": 18.08181349999998,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5755886,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411194,
+    "id": "structure-linear-wide-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-wide",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 16.1668835,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.707,
+        "macroPrecision": 0.6986498794810148,
+        "macroRecall": 0.7015250449301391,
+        "macroF1": 0.6955635103807781,
+        "loss": 0.9360281715292175,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 147,
+      "trainingSeconds": 13.68125359999999,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.1279054,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949411393,
+    "id": "structure-linear-wide-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-wide",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 16.6253698,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.701,
+        "macroPrecision": 0.6942452713897406,
+        "macroRecall": 0.695334910512399,
+        "macroF1": 0.6928510937838477,
+        "loss": 0.9311231744473252,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 137,
+      "trainingSeconds": 13.591077100000012,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.8252086,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949698535,
+    "id": "structure-small-hidden-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "small-hidden",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 15.6385872,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.661,
+        "macroPrecision": 0.6521770722964586,
+        "macroRecall": 0.6561755298327246,
+        "macroF1": 0.6519103800930736,
+        "loss": 1.0332526212480524,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 26,
+      "activeLinks": 157,
+      "trainingSeconds": 13.860310600000004,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.6942382,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949721383,
+    "id": "structure-tight-links-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "tight-links",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 160
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 16.5321832,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.642,
+        "macroPrecision": 0.6305265551610792,
+        "macroRecall": 0.6350511270040422,
+        "macroF1": 0.6288099091513503,
+        "loss": 1.0793321104628744,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 40,
+      "activeLinks": 160,
+      "trainingSeconds": 14.75352540000001,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.6962061,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949732821,
+    "id": "structure-reference-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "reference",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 16.6130718,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.635,
+        "macroPrecision": 0.6285229176487982,
+        "macroRecall": 0.6290950610532824,
+        "macroF1": 0.624810385954871,
+        "loss": 1.0718068408080663,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 54,
+      "activeLinks": 195,
+      "trainingSeconds": 14.783651799999985,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.5950432,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949765600,
+    "id": "structure-wide-start-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "wide-start",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 31.1499405,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.68,
+        "macroPrecision": 0.6763720214553862,
+        "macroRecall": 0.6758693445657407,
+        "macroF1": 0.674433663286028,
+        "loss": 0.9447264088730309,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 39,
+      "activeLinks": 346,
+      "trainingSeconds": 28.4424598,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5414247,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949785389,
+    "id": "structure-fine-step-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "fine-step",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 24.8346829,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.666,
+        "macroPrecision": 0.6637639609544206,
+        "macroRecall": 0.6636452856921972,
+        "macroF1": 0.6589464202899088,
+        "loss": 1.0404619764318117,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 78,
+      "activeLinks": 259,
+      "trainingSeconds": 22.132808100000048,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5474161,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949819978,
+    "id": "structure-few-edits-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "few-edits",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 48,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 22.6342481,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.669,
+        "macroPrecision": 0.6630267893718544,
+        "macroRecall": 0.6634996785824127,
+        "macroF1": 0.661283795019273,
+        "loss": 0.978185382195349,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 71,
+      "activeLinks": 230,
+      "trainingSeconds": 19.648769300000012,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.8485066,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949829126,
+    "id": "structure-slow-structure-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "slow-structure",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.2
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 19.1420997,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.575,
+        "macroPrecision": 0.5529387157669581,
+        "macroRecall": 0.5666409012479143,
+        "macroF1": 0.5541120908027828,
+        "loss": 1.2566096919825973,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 26,
+      "activeLinks": 127,
+      "trainingSeconds": 16.86292369999998,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.1416722,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161949907624,
+    "id": "structure-no-structure-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "no-structure",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 12.7665199,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.277,
+        "macroPrecision": 0.27159718519944576,
+        "macroRecall": 0.27545605546666796,
+        "macroF1": 0.2614242962046759,
+        "loss": 1.871356145058298,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 80,
+      "trainingSeconds": 10.971409799999979,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.7199437,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950031843,
+    "id": "structure-free-links-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "free-links",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 21.6286733,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.596,
+        "macroPrecision": 0.5499912649779282,
+        "macroRecall": 0.5866178204153599,
+        "macroF1": 0.5611505264533292,
+        "loss": 1.2157863677956078,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 69,
+      "activeLinks": 193,
+      "trainingSeconds": 19.839072799999986,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.6934423,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950091526,
+    "id": "structure-big-batch-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "big-batch",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 2000,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 28.9544041,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.644,
+        "macroPrecision": 0.6243139973813785,
+        "macroRecall": 0.6357720574832677,
+        "macroF1": 0.6226966958706074,
+        "loss": 1.0848242255944667,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 66,
+      "activeLinks": 195,
+      "trainingSeconds": 27.39339029999998,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.4285322,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950191831,
+    "id": "structure-small-batch-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "small-batch",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 250,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 9.2830373,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.609,
+        "macroPrecision": 0.5912131452153843,
+        "macroRecall": 0.5997438027911042,
+        "macroF1": 0.5834860703835713,
+        "loss": 1.1762117591618555,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 75,
+      "activeLinks": 186,
+      "trainingSeconds": 7.347269999999999,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.7865009,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950196130,
+    "id": "structure-big-pop-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "big-pop",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 192,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 39.9650609,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.652,
+        "macroPrecision": 0.6454199831123829,
+        "macroRecall": 0.6447607865269002,
+        "macroF1": 0.6390943106201215,
+        "loss": 1.035088798185351,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 67,
+      "activeLinks": 207,
+      "trainingSeconds": 37.065544300000006,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.7113339,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950217861,
+    "id": "structure-small-pop-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "small-pop",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 48,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 11.2061002,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.555,
+        "macroPrecision": 0.5417056158162936,
+        "macroRecall": 0.5469273611085749,
+        "macroF1": 0.5368720239415823,
+        "loss": 1.2803077595305548,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 58,
+      "activeLinks": 177,
+      "trainingSeconds": 8.5597515,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.3358751,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950221964,
+    "id": "structure-linear-fine-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-fine",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 10.1498059,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.732,
+        "macroPrecision": 0.7281106428347905,
+        "macroRecall": 0.7280898162980376,
+        "macroF1": 0.7262389895094327,
+        "loss": 0.8304772765148503,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 201,
+      "trainingSeconds": 8.730573899999985,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.3344488,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950233962,
+    "id": "structure-wide-linear-98765",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "wide-linear",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 32,
+        "maxHidden": 0,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 23.1846075,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.726,
+        "macroPrecision": 0.7225889766869307,
+        "macroRecall": 0.7216072990487139,
+        "macroF1": 0.7204976814870095,
+        "loss": 0.8814269640798731,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 344,
+      "trainingSeconds": 21.3604525,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.6832092,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950286064,
+    "id": "structure-fine-step-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "fine-step",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 17.2869747,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.7,
+        "macroPrecision": 0.6963088112652323,
+        "macroRecall": 0.6960294329083855,
+        "macroF1": 0.6929741472600561,
+        "loss": 0.9414158736434143,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 63,
+      "activeLinks": 239,
+      "trainingSeconds": 14.953469799999992,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.2143627,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950429567,
+    "id": "structure-linear-fine-45678",
+    "phase": "screen",
+    "family": "structure",
+    "reference_case": "linear-fine",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 640
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 17.4260025,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.742,
+        "macroPrecision": 0.7414291713174646,
+        "macroRecall": 0.7386355783512067,
+        "macroF1": 0.738657326603448,
+        "loss": 0.7945296433359303,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 183,
+      "trainingSeconds": 15.268613800000013,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.0336588,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950488462,
+    "id": "screen-mixed-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 26.1942126,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.666,
+        "macroPrecision": 0.6637639609544206,
+        "macroRecall": 0.6636452856921972,
+        "macroF1": 0.6589464202899088,
+        "loss": 1.0404619764318117,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 78,
+      "activeLinks": 259,
+      "trainingSeconds": 23.869255700000014,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.1719505,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950540037,
+    "id": "screen-linear-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "linear/sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 21.9394563,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.686,
+        "macroPrecision": 0.6703858163542235,
+        "macroRecall": 0.6785136048147182,
+        "macroF1": 0.6705538648647735,
+        "loss": 0.9416984758561187,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 65,
+      "activeLinks": 237,
+      "trainingSeconds": 19.226167300000032,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5657985,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950541076,
+    "id": "screen-extended-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "extended/sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "extendedActivations": true
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 21.2443553,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.698,
+        "macroPrecision": 0.6986085173138715,
+        "macroRecall": 0.6911555665329597,
+        "macroF1": 0.6866930028523953,
+        "loss": 0.9779158027422477,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 66,
+      "activeLinks": 226,
+      "trainingSeconds": 18.49199400000001,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.6166816,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950557276,
+    "id": "screen-tanh-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "tanh/sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Tanh"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 15.9333187,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.738,
+        "macroPrecision": 0.7345045434350053,
+        "macroRecall": 0.7328593041162347,
+        "macroF1": 0.7310367747777459,
+        "loss": 0.8674064105772751,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 30,
+      "activeLinks": 186,
+      "trainingSeconds": 14.145434299999986,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.7023668,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950632919,
+    "id": "screen-relu-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "relu/sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Relu"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 18.5136303,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.678,
+        "macroPrecision": 0.66871391751804,
+        "macroRecall": 0.6709763616714799,
+        "macroF1": 0.660692202137593,
+        "loss": 1.0223808316385246,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 72,
+      "activeLinks": 235,
+      "trainingSeconds": 16.152787199999988,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.2392527,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950633759,
+    "id": "screen-leakyrelu-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "leakyrelu/sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "LeakyRelu"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 18.8617181,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.677,
+        "macroPrecision": 0.6739461761521808,
+        "macroRecall": 0.6723014187050833,
+        "macroF1": 0.6709380844080906,
+        "loss": 1.017486759234318,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 69,
+      "activeLinks": 252,
+      "trainingSeconds": 17.119406499999986,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.5753399,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950762448,
+    "id": "screen-softsign-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "softsign/sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Softsign"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 19.4033303,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.693,
+        "macroPrecision": 0.6905165619869329,
+        "macroRecall": 0.6884786004734242,
+        "macroF1": 0.6858413487362884,
+        "loss": 0.954176527317761,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 20,
+      "activeLinks": 179,
+      "trainingSeconds": 15.459016199999997,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.844677,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950797543,
+    "id": "screen-sigmoid-sum-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "sigmoid/sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 10.7474868,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.744,
+        "macroPrecision": 0.736431277077491,
+        "macroRecall": 0.7395614186125752,
+        "macroF1": 0.7369597503901373,
+        "loss": 0.8499666340678058,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 11,
+      "activeLinks": 175,
+      "trainingSeconds": 9.322530800000001,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.3535448,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950919676,
+    "id": "screen-mixed-mean-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/mean",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenAggregation": "Mean"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 21.7408891,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.624,
+        "macroPrecision": 0.6133994218822968,
+        "macroRecall": 0.6169859247498292,
+        "macroF1": 0.6037872691905155,
+        "loss": 1.1908939257948623,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 87,
+      "activeLinks": 199,
+      "trainingSeconds": 19.35274990000001,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.2272875,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950959944,
+    "id": "screen-mixed-max-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/max",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenAggregation": "Max"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 26.9538898,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.593,
+        "macroPrecision": 0.5808299684815775,
+        "macroRecall": 0.5866454924314666,
+        "macroF1": 0.5778899633286813,
+        "loss": 1.2563561301125419,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 84,
+      "activeLinks": 230,
+      "trainingSeconds": 24.610465399999995,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.1552792,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950969003,
+    "id": "screen-mixed-min-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/min",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenAggregation": "Min"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 16.7876685,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.645,
+        "macroPrecision": 0.6320715912361197,
+        "macroRecall": 0.6391145870310732,
+        "macroF1": 0.6330023604089814,
+        "loss": 1.089736407155289,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 49,
+      "activeLinks": 191,
+      "trainingSeconds": 14.296305699999985,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.3717724,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161950973198,
+    "id": "screen-mixed-mixed-98765",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/mixed",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "evolveAggregation": true
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 12.5611019,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.646,
+        "macroPrecision": 0.6307477489295671,
+        "macroRecall": 0.6388943548125519,
+        "macroF1": 0.6177450685760906,
+        "loss": 1.0330311136880057,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 73,
+      "activeLinks": 235,
+      "trainingSeconds": 11.109543500000001,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.3549905,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951018611,
+    "id": "screen-mixed-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 13.0091196,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.7,
+        "macroPrecision": 0.6963088112652323,
+        "macroRecall": 0.6960294329083855,
+        "macroF1": 0.6929741472600561,
+        "loss": 0.9414158736434143,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 63,
+      "activeLinks": 239,
+      "trainingSeconds": 11.574701899999996,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.3430655,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951050190,
+    "id": "screen-extended-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "extended/sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "extendedActivations": true
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 29.7617682,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.703,
+        "macroPrecision": 0.6993235805044866,
+        "macroRecall": 0.6993076432985903,
+        "macroF1": 0.696443641040924,
+        "loss": 0.9100971553696784,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 88,
+      "activeLinks": 271,
+      "trainingSeconds": 26.820049400000002,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.7923903,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951058073,
+    "id": "screen-linear-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "linear/sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 18.7415424,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.697,
+        "macroPrecision": 0.6935336961893092,
+        "macroRecall": 0.6921419491786813,
+        "macroF1": 0.6879782999496312,
+        "loss": 0.9244339415087504,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 68,
+      "activeLinks": 273,
+      "trainingSeconds": 16.32063000000001,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.8093503,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951167220,
+    "id": "screen-tanh-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "tanh/sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Tanh"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 16.5257116,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.72,
+        "macroPrecision": 0.7172124319834395,
+        "macroRecall": 0.7150284040033239,
+        "macroF1": 0.7119197116880182,
+        "loss": 0.9496835711418891,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 220,
+      "trainingSeconds": 14.059587799999987,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.3158421,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951264657,
+    "id": "screen-relu-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "relu/sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Relu"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 25.042039,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.701,
+        "macroPrecision": 0.6935690978067376,
+        "macroRecall": 0.6944318462852423,
+        "macroF1": 0.6880903082969961,
+        "loss": 0.9648574932267312,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 67,
+      "activeLinks": 241,
+      "trainingSeconds": 22.628721200000008,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.2307952,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951289084,
+    "id": "screen-leakyrelu-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "leakyrelu/sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "LeakyRelu"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 24.2485659,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.641,
+        "macroPrecision": 0.6344205994453768,
+        "macroRecall": 0.632778511580058,
+        "macroF1": 0.6198875433657891,
+        "loss": 1.0868802129941832,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 76,
+      "activeLinks": 230,
+      "trainingSeconds": 21.54974889999999,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5538064,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951309276,
+    "id": "screen-softsign-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "softsign/sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Softsign"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 20.8892232,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.743,
+        "macroPrecision": 0.7431318389688564,
+        "macroRecall": 0.7403773743655057,
+        "macroF1": 0.7393713485688067,
+        "loss": 0.8484059023241679,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 12,
+      "activeLinks": 161,
+      "trainingSeconds": 17.942321500000013,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.8199756,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951325402,
+    "id": "screen-sigmoid-sum-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "sigmoid/sum",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 15.0366078,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.735,
+        "macroPrecision": 0.7361069091268384,
+        "macroRecall": 0.7299574021808276,
+        "macroF1": 0.7300598850831638,
+        "loss": 0.8527599152870412,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 11,
+      "activeLinks": 177,
+      "trainingSeconds": 13.245083800000016,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.708255,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951366480,
+    "id": "long-winner-sigmoid-sum-98765",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "winner-sigmoid-sum",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 178.8774475,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.856,
+        "macroPrecision": 0.8555339822963737,
+        "macroRecall": 0.8538545038566697,
+        "macroF1": 0.8542878589680694,
+        "loss": 0.47258380284549956,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 11,
+      "activeLinks": 284,
+      "trainingSeconds": 176.6852618999999,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.8722979,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951382448,
+    "id": "screen-mixed-mean-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/mean",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenAggregation": "Mean"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 22.5991944,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.623,
+        "macroPrecision": 0.6132600921065855,
+        "macroRecall": 0.6167568300960833,
+        "macroF1": 0.6060766916170455,
+        "loss": 1.1619135980189852,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 80,
+      "activeLinks": 199,
+      "trainingSeconds": 19.8585718,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.6069539,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951389911,
+    "id": "screen-mixed-max-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/max",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenAggregation": "Max"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 28.8093464,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.625,
+        "macroPrecision": 0.6126110362223838,
+        "macroRecall": 0.6162182920413016,
+        "macroF1": 0.6071564557759217,
+        "loss": 1.1728732148171312,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 78,
+      "activeLinks": 214,
+      "trainingSeconds": 26.116448300000016,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.549422,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951506771,
+    "id": "screen-mixed-min-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/min",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenAggregation": "Min"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 19.1331803,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.632,
+        "macroPrecision": 0.6119104580646413,
+        "macroRecall": 0.6232283157898248,
+        "macroF1": 0.6085979241518793,
+        "loss": 1.087178977197165,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 77,
+      "activeLinks": 205,
+      "trainingSeconds": 16.36137040000001,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.3087644,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951516337,
+    "id": "screen-mixed-mixed-45678",
+    "phase": "screen",
+    "family": "formula",
+    "reference_case": "mixed/mixed",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "evolveAggregation": true
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 13.3869617,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.7,
+        "macroPrecision": 0.6974626574409667,
+        "macroRecall": 0.6965875703368123,
+        "macroF1": 0.6954577595879283,
+        "loss": 0.9497878332866512,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 58,
+      "activeLinks": 247,
+      "trainingSeconds": 11.8625265,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.4196302,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951640388,
+    "id": "long-control-no-hidden-98765",
+    "phase": "long",
+    "family": "formula",
+    "reference_case": "control-no-hidden",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 0,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Linear"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 180.7758749,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.877,
+        "macroPrecision": 0.8760100523305304,
+        "macroRecall": 0.8751416778592338,
+        "macroF1": 0.8753699870263473,
+        "loss": 0.4563365884122711,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 430,
+      "trainingSeconds": 177.98935170000027,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.3950699,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951712900,
+    "id": "smoke-fanin-8-98765",
+    "phase": "screen",
+    "family": "fan-in-smoke",
+    "reference_case": "fanin-8-hidden-128",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 14.8532813,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.604,
+        "macroPrecision": 0.602619949535453,
+        "macroRecall": 0.5996456521233442,
+        "macroF1": 0.5968077403789034,
+        "loss": 1.2187873250641474,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 80,
+      "trainingSeconds": 12.168886599999976,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5668819,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951736214,
+    "id": "smoke-fanin-24-98765",
+    "phase": "screen",
+    "family": "fan-in-smoke",
+    "reference_case": "fanin-24-hidden-128",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 17.3253817,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.781,
+        "macroPrecision": 0.777106986574943,
+        "macroRecall": 0.7767855262884719,
+        "macroF1": 0.7756803372853539,
+        "loss": 0.7973359692715476,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 184,
+      "trainingSeconds": 14.652905699999994,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5471834,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951755821,
+    "id": "smoke-fanin-96-98765",
+    "phase": "screen",
+    "family": "fan-in-smoke",
+    "reference_case": "fanin-96-hidden-128",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 1000,
+    "wall": 17.5933763,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.744,
+        "macroPrecision": 0.736431277077491,
+        "macroRecall": 0.7395614186125752,
+        "macroF1": 0.7369597503901373,
+        "loss": 0.8499666340678058,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 11,
+      "activeLinks": 175,
+      "trainingSeconds": 15.427192099999997,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.0441807,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161951778356,
+    "id": "official-50-12345",
+    "phase": "screen",
+    "family": "initial modern",
+    "reference_case": "smoke-run",
+    "config": {
+      "seed": 12345,
+      "resolution": 28,
+      "trainCount": 3000,
+      "validationCount": 500,
+      "population": 64,
+      "batchSize": 500,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 5,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete",
+    "generations": 50,
+    "wall": 2.2237321,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.344,
+        "macroPrecision": 0.3585062719787366,
+        "macroRecall": 0.33781067298714357,
+        "macroF1": 0.3068753349689411,
+        "loss": 2.0593957523433395,
+        "samples": 500
+      },
+      "test": {
+        "accuracy": 0.3239,
+        "macroPrecision": 0.3427035950030167,
+        "macroRecall": 0.31841186715784,
+        "macroF1": 0.2840440940784247,
+        "loss": 2.0739722242524166,
+        "samples": 10000
+      },
+      "activeNeurons": 10,
+      "activeLinks": 75,
+      "trainingSeconds": 1.2978919000000002,
+      "inferenceMsPerImage": 0.00325321
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.89,
+        "macroPrecision": 0.8992983296521452,
+        "macroRecall": 0.8869412995967618,
+        "macroF1": 0.8870312440468299,
+        "loss": 0.47311120911357296,
+        "samples": 500
+      },
+      "test": {
+        "accuracy": 0.8953,
+        "macroPrecision": 0.8992008457298862,
+        "macroRecall": 0.8933397713367153,
+        "macroF1": 0.8939098199935952,
+        "loss": 0.39231390142631306,
+        "samples": 10000
+      },
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 0.8808978,
+      "inferenceMsPerImage": 0.02340963
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+  },
+  {
+    "job_id": 161951816097,
+    "id": "official-1000-98765",
+    "phase": "screen",
+    "family": "initial modern",
+    "reference_case": "long-run",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete",
+    "generations": 1000,
+    "wall": 16.4751953,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.639,
+        "macroPrecision": 0.6243433822231486,
+        "macroRecall": 0.6314726803897731,
+        "macroF1": 0.6237506218142244,
+        "loss": 1.04158567153265,
+        "samples": 1000
+      },
+      "test": {
+        "accuracy": 0.6792,
+        "macroPrecision": 0.6648818789806644,
+        "macroRecall": 0.671437977760404,
+        "macroF1": 0.6653129773182443,
+        "loss": 0.9684039026208133,
+        "samples": 10000
+      },
+      "activeNeurons": 59,
+      "activeLinks": 196,
+      "trainingSeconds": 14.648496100000013,
+      "inferenceMsPerImage": 0.00474983
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": {
+        "accuracy": 0.9189,
+        "macroPrecision": 0.9195120691765064,
+        "macroRecall": 0.9178400571496003,
+        "macroF1": 0.9179795124487308,
+        "loss": 0.32627308484388645,
+        "samples": 10000
+      },
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.7330489,
+      "inferenceMsPerImage": 0.01434065
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+  },
+  {
+    "job_id": 161951820950,
+    "id": "official-5000-45678",
+    "phase": "screen",
+    "family": "initial modern",
+    "reference_case": "run-5000",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 128,
+        "maxLinks": 2048
+      },
+      "mutation": {
+        "weightStep": 0.22,
+        "largeWeightStep": 0.8,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65
+      }
+    },
+    "status": "complete",
+    "generations": 5000,
+    "wall": 156.9987717,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.729,
+        "macroPrecision": 0.7212400479779341,
+        "macroRecall": 0.723845272494887,
+        "macroF1": 0.7209133214689272,
+        "loss": 0.8337974222316638,
+        "samples": 1000
+      },
+      "test": {
+        "accuracy": 0.7216,
+        "macroPrecision": 0.7120013082086272,
+        "macroRecall": 0.7158046362918984,
+        "macroF1": 0.712458200494977,
+        "loss": 0.8655686564112087,
+        "samples": 10000
+      },
+      "activeNeurons": 110,
+      "activeLinks": 299,
+      "trainingSeconds": 153.8429149000001,
+      "inferenceMsPerImage": 0.009022916666666667
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": {
+        "accuracy": 0.92,
+        "macroPrecision": 0.9198436061403209,
+        "macroRecall": 0.9190885876912713,
+        "macroF1": 0.9190651457318892,
+        "loss": 0.3179836339772896,
+        "samples": 10000
+      },
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.8679121,
+      "inferenceMsPerImage": 0.02580475
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6:f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+  },
+  {
+    "job_id": 161952243818,
+    "id": "long-fanin-24-hidden-512-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-24-hidden-512",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 154.0899419,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.859,
+        "macroPrecision": 0.8580151028419027,
+        "macroRecall": 0.8564441956822619,
+        "macroF1": 0.856719492652292,
+        "loss": 0.4552867558487106,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 21,
+      "activeLinks": 268,
+      "trainingSeconds": 151.45690679999967,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.2071816,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161952801564,
+    "id": "long-fanin-8-hidden-16-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-8-hidden-16",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 114.4620461,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.681,
+        "macroPrecision": 0.6732443748599408,
+        "macroRecall": 0.675694799223128,
+        "macroF1": 0.6709482413841437,
+        "loss": 0.975942221605416,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 80,
+      "trainingSeconds": 111.55790679999963,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5618809,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161953043143,
+    "id": "long-fanin-24-hidden-512-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-24-hidden-512",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 109.6147264,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.872,
+        "macroPrecision": 0.8710803680061696,
+        "macroRecall": 0.8709512222691205,
+        "macroF1": 0.870387769439651,
+        "loss": 0.44250400800749784,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 19,
+      "activeLinks": 261,
+      "trainingSeconds": 108.00077389999991,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.3277713,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161953537738,
+    "id": "long-fanin-24-hidden-16-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-24-hidden-16",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 199.9469169,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.866,
+        "macroPrecision": 0.8654442779183429,
+        "macroRecall": 0.8647684874781383,
+        "macroF1": 0.8646473345496435,
+        "loss": 0.4665046176300251,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 22,
+      "activeLinks": 265,
+      "trainingSeconds": 196.949667799999,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.5676064,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161953623931,
+    "id": "long-fanin-96-hidden-16-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-96-hidden-16",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 183.0100338,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.856,
+        "macroPrecision": 0.8555339822963737,
+        "macroRecall": 0.8538545038566697,
+        "macroF1": 0.8542878589680694,
+        "loss": 0.47258380284549956,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 11,
+      "activeLinks": 284,
+      "trainingSeconds": 180.67122189999918,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.8005862,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161953990073,
+    "id": "long-fanin-8-hidden-512-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-8-hidden-512",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 131.3720123,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.749,
+        "macroPrecision": 0.7454092323133872,
+        "macroRecall": 0.7444030765767964,
+        "macroF1": 0.7429909112184607,
+        "loss": 0.7720174914944606,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 14,
+      "activeLinks": 105,
+      "trainingSeconds": 128.43500790000022,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.571271,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161954160721,
+    "id": "long-fanin-24-hidden-16-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-24-hidden-16",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 24
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 156.951838,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.86,
+        "macroPrecision": 0.8580377991144909,
+        "macroRecall": 0.8572945066691278,
+        "macroF1": 0.8572415575187604,
+        "loss": 0.45700353805683885,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 20,
+      "activeLinks": 264,
+      "trainingSeconds": 154.1014552999994,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.2630913,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161954301644,
+    "id": "long-fanin-96-hidden-16-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-96-hidden-16",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 239.7564174,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.867,
+        "macroPrecision": 0.8668580233583759,
+        "macroRecall": 0.8660968880739519,
+        "macroF1": 0.8662613773236366,
+        "loss": 0.42085479308991003,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 13,
+      "activeLinks": 311,
+      "trainingSeconds": 237.13765560000024,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.1624652,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161954932073,
+    "id": "long-fanin-8-hidden-16-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-8-hidden-16",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 16,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 102.9548854,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.749,
+        "macroPrecision": 0.7454092323133872,
+        "macroRecall": 0.7444030765767964,
+        "macroF1": 0.7429909112184607,
+        "loss": 0.7720174914944606,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 14,
+      "activeLinks": 105,
+      "trainingSeconds": 100.37972980000013,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.2589273,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161955459511,
+    "id": "long-fanin-8-hidden-512-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-8-hidden-512",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 8
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 113.0026712,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.681,
+        "macroPrecision": 0.6732443748599408,
+        "macroRecall": 0.675694799223128,
+        "macroF1": 0.6709482413841437,
+        "loss": 0.975942221605416,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 10,
+      "activeLinks": 80,
+      "trainingSeconds": 110.54534749999947,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.0402485,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161955698718,
+    "id": "long-fanin-96-hidden-512-98765",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-96-hidden-512",
+    "config": {
+      "seed": 98765,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 105.901372,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.856,
+        "macroPrecision": 0.8555339822963737,
+        "macroRecall": 0.8538545038566697,
+        "macroF1": 0.8542878589680694,
+        "loss": 0.47258380284549956,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 11,
+      "activeLinks": 284,
+      "trainingSeconds": 104.21337349999995,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.923,
+        "macroPrecision": 0.9235457994321006,
+        "macroRecall": 0.922401646117318,
+        "macroF1": 0.9224780235041665,
+        "loss": 0.2926658625706865,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 1.3684566,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  },
+  {
+    "job_id": 161955592858,
+    "id": "long-fanin-96-hidden-512-45678",
+    "phase": "long",
+    "family": "fan-in",
+    "reference_case": "fanin-96-hidden-512",
+    "config": {
+      "seed": 45678,
+      "resolution": 28,
+      "trainCount": 6000,
+      "validationCount": 1000,
+      "population": 96,
+      "batchSize": 750,
+      "linkPenalty": 0.0001,
+      "baselineHidden": 32,
+      "baselineEpochs": 8,
+      "limits": {
+        "initialFanIn": 8,
+        "maxHidden": 512,
+        "maxLinks": 2048,
+        "maxFanIn": 96
+      },
+      "mutation": {
+        "weightStep": 0.08,
+        "largeWeightStep": 0.28,
+        "weightEditDivisor": 12,
+        "structureRate": 0.65,
+        "hiddenActivation": "Sigmoid"
+      }
+    },
+    "status": "complete-validation-only",
+    "generations": 10000,
+    "wall": 227.2462048,
+    "evolvedGraph": {
+      "validation": {
+        "accuracy": 0.867,
+        "macroPrecision": 0.8668580233583759,
+        "macroRecall": 0.8660968880739519,
+        "macroF1": 0.8662613773236366,
+        "loss": 0.42085479308991003,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 13,
+      "activeLinks": 311,
+      "trainingSeconds": 224.16914210000067,
+      "inferenceMsPerImage": null
+    },
+    "denseBaseline": {
+      "validation": {
+        "accuracy": 0.917,
+        "macroPrecision": 0.9180666973519644,
+        "macroRecall": 0.9168345220600915,
+        "macroF1": 0.9166897224345932,
+        "loss": 0.33231058102314354,
+        "samples": 1000
+      },
+      "test": null,
+      "activeNeurons": 42,
+      "activeLinks": 25408,
+      "trainingSeconds": 2.6324331,
+      "inferenceMsPerImage": null
+    },
+    "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+    "testFingerprint": null
+  }
+]

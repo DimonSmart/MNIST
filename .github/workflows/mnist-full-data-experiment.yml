@@ -1,0 +1,180 @@
+name: MNIST full-data genetic budget
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-data-budget-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-data-budget-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  screen:
+    name: ${{ matrix.label }} seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        include:
+          - {"label":"r14-sigmoid-fan24-b750","seed":98765,"res":14,"batch":750,"activation":"sigmoid","hidden":512,"fanin":24}
+          - {"label":"r14-sigmoid-fan24-b3000","seed":98765,"res":14,"batch":3000,"activation":"sigmoid","hidden":512,"fanin":24}
+          - {"label":"r14-no-hidden-b750","seed":98765,"res":14,"batch":750,"activation":"linear","hidden":0,"fanin":0}
+          - {"label":"r14-sigmoid-fan24-b750","seed":45678,"res":14,"batch":750,"activation":"sigmoid","hidden":512,"fanin":24}
+          - {"label":"r14-sigmoid-fan24-b3000","seed":45678,"res":14,"batch":3000,"activation":"sigmoid","hidden":512,"fanin":24}
+          - {"label":"r14-no-hidden-b750","seed":45678,"res":14,"batch":750,"activation":"linear","hidden":0,"fanin":0}
+          - {"label":"r28-sigmoid-fan24-b750","seed":98765,"res":28,"batch":750,"activation":"sigmoid","hidden":512,"fanin":24}
+          - {"label":"r28-sigmoid-fan24-b3000","seed":98765,"res":28,"batch":3000,"activation":"sigmoid","hidden":512,"fanin":24}
+          - {"label":"r28-no-hidden-b750","seed":98765,"res":28,"batch":750,"activation":"linear","hidden":0,"fanin":0}
+          - {"label":"r28-sigmoid-fan24-b750","seed":45678,"res":28,"batch":750,"activation":"sigmoid","hidden":512,"fanin":24}
+          - {"label":"r28-sigmoid-fan24-b3000","seed":45678,"res":28,"batch":3000,"activation":"sigmoid","hidden":512,"fanin":24}
+          - {"label":"r28-no-hidden-b750","seed":45678,"res":28,"batch":750,"activation":"linear","hidden":0,"fanin":0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Screen 50k training / 10k validation with fixed genetic budget
+        shell: bash
+        env:
+          SEED: ${{ matrix.seed }}
+          RESOLUTION: ${{ matrix.res }}
+          BATCH: ${{ matrix.batch }}
+          ACTIVATION: ${{ matrix.activation }}
+          HIDDEN: ${{ matrix.hidden }}
+          FANIN: ${{ matrix.fanin }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          options=()
+          if [ "$FANIN" -gt 0 ]; then options+=(--max-fan-in "$FANIN"); fi
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- train \
+            --output runs/budget --generations 10000 --hours .75 --workers 0 \
+            --report-every 100 --checkpoint-every 1000 --checkpoint-seconds 120 --validation-only \
+            --seed "$SEED" --resolution "$RESOLUTION" --train-count 50000 --validation-count 10000 \
+            --population 96 --batch-size "$BATCH" --initial-fan-in 8 --max-hidden "$HIDDEN" --max-links 2048 \
+            --weight-step .08 --large-weight-step .28 --weight-edit-divisor 12 --structure-rate .65 \
+            --baseline-hidden 32 --baseline-epochs 8 --link-penalty .0001 --activation "$ACTIVATION" --aggregation sum "${options[@]}" | tee runs/budget-console.log
+      - name: Publish measured summary
+        if: always()
+        shell: bash
+        env:
+          CASE: ${{ matrix.label }}
+          SEED: ${{ matrix.seed }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          p=pathlib.Path('runs/budget/summary.json')
+          if p.exists():
+              print('FINAL_DATA_SUMMARY '+json.dumps(dict(case=os.environ['CASE'],seed=int(os.environ['SEED']),summary=json.loads(p.read_text()))))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-budget-${{ matrix.label }}-${{ matrix.seed }}
+          retention-days: 7
+          path: |
+            runs/budget/result.zip
+            runs/budget/summary.json
+            runs/budget/progress.csv
+            runs/budget-console.log
+  select:
+    needs: screen
+    if: always()
+    runs-on: ubuntu-latest
+    outputs:
+      cases: ${{ steps.pick.outputs.cases }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: data-budget-*
+          path: runs/selection
+      - id: pick
+        name: Select highest paired validation F1 among complete 10k cases
+        shell: bash
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import collections,json,os,pathlib,statistics
+          by=collections.defaultdict(list)
+          for p in pathlib.Path('runs/selection').glob('data-budget-*/**/summary.json'):
+              d=json.loads(p.read_text()); c=d['config']
+              if d['completedGenerations']!=10000 or d['status']!='complete-validation-only': continue
+              artifact=p.relative_to('runs/selection').parts[0]
+              label=artifact.removeprefix('data-budget-').rsplit('-',1)[0]
+              assert c['trainCount']==50000 and c['validationCount']==10000
+              by[label].append(dict(artifact=artifact,seed=c['seed'],f1=d['evolvedGraph']['validation']['macroF1'],links=d['evolvedGraph']['activeLinks']))
+          complete=[(name,rr) for name,rr in by.items() if {r['seed'] for r in rr}=={98765,45678} and len(rr)==2]
+          if not complete: raise RuntimeError('No fully matched 10000-generation pair')
+          name,rr=max(complete,key=lambda x:(statistics.mean(r['f1'] for r in x[1]),-statistics.mean(r['links'] for r in x[1])))
+          print('SELECTED_DATA_BUDGET '+json.dumps(dict(case=name,pair=rr)))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('cases='+json.dumps([r['artifact'] for r in rr],separators=(',',':'))+'\n')
+          PY
+  continue:
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 105
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        artifact: ${{ fromJSON(needs.select.outputs.cases) }}
+    name: Extend ${{ matrix.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: runs/previous
+      - name: Restore selected exact checkpoint, extend to 100k or 90 min
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/long
+          mapfile -t archives < <(find runs/previous -type f -name result.zip)
+          test "${#archives[@]}" -eq 1
+          unzip -q "${archives[0]}" -d runs/long
+          python3 - <<'PY'
+          import json,pathlib
+          s=json.loads(pathlib.Path('runs/long/summary.json').read_text())
+          assert s['completedGenerations']==10000 and s['status']=='complete-validation-only'
+          assert s['config']['trainCount']==50000 and s['config']['validationCount']==10000
+          PY
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/long --generations 100000 --hours 1.5 --workers 0 \
+            --report-every 1000 --checkpoint-every 5000 --checkpoint-seconds 120 --validation-only | tee runs/long-console.log
+      - name: Freeze selected model and score official test exactly once
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=$(python3 -c 'import json;print(json.load(open("runs/long/summary.json"))["completedGenerations"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/long --generations "$target" --workers 0 --download-test | tee -a runs/long-console.log
+      - name: Publish held-out outcome
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('runs/long/summary.json')
+          if p.exists(): print('FINAL_FULL_DATA_LONG '+json.dumps(json.loads(p.read_text())))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-data-long-${{ matrix.artifact }}
+          retention-days: 7
+          path: |
+            runs/long/result.zip
+            runs/long/progress.csv
+            runs/long/summary.json
+            runs/long-console.log

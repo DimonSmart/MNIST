@@ -1,0 +1,107 @@
+name: MNIST original-resolution (28x28) replay
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-resolution28-*'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mnist-resolution28-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      screen: ${{ steps.matrix.outputs.screen }}
+      long: ${{ steps.matrix.outputs.long }}
+      hour: ${{ steps.matrix.outputs.hour }}
+      continue: ${{ steps.matrix.outputs.continue }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Validate manifest and run one-generation 28x28 smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, subprocess, sys
+          sys.path.insert(0, "experiments")
+          import resolution_replay as r
+          cases=r.read_json(r.MANIFEST)
+          assert len(cases)==82 and len({c["id"] for c in cases})==82
+          assert all(c["config"]["resolution"]==28 for c in cases)
+          by_id={c["id"]:c for c in cases}
+          for case in cases:
+              if case.get("source"):
+                  source=by_id[case["source"]]
+                  assert source["generations"]==10000 and source["config"]==case["config"]
+          sample=dict(by_id["long-winner-sigmoid-sum-98765"], generations=1)
+          folder=pathlib.Path("/tmp/mnist-resolution28-preflight")
+          subprocess.run(r.command(sample,folder,0),check=True)
+          s=r.read_json(folder/"summary.json")
+          r.validate_config(s["config"],sample)
+          assert s["completedGenerations"]==1 and s["status"]=="complete-validation-only", s
+          PY
+      - id: matrix
+        name: Publish reproduction matrices
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, pathlib
+          cases=json.loads(pathlib.Path("experiments/resolution-28-manifest.json").read_text())
+          for phase in ("screen","long","hour","continue"):
+              rows=[{"id":c["id"],"source":c.get("source","")} for c in cases if c["phase"]==phase]
+              print(phase+"="+json.dumps(rows,separators=(",",":")))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resolution28-cli
+          retention-days: 7
+          path: src/Mnist.Cli/bin/Release/net10.0/
+  short:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.screen) }}
+    uses: ./.github/workflows/resolution-replay-job.yml
+    with:
+      case: ${{ matrix.case.id }}
+  long:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.long) }}
+    uses: ./.github/workflows/resolution-replay-job.yml
+    with:
+      case: ${{ matrix.case.id }}
+  hour:
+    needs: plan
+    strategy:
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.hour) }}
+    uses: ./.github/workflows/resolution-replay-job.yml
+    with:
+      case: ${{ matrix.case.id }}
+  continuation:
+    needs: [plan, long]
+    if: always() && needs.plan.result == 'success'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        case: ${{ fromJSON(needs.plan.outputs.continue) }}
+    uses: ./.github/workflows/resolution-replay-job.yml
+    with:
+      case: ${{ matrix.case.id }}
+      source: ${{ matrix.case.source }}

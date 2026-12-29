@@ -1,0 +1,24 @@
+START reference seed=98765 through gen=1000
+DONE reference seed=98765 acc=71.60% F1=70.92% nodes=63 links=206 population hidden=0..64, links=80..219, mutated hidden +10632/-10098 links +21273/-16805 evolution=13.9s wall=15.6s
+START fine-step seed=98765 through gen=1000
+DONE fine-step seed=98765 acc=75.00% F1=74.34% nodes=69 links=232 population hidden=0..80, links=80..267, mutated hidden +10499/-10539 links +21303/-17320 evolution=14.5s wall=16.0s
+START few-edits seed=98765 through gen=1000
+DONE few-edits seed=98765 acc=71.40% F1=70.78% nodes=72 links=230 population hidden=0..75, links=80..249, mutated hidden +10533/-10333 links +21193/-16970 evolution=13.5s wall=15.0s
+START slow-structure seed=98765 through gen=1000
+DONE slow-structure seed=98765 acc=60.20% F1=58.72% nodes=24 links=123 population hidden=0..15, links=80..125, mutated hidden +3304/-3316 links +6638/-5643 evolution=10.0s wall=11.4s
+START no-structure seed=98765 through gen=1000
+DONE no-structure seed=98765 acc=39.90% F1=37.08% nodes=10 links=80 population hidden=0..0, links=80..80, mutated hidden +0/-0 links +0/-0 evolution=7.9s wall=9.3s
+START free-links seed=98765 through gen=1000
+DONE free-links seed=98765 acc=70.50% F1=69.69% nodes=59 links=195 population hidden=0..55, links=80..203, mutated hidden +10580/-10382 links +21190/-17268 evolution=13.1s wall=14.4s
+START big-batch seed=98765 through gen=1000
+DONE big-batch seed=98765 acc=68.80% F1=68.03% nodes=66 links=194 population hidden=0..60, links=80..199, mutated hidden +10607/-10191 links +21253/-16902 evolution=29.5s wall=30.9s
+START small-batch seed=98765 through gen=1000
+DONE small-batch seed=98765 acc=68.50% F1=67.40% nodes=57 links=182 population hidden=0..52, links=80..190, mutated hidden +10635/-10434 links +21283/-17297 evolution=6.6s wall=8.1s
+START big-pop seed=98765 through gen=1000
+DONE big-pop seed=98765 acc=71.30% F1=70.25% nodes=57 links=184 population hidden=0..49, links=80..188, mutated hidden +20975/-20337 links +42054/-34669 evolution=23.5s wall=25.1s
+START small-pop seed=98765 through gen=1000
+DONE small-pop seed=98765 acc=62.50% F1=60.69% nodes=50 links=162 population hidden=0..47, links=80..171, mutated hidden +5269/-5340 links +10631/-8373 evolution=7.9s wall=9.3s
+START linear-fine seed=98765 through gen=1000
+DONE linear-fine seed=98765 acc=79.50% F1=78.90% nodes=10 links=206 population hidden=0..0, links=80..208, mutated hidden +0/-0 links +10632/-10760 evolution=10.8s wall=12.3s
+START wide-linear seed=98765 through gen=1000
+DONE wide-linear seed=98765 acc=76.40% F1=76.01% nodes=10 links=341 population hidden=0..0, links=320..344, mutated hidden +0/-0 links +10719/-10679 evolution=15.1s wall=16.6s

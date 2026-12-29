@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mnist.Cli/Mnist.Cli.csproj" />
+    <Project Path="src/Mnist.Core/Mnist.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mnist.Tests/Mnist.Tests.csproj" />
+  </Folder>
+</Solution>

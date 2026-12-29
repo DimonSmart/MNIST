@@ -1,0 +1,5 @@
+# MNIST overnight — 20:50 UTC
+
+Both pure-genetic deskew-HOG 100k continuations completed: seed 45678 validation 97.70% (macro F1 97.69%), 38 active neurons/204 links; seed 98765 validation 95.40% (F1 95.43%), 14 neurons/200 links, unchanged from 10k. Official test is not yet evaluated for these experiments. Two HOG controls and two full-data preprocessing jobs remain.
+
+New user-requested proportional-scale experiment: [workflow 52382859737](https://github.com/DimonSmart/MNIST/actions/runs/52382859737), source commit 4a73f2a01b29050ff8a6316b766b90079cbdd538. 8 matched runs, maxHidden 512→2048 and maxLinks 2048→8192, plus initial fan-in 8→32 and max fan-in 24→96, separate 1/4 complexity penalty and no-hidden control. Existing same-budget 14/28 comparisons remain controls. Actual active sizes, not just limits, determine the interpretation. Best paired validation F1 promotes a 100k or 90-minute exact continuation, followed by official test. [Experiment protocol](https://github.com/DimonSmart/MNIST/blob/4a73f2a01b29050ff8a6316b766b90079cbdd538/docs/evaluations/resolution-scaled28.md).

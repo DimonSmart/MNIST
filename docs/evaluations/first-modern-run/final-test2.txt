@@ -1,0 +1,4 @@
+Test run for <workspace>/repo/tests/Mnist.Tests/bin/Release/net10.0/Mnist.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    16, Skipped:     0, Total:    16, Duration: 305 ms - Mnist.Tests.dll (net10.0)

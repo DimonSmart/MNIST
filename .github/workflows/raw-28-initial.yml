@@ -1,0 +1,116 @@
+name: MNIST raw 28x28 initial three-hour run
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'experiment/mnist-raw28-initial-*'
+permissions:
+  contents: read
+concurrency:
+  group: raw28-initial-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  raw28:
+    name: Raw 28×28, batch ${{ matrix.batch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        batch: [750, 3000]
+    env:
+      BATCH: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: First hour — fresh raw-pixel graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- train \
+            --output runs/raw28 --hours 1 --features raw --resolution 28 \
+            --train-count 50000 --validation-count 10000 --seed 98765 \
+            --population 96 --batch-size "$BATCH" --initial-fan-in 32 \
+            --max-hidden 512 --max-links 8192 --max-fan-in 96 \
+            --activation sigmoid --aggregation sum --weight-step 0.08 --large-weight-step 0.28 \
+            --link-penalty 0.0001 --workers 0 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee runs/raw28-console.log
+      - name: Save hour-one checkpoint
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-b${{ matrix.batch }}-hour-1
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28-console.log
+      - name: Second hour — resume exact state
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 0 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee -a runs/raw28-console.log
+      - name: Save hour-two checkpoint
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-b${{ matrix.batch }}-hour-2
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28-console.log
+      - name: Third hour — resume exact state
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 0 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee -a runs/raw28-console.log
+      - name: Save hour-three checkpoint
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-b${{ matrix.batch }}-hour-3
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28-console.log
+      - name: Evaluate the frozen final champion on official test
+        shell: bash
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --generations "$generation" --workers 0 \
+            --visualize-best --download-test | tee -a runs/raw28-console.log
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- visualize --output runs/raw28 --hide-direct
+      - name: Publish final metrics
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('runs/raw28/summary.json')
+          if p.exists():
+              print('FINAL_RAW28_SUMMARY ' + json.dumps(json.loads(p.read_text())))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-b${{ matrix.batch }}-final
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/best-network.svg
+            runs/raw28/best-network-hidden-paths.svg
+            runs/raw28-console.log

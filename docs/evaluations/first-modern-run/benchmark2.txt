@@ -1,0 +1,4 @@
+repeat 1: 128 genomes × 2000 images; workers=4 CPU=9 seq=65.16ms par=26.49ms speedup=2.46 same_scores=True
+repeat 2: 128 genomes × 2000 images; workers=4 CPU=9 seq=60.17ms par=22.14ms speedup=2.72 same_scores=True
+repeat 3: 128 genomes × 2000 images; workers=4 CPU=9 seq=60.85ms par=19.88ms speedup=3.06 same_scores=True
+median speedup=2.72

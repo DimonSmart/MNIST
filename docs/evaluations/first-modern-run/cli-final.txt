@@ -1,0 +1,46 @@
+seed=12345 resolution=8 train=200 validation=100 pop=12 batch=100 workers=2 CPU=9 start=0 target=3
+External orientation (*): Kaggle CNN example accuracy=99.50 %; P/R/F1=n/a; different test set, non-comparable.
+Training dense baseline on same train/validation split...
+baseline epoch 1 val acc=42.00 % P=35.47 % R=41.67 % F1=31.95 %
+baseline epoch 2 val acc=54.00 % P=60.91 % R=53.74 % F1=52.27 %
+gen 1: train acc=14.00 %; val acc=12.00 % P=5.04 % R=11.91 % F1=5.54 % | baseline val acc=54.00 % P=60.91 % R=53.74 % F1=52.27 % | ref acc=99.50 %* | active 10 nodes/80 links | 0.020s
+checkpoint 1 saved
+gen 2: train acc=12.00 %; val acc=12.00 % P=5.04 % R=11.91 % F1=5.54 % | baseline val acc=54.00 % P=60.91 % R=53.74 % F1=52.27 % | ref acc=99.50 %* | active 10 nodes/80 links | 0.003s
+checkpoint 2 saved
+gen 3: train acc=10.00 %; val acc=8.00 % P=3.18 % R=8.11 % F1=3.81 % | baseline val acc=54.00 % P=60.91 % R=53.74 % F1=52.27 % | ref acc=99.50 %* | active 10 nodes/81 links | 0.003s
+checkpoint 3 saved
+Validation-only run; official test deliberately excluded.
+Status: complete-validation-only; completed generations 3.
+evolved sparse DAG: validation acc=8.00 % P=3.18 % R=8.11 % F1=3.81 %; nodes=10 links=81 train=0.03s
+dense MLP baseline: validation acc=54.00 % P=60.91 % R=53.74 % F1=52.27 %; nodes=42 links=2368 train=0.01s
+Share <workspace>/download-smoke/result.zip.
+seed=12345 resolution=8 train=200 validation=100 pop=12 batch=100 workers=1 CPU=9 start=3 target=5
+External orientation (*): Kaggle CNN example accuracy=99.50 %; P/R/F1=n/a; different test set, non-comparable.
+gen 4: train acc=11.00 %; val acc=8.00 % P=3.18 % R=8.11 % F1=3.81 % | baseline val acc=54.00 % P=60.91 % R=53.74 % F1=52.27 % | ref acc=99.50 %* | active 10 nodes/81 links | 0.017s
+gen 5: train acc=9.00 %; val acc=8.00 % P=3.18 % R=8.11 % F1=3.81 % | baseline val acc=54.00 % P=60.91 % R=53.74 % F1=52.27 % | ref acc=99.50 %* | active 10 nodes/81 links | 0.004s
+Status: complete; completed generations 5.
+evolved sparse DAG: validation acc=8.00 % P=3.18 % R=8.11 % F1=3.81 %; nodes=10 links=81 train=0.05s
+  official test acc=9.57 % P=7.54 % R=9.87 % F1=5.94 %; inference=0.001730 ms/image; n=10000
+  digit 0 n=980 P=0.00 % R=0.00 % F1=0.00 %
+  digit 1 n=1135 P=0.00 % R=0.00 % F1=0.00 %
+  digit 2 n=1032 P=1.72 % R=0.39 % F1=0.63 %
+  digit 3 n=1010 P=18.02 % R=1.98 % F1=3.57 %
+  digit 4 n=982 P=0.00 % R=0.00 % F1=0.00 %
+  digit 5 n=892 P=21.01 % R=16.82 % F1=18.68 %
+  digit 6 n=958 P=11.38 % R=3.86 % F1=5.77 %
+  digit 7 n=1028 P=14.33 % R=16.73 % F1=15.44 %
+  digit 8 n=974 P=8.63 % R=58.73 % F1=15.04 %
+  digit 9 n=1009 P=0.26 % R=0.20 % F1=0.22 %
+dense MLP baseline: validation acc=54.00 % P=60.91 % R=53.74 % F1=52.27 %; nodes=42 links=2368 train=0.01s
+  official test acc=64.17 % P=71.46 % R=63.82 % F1=63.00 %; inference=0.007893 ms/image; n=10000
+  digit 0 n=980 P=92.31 % R=82.04 % F1=86.87 %
+  digit 1 n=1135 P=87.71 % R=91.81 % F1=89.71 %
+  digit 2 n=1032 P=48.48 % R=90.99 % F1=63.25 %
+  digit 3 n=1010 P=90.67 % R=30.79 % F1=45.97 %
+  digit 4 n=982 P=78.97 % R=34.42 % F1=47.94 %
+  digit 5 n=892 P=39.61 % R=71.19 % F1=50.90 %
+  digit 6 n=958 P=52.25 % R=78.81 % F1=62.84 %
+  digit 7 n=1028 P=96.18 % R=53.89 % F1=69.08 %
+  digit 8 n=974 P=62.90 % R=38.30 % F1=47.61 %
+  digit 9 n=1009 P=65.55 % R=66.01 % F1=65.78 %
+Share <workspace>/download-smoke/result.zip.
