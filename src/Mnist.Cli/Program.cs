@@ -24,7 +24,8 @@ internal static class Program
                     visualize --output runs/experiment [--hide-direct]
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
-                       --batch-size 1000 --population 128 --seed 12345 --initial-fan-in 8
+                       --batch-size 1000 --population 128 --elite-fraction 0.10 --seed 12345 --initial-fan-in 8
+                       (elite fraction >0 and <=0.5, at least one mutated child; immigrants remain 5%)
                        --max-hidden 128 --max-links 2048 --link-penalty 0.00001
                        --max-fan-in N (optional per-neuron cap)
                        --baseline-hidden 32 --baseline-epochs 8

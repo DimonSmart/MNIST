@@ -8,16 +8,19 @@ public sealed record ExperimentConfig(
     ulong Seed = 12345, int Resolution = 14, int TrainCount = 10000, int ValidationCount = 2000,
     int Population = 128, int BatchSize = 1000, double LinkPenalty = 0.00001,
     int BaselineHidden = 32, int BaselineEpochs = 8, GraphLimits? Limits = null, MutationSettings? Mutation = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] InputFeatureMode Features = InputFeatureMode.Raw)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] InputFeatureMode Features = InputFeatureMode.Raw,
+    double EliteFraction = 0.10)
 {
     public GraphLimits GraphLimits => Limits ?? new GraphLimits();
     public MutationSettings MutationOptions => Mutation ?? MutationSettings.Default;
+    internal int EliteCount => Math.Max(1, (int)Math.Floor(Population * EliteFraction));
     public void Validate()
     {
         if (Resolution < 1 || Resolution > 28 || TrainCount < 10 || ValidationCount < 10 ||
             TrainCount + (long)ValidationCount > 60000 || Population < 4 || Population > 4096 ||
             BatchSize < 10 || BatchSize > TrainCount || !double.IsFinite(LinkPenalty) || LinkPenalty < 0 ||
-            LinkPenalty > 1 || BaselineHidden < 0 || BaselineHidden > 1024 || BaselineEpochs < 1 || BaselineEpochs > 1000)
+            LinkPenalty > 1 || !double.IsFinite(EliteFraction) || EliteFraction <= 0 || EliteFraction > 0.5 ||
+            EliteCount + Math.Max(1, Population / 20) + 1 >= Population || BaselineHidden < 0 || BaselineHidden > 1024 || BaselineEpochs < 1 || BaselineEpochs > 1000)
             throw new ArgumentException("Invalid experiment configuration.");
         InputFeatures.Validate(Resolution, Features);
         GraphLimits.Validate(Resolution * Resolution);
@@ -184,7 +187,7 @@ public static class Evolution
         // makes interrupted/resumed and scheduling variants identical.
         var random = RandomSource.For(config.Seed, checked(generation * 2 + 2));
         var next = ImmutableArray.CreateBuilder<Genome>(config.Population);
-        int elites = Math.Max(1, config.Population / 10);
+        int elites = config.EliteCount;
         for (int i = 0; i < elites; i++) next.Add(state.Population[rank[i]]);
         if (next.Count < config.Population - 1) next.Add(champion.Genome);
         int immigrants = Math.Max(1, config.Population / 20);

@@ -14,7 +14,7 @@ internal sealed class Options
         if (Command is not ("train" or "resume" or "benchmark" or "visualize" or "help"))
             throw new ArgumentException($"Unknown command: {Command}");
         string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only", "visualize-best"];
-        string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size",
+        string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size", "elite-fraction",
             "initial-fan-in", "max-hidden", "max-links", "max-fan-in", "link-penalty", "baseline-hidden", "baseline-epochs",
             "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features", "neuron-birth"];
         var allowed = new HashSet<string>(Command switch
@@ -89,7 +89,7 @@ internal sealed class Options
                 "hog" => InputFeatureMode.Hog,
                 "deskew-hog" => InputFeatureMode.DeskewHog,
                 _ => throw new ArgumentException("Unknown --features.")
-            });
+            }, EliteFraction: Double("elite-fraction", 0.10));
         config.Validate();
         return config;
     }

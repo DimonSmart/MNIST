@@ -59,6 +59,7 @@ public sealed class EvolutionTests
                 row.AsObject().Remove("wallSeconds");
             }
             oldJson["config"]!.AsObject().Remove("mutation");
+            oldJson["config"]!.AsObject().Remove("eliteFraction");
             oldJson.Remove("lastReport");
             oldJson.Remove("reportEvery");
             oldJson.Remove("runWallSeconds");
@@ -68,6 +69,7 @@ public sealed class EvolutionTests
             Assert.All(oldCheckpoint.Progress, g => Assert.Null(g.Structure));
             Assert.Equal(1, oldCheckpoint.ReportEvery);
             Assert.Equal(MutationSettings.Default, oldCheckpoint.Config.MutationOptions);
+            Assert.Equal(0.10, oldCheckpoint.Config.EliteFraction);
             var advanced = Evolution.Advance(oldCheckpoint, data, 2);
             Assert.NotNull(advanced.Progress[^1].Structure);
             partial = CheckpointStore.Load(filename);
@@ -81,6 +83,62 @@ public sealed class EvolutionTests
             Assert.Throws<InvalidDataException>(() => Evolution.Advance(partial, data with { Fingerprint = "other" }, 1));
         }
         finally { Directory.Delete(directory, recursive: true); }
+    }
+
+    [Theory]
+    [InlineData(0.05, 2)]
+    [InlineData(0.10, 4)]
+    [InlineData(0.20, 8)]
+    public void EliteFractionPreservesRankedParentsAndContinuesDeterministically(double fraction, int count)
+    {
+        var config = Config with { Population = 40, EliteFraction = fraction };
+        var data = Synthetic();
+        var initial = Evolution.Initialize(config, data.Fingerprint);
+        var batch = Evolution.Batch(data.Train, config.BatchSize, config.Seed, 1);
+        var rank = Evolution.Rank(Evolution.EvaluatePopulation(initial.Population, batch, 1), config.LinkPenalty);
+        var next = Evolution.Advance(initial, data, 1);
+        for (int i = 0; i < count; i++)
+            Assert.Same(initial.Population[rank[i]], next.Population[i]);
+        Assert.Same(next.Champion!.Genome, next.Population[count]);
+        Assert.Equal(40 - count - 1 - 2, next.Latest!.Structure!.Mutations.MutatedChildren);
+        Assert.Equal(40, next.Population.Length);
+
+        string json = JsonSerializer.Serialize(next, CheckpointStore.Json);
+        var resumed = JsonSerializer.Deserialize<Checkpoint>(json, CheckpointStore.Json)!;
+        resumed.Validate();
+        Assert.Equal(fraction, resumed.Config.EliteFraction);
+        var uninterrupted = Evolution.Advance(next, data, 1);
+        resumed = Evolution.Advance(resumed, data, 4);
+        Assert.Equal(JsonSerializer.Serialize(uninterrupted.Population, CheckpointStore.Json),
+            JsonSerializer.Serialize(resumed.Population, CheckpointStore.Json));
+        Assert.Equal(JsonSerializer.Serialize(uninterrupted.Champion, CheckpointStore.Json),
+            JsonSerializer.Serialize(resumed.Champion, CheckpointStore.Json));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-0.1)]
+    [InlineData(0.51)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void InvalidEliteFractionIsRejected(double fraction)
+        => Assert.Throws<ArgumentException>(() => (Config with { EliteFraction = fraction }).Validate());
+
+    [Fact]
+    public void LegacyDefaultEliteFractionMakesIdenticalNextGeneration()
+    {
+        var data = Synthetic();
+        var config = Config with { Population = 96 };
+        var state = Evolution.Advance(Evolution.Initialize(config, data.Fingerprint), data, 1);
+        var json = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(state, CheckpointStore.Json))!.AsObject();
+        json["config"]!.AsObject().Remove("eliteFraction");
+        var legacy = JsonSerializer.Deserialize<Checkpoint>(json.ToJsonString(), CheckpointStore.Json)!;
+        legacy.Validate();
+        Assert.Equal(0.10, legacy.Config.EliteFraction);
+        Assert.Equal(96 - 9 - 1 - 4, state.Latest!.Structure!.Mutations.MutatedChildren);
+        Assert.Equal(JsonSerializer.Serialize(Evolution.Advance(state, data, 1).Population, CheckpointStore.Json),
+            JsonSerializer.Serialize(Evolution.Advance(legacy, data, 4).Population, CheckpointStore.Json));
+        Assert.Throws<ArgumentException>(() => (Config with { Population = 4, EliteFraction = 0.5 }).Validate());
     }
 
     [Fact]
