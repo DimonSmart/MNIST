@@ -24,8 +24,8 @@ public sealed class NeuronBirthTests
             var added = child.Nodes[0];
             Assert.Equal(Activation.Sigmoid, added.Activation);
             Assert.InRange(added.Inputs.Length, 2, 8);
-            var target = Assert.Single(child.Nodes.Skip(1).Where(n => n.Inputs.Any(l => l.Source == added.Id)));
-            Assert.InRange(Math.Abs(Assert.Single(target.Inputs.Where(l => l.Source == added.Id)).Weight), 0, 0.02f);
+            var target = Assert.Single(child.Nodes.Skip(1), n => n.Inputs.Any(l => l.Source == added.Id));
+            Assert.InRange(Math.Abs(Assert.Single(target.Inputs, l => l.Source == added.Id).Weight), 0, 0.02f);
             foreach (var original in genome.Nodes)
             {
                 var actual = child.Nodes.Single(n => n.Id == original.Id);
