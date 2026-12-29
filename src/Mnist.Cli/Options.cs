@@ -11,20 +11,25 @@ internal sealed class Options
     {
         Command = args.Length == 0 ? "help" : args[0];
         if (Command is "-h" or "--help") Command = "help";
-        if (Command is not ("train" or "resume" or "benchmark" or "help"))
+        if (Command is not ("train" or "resume" or "benchmark" or "visualize" or "help"))
             throw new ArgumentException($"Unknown command: {Command}");
-        string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only"];
+        string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only", "visualize-best"];
         string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size",
             "initial-fan-in", "max-hidden", "max-links", "max-fan-in", "link-penalty", "baseline-hidden", "baseline-epochs",
-            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation"];
-        var allowed = new HashSet<string>(Command == "resume" ? common : common.Concat(defining));
+            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features"];
+        var allowed = new HashSet<string>(Command switch
+        {
+            "visualize" => ["output"],
+            "resume" => common,
+            _ => common.Concat(defining)
+        });
         for (int i = 1; i < args.Length; i++)
         {
             if (!args[i].StartsWith("--", StringComparison.Ordinal)) throw new ArgumentException($"Expected option, got {args[i]}.");
             string name = args[i][2..];
             if (!allowed.Contains(name) || _values.ContainsKey(name))
                 throw new ArgumentException($"Unknown, duplicate or immutable option --{name}.");
-            if (name is "download-test" or "validation-only") { _values.Add(name, "true"); continue; }
+            if (name is "download-test" or "validation-only" or "visualize-best") { _values.Add(name, "true"); continue; }
             if (++i == args.Length || args[i].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException($"Missing value for --{name}.");
             _values.Add(name, args[i]);
@@ -70,7 +75,16 @@ internal sealed class Options
             Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048), Flag("max-fan-in") ? Int("max-fan-in", 0) : null),
             Mutation: new MutationSettings((float)Double("weight-step", 0.22), (float)Double("large-weight-step", 0.8),
                 Int("weight-edit-divisor", 12), (float)Double("structure-rate", 0.65), fixedActivation, activation == "extended",
-                fixedAggregation, aggregation == "mixed"));
+                fixedAggregation, aggregation == "mixed"),
+            Features: String("features", "raw").ToLowerInvariant() switch
+            {
+                "raw" => InputFeatureMode.Raw,
+                "center" => InputFeatureMode.Center,
+                "deskew" => InputFeatureMode.Deskew,
+                "hog" => InputFeatureMode.Hog,
+                "deskew-hog" => InputFeatureMode.DeskewHog,
+                _ => throw new ArgumentException("Unknown --features.")
+            });
         config.Validate();
         return config;
     }

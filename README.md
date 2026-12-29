@@ -41,6 +41,37 @@ Send **`runs/first/result.zip`** for analysis, even during a long run after a ch
 - `progress.csv`: trajectory including macro P/R/F1, size, baseline and time.
 - `summary.json`: machine-readable config, data hashes, runtime and quality/complexity/timing; official test metrics and per-class data only when verified.
 
+### Watch the best network while training
+
+The run maintains a live `best.json`: the first improvement starts a 60-second
+window, subsequent improvements replace the pending candidate, and the latest
+best is atomically saved when the window expires at a generation boundary.
+Unchanged or worse models do not rewrite it. Completion, Ctrl+C and a time
+limit flush immediately. The selected model follows the existing validation
+loss + link penalty; official test data does not affect the selection.
+
+Add `--visualize-best` to `train` or `resume` to also refresh
+`best-network.svg` alongside every saved live champion. It is a standalone
+SVG, with used inputs on the left, reachable hidden neurons in the middle and
+digit outputs on the right. Positive weights are blue, negative weights are
+red/dashed, line width encodes magnitude, and exact values are available on
+hover. The input labels distinguish pixel positions and HOG cell/orientation.
+The layout columns are only for display, not network layers. See the [real 16-neuron example](docs/evaluations/best-network-visualization.md).
+
+```bash
+dotnet run -c Release --project src/Mnist.Cli -- train --output runs/hog-visual --features deskew-hog --resolution 14 --hours 1 --workers 0 --visualize-best --validation-only
+dotnet run -c Release --project src/Mnist.Cli -- visualize --output runs/hog-visual
+```
+
+The second command reads the last saved `best.json` and creates
+`best-network-view.svg` without loading MNIST or stopping the trainer. The
+separate name avoids overwriting the continuously refreshed SVG. On resume,
+the best model on disk is never downgraded by an older checkpoint. The live
+snapshot can therefore be ahead of or briefly behind the checkpoint; the
+archive's `best.json` always matches the archive's checkpoint. At graceful
+exit with `--visualize-best`, the result archive also includes the matching
+`best-network.svg`.
+
 The ZIP and checkpoint are atomically replaced in the output directory. In case of power loss, the most recent complete checkpoint is authoritative. A lock prevents two processes from modifying the same run. Baseline training is done once; if interrupted before its initial checkpoint, resume repeats it deterministically. No external service or cloud is necessary for inference and training.
 
 ### Experiment controls

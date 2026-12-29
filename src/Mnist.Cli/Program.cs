@@ -21,6 +21,7 @@ internal static class Program
                     MNIST sparse graph evolution (.NET 10).
                     train --output runs/experiment --generations 1000 --workers 0 --download-test
                     resume --output runs/experiment --generations 2000 --workers 0 --download-test
+                    visualize --output runs/experiment
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
                        --batch-size 1000 --population 128 --seed 12345 --initial-fan-in 8
@@ -30,12 +31,15 @@ internal static class Program
                        --weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65
                        --activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid
                        --aggregation sum|mean|max|min|mixed
+                       --features raw|center|deskew|hog|deskew-hog (HOG requires resolution 14)
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only
                        --hours 24 (stop at generation boundary) --report-every 1000
+                       --visualize-best (save a refreshed best-network.svg with best.json)
                     """);
                 return 0;
             }
+            if (options.Command == "visualize") return Visualize(options);
             if (options.Command == "benchmark") return Benchmark(options, cancel.Token);
             return await Run(options, cancel.Token);
         }
@@ -43,11 +47,23 @@ internal static class Program
         catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
     }
 
+    private static int Visualize(Options options)
+    {
+        string directory = Path.GetFullPath(options.String("output", "runs/experiment"));
+        Champion best = BestSnapshotWriter.Read(Path.Combine(directory, "best.json"));
+        // Reading the small summary avoids loading the entire saved population.
+        var features = Results.ReadFeatures(directory);
+        string file = Path.Combine(directory, "best-network-view.svg");
+        CheckpointStore.WriteText(file, NetworkGraph.RenderSvg(best, features));
+        Console.WriteLine($"Generation {best.Generation}: {Results.MetricsLine(best.Validation)}; graph {file}");
+        return 0;
+    }
+
     private static int Benchmark(Options options, CancellationToken token)
     {
         ExperimentConfig config = options.Config();
         MnistDataset dataset = MnistDataset.Load(options.String("data-dir", "legacy/Mnist"), "train");
-        DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed);
+        DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed, config.Features);
         var population = Evolution.Initialize(config, data.Fingerprint).Population;
         Sample[] samples = Evolution.Batch(data.Train, config.BatchSize, config.Seed, 0);
         // Warm both execution modes before taking two matched measurements.
@@ -86,7 +102,7 @@ internal static class Program
         using var runLock = new FileStream(Path.Combine(directory, ".lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         string file = Path.Combine(directory, "checkpoint.json");
         bool resume = options.Command == "resume";
-        if (!resume && !File.Exists(file) && new[] { "best.json", "baseline.json", "progress.csv", "summary.json", "result.zip" }
+        if (!resume && !File.Exists(file) && new[] { "best.json", "baseline.json", "progress.csv", "summary.json", "result.zip", "best-network.svg" }
             .Any(name => File.Exists(Path.Combine(directory, name))))
             throw new IOException("Output contains experiment files but no checkpoint. Use another output directory.");
         if (resume != File.Exists(file))
@@ -105,7 +121,7 @@ internal static class Program
         if (target < 1 || target > maxGenerations || target < (state?.NextGeneration ?? 0))
             throw new ArgumentException("--generations is the absolute target; it cannot be below the saved generation.");
         MnistDataset dataset = MnistDataset.Load(options.String("data-dir", "legacy/Mnist"), "train");
-        DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed);
+        DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed, config.Features);
         if (state != null && state.TrainFingerprint != data.Fingerprint)
             throw new InvalidDataException("Training data fingerprint differs; use the original dataset.");
         state ??= Evolution.Initialize(config, data.Fingerprint);
@@ -113,6 +129,9 @@ internal static class Program
         if (reportEvery < 1 || reportEvery > maxGenerations)
             throw new ArgumentException("--report-every must be positive.");
         state = state with { ReportEvery = reportEvery };
+        bool visualize = options.Flag("visualize-best");
+        var best = new BestSnapshotWriter(directory, config, visualize);
+        best.Observe(state.Champion);
         Results.Save(directory, state, workers);
         Console.WriteLine($"seed={config.Seed} resolution={config.Resolution} train={data.Train.Length} validation={data.Validation.Length} pop={config.Population} batch={config.BatchSize} workers={workers} CPU={Environment.ProcessorCount} start={state.NextGeneration} target={target}");
         Console.WriteLine($"External orientation (*): {Results.Reference.Name} accuracy={Results.Reference.Accuracy:P2}; P/R/F1=n/a; different test set, non-comparable.");
@@ -136,6 +155,7 @@ internal static class Program
                 // Commit only a fully completed generation. Cancellation inside Advance
                 // leaves the previous immutable state intact.
                 state = Evolution.Advance(state, data, workers, token).StampWall(priorWall + runTime.Elapsed.TotalSeconds);
+                best.Observe(state.Champion);
                 GenerationReport g = state.Latest!;
                 if (g.Generation == 1 || g.Generation % state.ReportEvery == 0 || g.Generation == target)
                     Console.WriteLine($"gen {g.Generation}: train acc={g.BestTraining.Accuracy:P2}; val {Results.MetricsLine(g.ChampionValidation)} | baseline val {Results.MetricsLine(state.Baseline!.Validation)} | ref acc={Results.Reference.Accuracy:P2}* | active {g.ActiveNeurons} nodes/{g.ActiveLinks} links | pop hidden {g.Structure!.Hidden.Min}..{g.Structure.Hidden.Max}, links {g.Structure.AllocatedLinks.Min}..{g.Structure.AllocatedLinks.Max} | {g.Seconds:F3}s");
@@ -147,9 +167,10 @@ internal static class Program
                 }
             }
             state = state with { RunWallSeconds = priorWall + runTime.Elapsed.TotalSeconds };
+            best.Flush();
             if (state.NextGeneration < target)
             {
-                Results.Save(directory, state, workers, "paused-time-limit");
+                Results.Save(directory, state, workers, "paused-time-limit", visualize: visualize);
                 Console.WriteLine("Time budget ended. Last complete generation saved; resume or finish with that generation as target.");
                 return 0;
             }
@@ -159,23 +180,28 @@ internal static class Program
             if (options.Flag("download-test")) await OfficialTest.Download(testDir, token);
             Sample[]? test = null;
             string? fingerprint = null;
+            double? inputPipelineMs = null;
             if (!options.Flag("validation-only") && OfficialTest.IsVerified(testDir))
             {
                 var testData = MnistDataset.Load(testDir, "t10k");
                 if (testData.Count != 10000 || testData.Rows != 28 || testData.Columns != 28)
                     throw new InvalidDataException("Unexpected official MNIST test dimensions.");
-                test = testData.All(config.Resolution);
+                var inputTimer = Stopwatch.StartNew();
+                test = testData.All(config.Resolution, config.Features);
+                inputPipelineMs = inputTimer.Elapsed.TotalMilliseconds / test.Length;
+                Console.WriteLine($"Input pipeline: {config.Features}, {inputPipelineMs:F6} ms/image (normalization, feature computation and allocation).");
                 fingerprint = testData.Fingerprint;
             }
             else Console.WriteLine(options.Flag("validation-only") ? "Validation-only run; official test deliberately excluded." : "Official test not present/verified. Only validation is reported; use --download-test to obtain verified data.");
-            Results.Save(directory, state, workers, test == null ? "complete-validation-only" : "complete", test, fingerprint, token);
+            Results.Save(directory, state, workers, test == null ? "complete-validation-only" : "complete", test, fingerprint, token, inputPipelineMs, visualize);
             Console.WriteLine($"Share {Path.Combine(directory, "result.zip")}.");
             return 0;
         }
         catch (OperationCanceledException)
         {
             state = state with { RunWallSeconds = Math.Max(state.RunWallSeconds, priorWall + runTime.Elapsed.TotalSeconds) };
-            Results.Save(directory, state, workers, "paused");
+            best.Flush();
+            Results.Save(directory, state, workers, "paused", visualize: visualize);
             Console.WriteLine("Saved the last complete generation; use resume to continue.");
             return 130;
         }

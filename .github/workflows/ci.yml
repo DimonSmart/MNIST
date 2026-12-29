@@ -17,8 +17,9 @@ jobs:
       - run: dotnet build Mnist.slnx -c Release
       - run: dotnet test Mnist.slnx -c Release --no-build
       - name: Real dataset CLI smoke and resume
-        run: dotnet run --project src/Mnist.Cli -c Release --no-build -- train --output runs/ci --generations 3 --train-count 200 --validation-count 100 --batch-size 100 --population 12 --resolution 8 --baseline-epochs 2 --workers 2 --checkpoint-every 1
-      - run: dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/ci --generations 5 --workers 1
+        run: dotnet run --project src/Mnist.Cli -c Release --no-build -- train --output runs/ci --generations 3 --train-count 200 --validation-count 100 --batch-size 100 --population 12 --resolution 8 --baseline-epochs 2 --workers 2 --checkpoint-every 1 --visualize-best
+      - run: dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/ci --generations 5 --workers 1 --visualize-best
+      - run: dotnet run --project src/Mnist.Cli -c Release --no-build -- visualize --output runs/ci
       - uses: actions/upload-artifact@v4
         with:
           name: experiment-${{ matrix.os }}

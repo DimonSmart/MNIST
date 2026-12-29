@@ -81,12 +81,14 @@ public sealed class MnistDataset
         return new MnistDataset(pixels, classIds, rows, cols, Hash(imageFile) + ":" + Hash(labelFile));
     }
 
-    public Sample Get(int index, int resolution)
+    public Sample Get(int index, int resolution, InputFeatureMode features = InputFeatureMode.Raw)
     {
         if (index < 0 || index >= Count || resolution < 1 || resolution > Math.Min(Rows, Columns))
             throw new ArgumentOutOfRangeException(nameof(index));
         var result = new float[resolution * resolution];
         int offset = index * Rows * Columns;
+        if (features != InputFeatureMode.Raw)
+            return new Sample(InputFeatures.Extract(_pixels.AsSpan(offset, Rows * Columns), Rows, Columns, resolution, features), _labels[index]);
         // Exact row-major indexing and deterministic box-average downsampling.
         for (int y = 0; y < resolution; y++)
             for (int x = 0; x < resolution; x++)
@@ -103,7 +105,7 @@ public sealed class MnistDataset
         return new Sample(result, _labels[index]);
     }
 
-    public DataSplit Split(int trainCount, int validationCount, int resolution, ulong seed)
+    public DataSplit Split(int trainCount, int validationCount, int resolution, ulong seed, InputFeatureMode features = InputFeatureMode.Raw)
     {
         if (trainCount < Genome.Classes || validationCount < Genome.Classes || trainCount + (long)validationCount > Count)
             throw new ArgumentException("Train and validation require disjoint examples of every class.");
@@ -126,8 +128,9 @@ public sealed class MnistDataset
         }
         int[] trainIds = train.ToArray(), validationIds = validation.ToArray();
         random.Shuffle(trainIds.AsSpan()); random.Shuffle(validationIds.AsSpan());
-        return new DataSplit(trainIds.Select(i => Get(i, resolution)).ToArray(),
-            validationIds.Select(i => Get(i, resolution)).ToArray(), Fingerprint);
+        return new DataSplit(trainIds.Select(i => Get(i, resolution, features)).ToArray(),
+            validationIds.Select(i => Get(i, resolution, features)).ToArray(),
+            features == InputFeatureMode.Raw ? Fingerprint : Fingerprint + ":features-v1:" + features);
     }
 
     // At least one of every class, then proportional allocation with largest remainders.
@@ -154,5 +157,6 @@ public sealed class MnistDataset
         return result;
     }
 
-    public Sample[] All(int resolution) => Enumerable.Range(0, Count).Select(i => Get(i, resolution)).ToArray();
+    public Sample[] All(int resolution, InputFeatureMode features = InputFeatureMode.Raw) =>
+        Enumerable.Range(0, Count).Select(i => Get(i, resolution, features)).ToArray();
 }

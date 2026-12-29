@@ -32,3 +32,4 @@ opened.
 | IDD-0001 | spec | Evolved sparse graph classifier | Primary research purpose, topology and correctness |
 | IDD-0002 | spec | Reproducible evaluation | MNIST benchmark, comparison, complexity and parallel correctness |
 | IDD-0003 | spike | Topology and learning research | Unresolved experimental choices and comparative evaluation |
+| IDD-0004 | spec | Best network visualization | Live coalesced champion export and readable graph |
