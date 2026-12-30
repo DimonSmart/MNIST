@@ -1,0 +1,79 @@
+name: MNIST raw28 translated training continuation
+on:
+  push:
+    branches:
+      - 'experiment/raw28-shift-continuation-20261230'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: raw28-shift-continuation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  select:
+    name: Select translation radius by paired clean validation accuracy only
+    runs-on: ubuntu-latest
+    outputs:
+      radius: ${{ steps.choose.outputs.radius }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52801277998
+          pattern: raw28-shift-r*-s*-h1
+          path: restore
+      - id: choose
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, statistics
+          results = {}
+          for radius in (1, 2):
+              summaries = []
+              for seed in (45678, 98765):
+                  folder = pathlib.Path('restore') / f'raw28-shift-r{radius}-s{seed}-h1'
+                  paths = list(folder.rglob('summary.json'))
+                  assert len(paths) == 1, (folder, paths)
+                  assert len(list(folder.rglob('result.zip'))) == 1
+                  s = json.loads(paths[0].read_text())
+                  c = s['config']
+                  assert c['trainingShiftPixels'] == radius and c['seed'] == seed
+                  assert s['status'] == 'paused-time-limit' and 3590 <= s['runWallSeconds'] <= 3660
+                  assert s['evolvedGraph']['test'] is None
+                  summaries.append(s)
+              results[radius] = (statistics.mean(s['evolvedGraph']['validation']['accuracy'] for s in summaries),
+                  statistics.mean(s['evolvedGraph']['validation']['loss'] for s in summaries))
+          radius = min(results, key=lambda r: (-results[r][0], results[r][1], r))
+          print('PAIRED_CLEAN_VALIDATION ' + json.dumps(results))
+          print('SELECTED_SHIFT_RADIUS ' + str(radius))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f'radius={radius}\n')
+          PY
+  hour2:
+    name: Hour 2 seed ${{ matrix.seed }}
+    needs: select
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-shift-continuation-stage.yml
+    with:
+      source_run: 52801277998
+      seed: ${{ matrix.seed }}
+      radius: ${{ fromJSON(needs.select.outputs.radius) }}
+      hour: 2
+  hour3:
+    name: Hour 3 seed ${{ matrix.seed }}
+    needs: [select, hour2]
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-shift-continuation-stage.yml
+    with:
+      source_run: ${{ fromJSON(github.run_id) }}
+      seed: ${{ matrix.seed }}
+      radius: ${{ fromJSON(needs.select.outputs.radius) }}
+      hour: 3

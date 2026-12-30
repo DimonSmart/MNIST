@@ -1,0 +1,123 @@
+name: MNIST raw28 translated training continuation stage
+on:
+  workflow_call:
+    inputs:
+      seed:
+        required: true
+        type: number
+      radius:
+        required: true
+        type: number
+      hour:
+        required: true
+        type: number
+      source_run:
+        required: true
+        type: number
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evolve:
+    name: Translation radius ${{ inputs.radius }}px hour ${{ inputs.hour }} seed ${{ inputs.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SEED: ${{ inputs.seed }}
+      HOUR: ${{ inputs.hour }}
+      RADIUS: ${{ inputs.radius }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - id: previous
+        shell: bash
+        run: echo "hour=$((HOUR - 1))" >> "$GITHUB_OUTPUT"
+      - name: Restore exact previous checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.source_run }}
+          name: raw28-shift-r${{ inputs.radius }}-s${{ inputs.seed }}-h${{ steps.previous.outputs.hour }}
+          path: restore
+      - name: Run one additional hour without changing parameters
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          mapfile -t bundles < <(find restore -type f -name result.zip)
+          test "${#bundles[@]}" = 1
+          unzip -q "${bundles[0]}" -d runs/raw28
+          cp runs/raw28/summary.json runs/previous-summary.json
+          test -s runs/raw28/checkpoint.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee runs/console.log
+      - name: Validate continuity and publish hourly metrics
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path('runs/raw28/summary.json')
+          s = json.loads(p.read_text())
+          old = json.loads(pathlib.Path('runs/previous-summary.json').read_text())
+          hour, seed, radius = int(os.environ['HOUR']), int(os.environ['SEED']), int(os.environ['RADIUS'])
+          assert s['config'] == old['config']
+          assert s['config']['seed'] == seed and s['config']['trainingShiftPixels'] == radius
+          assert s['trainFingerprint'] == old['trainFingerprint']
+          assert s['completedGenerations'] > old['completedGenerations']
+          assert s['status'] == 'paused-time-limit' and s['evolvedGraph']['test'] is None
+          assert 3590 <= s['runWallSeconds'] - old['runWallSeconds'] <= 3660
+          assert 3590 * hour <= s['runWallSeconds'] <= 3660 * hour
+          print('HOUR_RAW28_SHIFT_SUMMARY ' + json.dumps(s))
+          PY
+      - name: Save hour checkpoint and metrics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-shift-r${{ inputs.radius }}-s${{ inputs.seed }}-h${{ inputs.hour }}
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/best-network.svg
+            runs/console.log
+      - name: Evaluate final frozen champion on clean and translated official test
+        if: inputs.hour == 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --generations "$generation" --workers 4 \
+            --visualize-best --download-test | tee -a runs/console.log
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- shift-test --output runs/raw28 | tee -a runs/console.log
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- visualize --output runs/raw28 --hide-direct
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('runs/raw28')
+          s=json.loads((p/'summary.json').read_text())
+          t=json.loads((p/'shift-test.json').read_text())
+          assert len(t['shifts']) == 13 and all(r['metrics']['samples'] == 10000 for r in t['shifts'])
+          assert t['checkpointGeneration'] == s['completedGenerations']
+          assert t['shifts'][0]['metrics']['correct'] == s['evolvedGraph']['test']['correct']
+          print('FINAL_RAW28_SHIFT_SUMMARY ' + json.dumps(s))
+          print('FINAL_RAW28_SHIFT_PROFILE ' + json.dumps(t))
+          PY
+      - if: inputs.hour == 3
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw28-shift-r${{ inputs.radius }}-s${{ inputs.seed }}-final-h3
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/shift-test.json
+            runs/raw28/best-network.svg
+            runs/raw28/best-network-hidden-paths.svg
+            runs/console.log
