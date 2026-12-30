@@ -5,6 +5,7 @@ on:
       - 'experiment/raw28-locality-20261230'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: raw28-locality-${{ github.ref }}
   cancel-in-progress: false

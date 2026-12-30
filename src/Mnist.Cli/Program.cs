@@ -65,6 +65,9 @@ internal static class Program
         return 0;
     }
 
+    private sealed record ShiftResult(int Dx, int Dy, Metrics Metrics);
+    private sealed record RobustnessReport(int ChampionGeneration, string TestFingerprint, List<ShiftResult> Reports);
+
     private static async Task<int> Robustness(Options options, CancellationToken token)
     {
         string directory = Path.GetFullPath(options.String("output", "runs/experiment"));
@@ -80,19 +83,18 @@ internal static class Program
             throw new InvalidDataException("Unexpected official MNIST test dimensions.");
         Sample[] samples = dataset.All(28, InputFeatureMode.Raw);
         var model = new GraphEvaluator(best.Genome);
-        var reports = new List<object>();
+        var reports = new List<ShiftResult>();
         foreach ((int dx, int dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1),
             (2, 0), (-2, 0), (0, 2), (0, -2), (3, 0), (-3, 0), (0, 3), (0, -3) })
         {
             token.ThrowIfCancellationRequested();
             Sample[] shifted = dx == 0 && dy == 0 ? samples : samples.Select(s => PixelTranslation.Shift(s, 28, dx, dy)).ToArray();
             Metrics metrics = Scoring.Measure(model, shifted, token);
-            reports.Add(new { dx, dy, metrics });
+            reports.Add(new ShiftResult(dx, dy, metrics));
             Console.WriteLine($"shift dx={dx} dy={dy}: {Results.MetricsLine(metrics)}");
         }
-        CheckpointStore.WriteText(Path.Combine(directory, "robustness.json"),
-            System.Text.Json.JsonSerializer.Serialize(new { championGeneration = best.Generation,
-                testFingerprint = dataset.Fingerprint, reports }, CheckpointStore.Json));
+        CheckpointStore.WriteJson(Path.Combine(directory, "robustness.json"),
+            new RobustnessReport(best.Generation, dataset.Fingerprint, reports));
         return 0;
     }
 

@@ -14,8 +14,13 @@ on:
       previous_hour:
         required: true
         type: number
+      previous_run:
+        required: false
+        type: number
+        default: 0
 permissions:
   contents: read
+  actions: read
 jobs:
   evolve:
     runs-on: ubuntu-latest
@@ -35,6 +40,8 @@ jobs:
         with:
           name: raw28-locality-r${{ inputs.radius }}-s${{ inputs.seed }}-h${{ inputs.previous_hour }}
           path: restore
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.previous_run || github.run_id }}
       - name: Continue the exact validation-selected population for one hour
         shell: bash
         run: |

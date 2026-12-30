@@ -1,0 +1,141 @@
+name: MNIST raw28 locality recovery and continuation
+on:
+  push:
+    branches:
+      - 'experiment/raw28-locality-recovery-20261230'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: raw28-locality-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  select:
+    name: Select locality using eight validation-only checkpoints from original run
+    runs-on: ubuntu-latest
+    outputs:
+      radius: ${{ steps.rank.outputs.radius }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw28-locality-r*-s*-h1
+          path: candidates
+          github-token: ${{ github.token }}
+          run-id: 52801423362
+      - id: rank
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, statistics
+          by_radius = {}
+          for p in pathlib.Path('candidates').rglob('summary.json'):
+              s=json.loads(p.read_text())
+              c=s['config']
+              r=c['mutation'].get('localRadius',0)
+              assert s['evolvedGraph']['test'] is None, p
+              v=s['evolvedGraph']['validation']
+              by_radius.setdefault(r, {})[c['seed']] = (v['accuracy'],v['loss'])
+          assert set(by_radius) == {0, 1, 2, 4}
+          candidates=[]
+          for r, group in by_radius.items():
+              assert set(group)=={45678,98765}
+              acc=statistics.mean(v[0] for v in group.values())
+              loss=statistics.mean(v[1] for v in group.values())
+              candidates.append((r,acc,loss))
+          ordered=sorted(candidates,key=lambda row:(-row[1],row[2],row[0]))
+          win=ordered[0][0]
+          print('LOCALITY_SELECTION '+json.dumps({'ranking':ordered,'winnerRadius':win,'criterion':'Mean paired validation accuracy; ties loss then radius'}))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write(f'radius={win}\n')
+          with open('locality-selection.json','w') as f: json.dump({'ranking':ordered,'winnerRadius':win},f,indent=2)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-validation-selection
+          path: locality-selection.json
+  evaluate-hour1:
+    name: Frozen hour1 radius ${{ matrix.radius }} seed ${{ matrix.seed }}
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        radius: [0, 1, 2, 4]
+        seed: [45678, 98765]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw28-locality-r${{ matrix.radius }}-s${{ matrix.seed }}-h1
+          path: restore
+          github-token: ${{ github.token }}
+          run-id: 52801423362
+      - name: Evaluate exact frozen checkpoint without further training
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          unzip -q restore/result.zip -d runs/raw28
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --generations "$generation" --workers 4 --visualize-best --download-test
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- robustness --output runs/raw28
+          python3 - <<'PY'
+          import json,pathlib
+          s=json.loads(pathlib.Path('runs/raw28/summary.json').read_text())
+          r=json.loads(pathlib.Path('runs/raw28/robustness.json').read_text())
+          assert s['evolvedGraph']['test']['samples']==10000
+          assert len(r['reports'])==13 and all(a['metrics']['samples']==10000 for a in r['reports'])
+          print('LOCALITY_FINAL_SUMMARY '+json.dumps(s))
+          print('LOCALITY_ROBUSTNESS '+json.dumps(r))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-r${{ matrix.radius }}-s${{ matrix.seed }}-final
+          retention-days: 30
+          path: runs/raw28
+  hour2:
+    name: Selected radius hour 2 seed ${{ matrix.seed }}
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-locality-continue.yml
+    with:
+      radius: ${{ fromJSON(needs.select.outputs.radius) }}
+      seed: ${{ matrix.seed }}
+      hour: 2
+      previous_hour: 1
+      previous_run: 52801423362
+  hour3:
+    name: Selected radius hour 3 seed ${{ matrix.seed }}
+    needs: [select, hour2]
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-locality-continue.yml
+    with:
+      radius: ${{ fromJSON(needs.select.outputs.radius) }}
+      seed: ${{ matrix.seed }}
+      hour: 3
+      previous_hour: 2
+  hour4:
+    name: Selected radius hour 4 seed ${{ matrix.seed }}
+    needs: [select, hour3]
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-locality-continue.yml
+    with:
+      radius: ${{ fromJSON(needs.select.outputs.radius) }}
+      seed: ${{ matrix.seed }}
+      hour: 4
+      previous_hour: 3
