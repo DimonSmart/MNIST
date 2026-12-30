@@ -1,0 +1,108 @@
+name: MNIST raw 28x28 translation training comparison
+on:
+  push:
+    branches:
+      - 'experiment/raw28-shift-20261230'
+permissions:
+  contents: read
+concurrency:
+  group: raw28-shift-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  shifts:
+    name: Raw28 training shift ${{ matrix.radius }}px, seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        radius: [1, 2]
+        seed: [45678, 98765]
+    env:
+      RADIUS: ${{ matrix.radius }}
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: One-hour raw28 evolution with training translations
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- train \
+            --output runs/raw28 --hours 1 --features raw --resolution 28 \
+            --train-count 50000 --validation-count 10000 --seed "$SEED" \
+            --population 96 --elite-fraction 0.20 --batch-size 3000 --initial-fan-in 32 \
+            --max-hidden 512 --max-links 8192 --max-fan-in 128 \
+            --activation sigmoid --aggregation sum --weight-step 0.08 --large-weight-step 0.28 \
+            --weight-edit-divisor 128 --structure-rate 0.65 --neuron-birth split \
+            --link-penalty 0 --training-shift-pixels "$RADIUS" --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee runs/console.log
+      - name: Verify experimental configuration and budget
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          s = json.loads(pathlib.Path('runs/raw28/summary.json').read_text())
+          c = s['config']
+          assert c['seed'] == int(os.environ['SEED'])
+          assert c['trainingShiftPixels'] == int(os.environ['RADIUS'])
+          assert c['resolution'] == 28 and c['population'] == 96 and c['batchSize'] == 3000
+          assert c['eliteFraction'] == .20 and c['linkPenalty'] == 0
+          assert c['limits']['initialFanIn'] == 32 and c['limits']['maxFanIn'] == 128
+          assert c['mutation']['weightEditDivisor'] == 128
+          assert s['status'] == 'paused-time-limit' and s['evolvedGraph']['test'] is None
+          assert 3590 <= s['runWallSeconds'] <= 3660
+          print('HOUR_RAW28_SHIFT_SUMMARY ' + json.dumps(s))
+          PY
+      - name: Save hour-one checkpoint
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-shift-r${{ matrix.radius }}-s${{ matrix.seed }}-h1
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/best-network.svg
+            runs/console.log
+      - name: Evaluate the frozen final champion on clean and translated official test
+        shell: bash
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --generations "$generation" --workers 4 \
+            --visualize-best --download-test | tee -a runs/console.log
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- shift-test --output runs/raw28 | tee -a runs/console.log
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- visualize --output runs/raw28 --hide-direct
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('runs/raw28')
+          s=json.loads((p/'summary.json').read_text())
+          t=json.loads((p/'shift-test.json').read_text())
+          assert len(t['shifts']) == 13 and all(r['metrics']['samples'] == 10000 for r in t['shifts'])
+          assert t['checkpointGeneration'] == s['completedGenerations']
+          assert t['shifts'][0]['metrics']['correct'] == s['evolvedGraph']['test']['correct']
+          print('FINAL_RAW28_SHIFT_SUMMARY ' + json.dumps(s))
+          print('FINAL_RAW28_SHIFT_PROFILE ' + json.dumps(t))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-shift-r${{ matrix.radius }}-s${{ matrix.seed }}-final
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/shift-test.json
+            runs/raw28/best-network.svg
+            runs/raw28/best-network-hidden-paths.svg
+            runs/console.log

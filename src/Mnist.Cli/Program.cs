@@ -22,6 +22,7 @@ internal static class Program
                     train --output runs/experiment --generations 1000 --workers 0 --download-test
                     resume --output runs/experiment --generations 2000 --workers 0 --download-test
                     visualize --output runs/experiment [--hide-direct]
+                    shift-test --output runs/experiment --download-test (frozen raw28 champion)
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
                        --batch-size 1000 --population 128 --elite-fraction 0.10 --seed 12345 --initial-fan-in 8
@@ -34,6 +35,7 @@ internal static class Program
                        --aggregation sum|mean|max|min|mixed
                        --neuron-birth split|parallel (default split)
                        --features raw|center|deskew|hog|deskew-hog (HOG requires resolution 14)
+                       --training-shift-pixels 0 (raw28 only, translate 50% of each training batch)
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only
                        --hours 24 (stop at generation boundary) --report-every 1000
@@ -42,6 +44,7 @@ internal static class Program
                 return 0;
             }
             if (options.Command == "visualize") return Visualize(options);
+            if (options.Command == "shift-test") return await TranslationTest.Run(options, cancel.Token);
             if (options.Command == "benchmark") return Benchmark(options, cancel.Token);
             return await Run(options, cancel.Token);
         }
@@ -69,6 +72,7 @@ internal static class Program
         DataSplit data = dataset.Split(config.TrainCount, config.ValidationCount, config.Resolution, config.Seed, config.Features);
         var population = Evolution.Initialize(config, data.Fingerprint).Population;
         Sample[] samples = Evolution.Batch(data.Train, config.BatchSize, config.Seed, 0);
+        samples = PixelTranslation.TrainingBatch(samples, config.Resolution, config.TrainingShiftPixels, config.Seed, 0);
         // Warm both execution modes before taking two matched measurements.
         int workers = options.Workers();
         _ = Evolution.EvaluatePopulation(population, samples, 1, token);
