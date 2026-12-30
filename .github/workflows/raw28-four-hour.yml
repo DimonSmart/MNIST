@@ -1,0 +1,62 @@
+name: MNIST raw 28x28 four-hour continuation
+on:
+  push:
+    branches:
+      - 'experiment/raw28-four-hour-20261230'
+permissions:
+  contents: read
+concurrency:
+  group: raw28-four-hour-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  hour1:
+    name: Hour 1 seed ${{ matrix.seed }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-four-hour-stage.yml
+    with:
+      seed: ${{ matrix.seed }}
+      hour: 1
+      previous_hour: 0
+  hour2:
+    name: Hour 2 seed ${{ matrix.seed }}
+    needs: hour1
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-four-hour-stage.yml
+    with:
+      seed: ${{ matrix.seed }}
+      hour: 2
+      previous_hour: 1
+  hour3:
+    name: Hour 3 seed ${{ matrix.seed }}
+    needs: hour2
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-four-hour-stage.yml
+    with:
+      seed: ${{ matrix.seed }}
+      hour: 3
+      previous_hour: 2
+  hour4:
+    name: Hour 4 seed ${{ matrix.seed }}
+    needs: hour3
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        seed: [45678, 98765]
+    uses: ./.github/workflows/raw28-four-hour-stage.yml
+    with:
+      seed: ${{ matrix.seed }}
+      hour: 4
+      previous_hour: 3

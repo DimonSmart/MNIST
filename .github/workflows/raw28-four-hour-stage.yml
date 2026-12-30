@@ -1,0 +1,116 @@
+name: MNIST raw28 continuation stage
+on:
+  workflow_call:
+    inputs:
+      seed:
+        required: true
+        type: number
+      hour:
+        required: true
+        type: number
+      previous_hour:
+        required: true
+        type: number
+permissions:
+  contents: read
+jobs:
+  evolve:
+    name: Raw28 hour ${{ inputs.hour }} seed ${{ inputs.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SEED: ${{ inputs.seed }}
+      HOUR: ${{ inputs.hour }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Restore exact previous checkpoint
+        if: inputs.hour > 1
+        uses: actions/download-artifact@v4
+        with:
+          name: raw28-long-s${{ inputs.seed }}-h${{ inputs.previous_hour }}
+          path: restore
+      - name: Run one additional hour without changing parameters
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          if [ "$HOUR" = 1 ]; then
+            dotnet run --project src/Mnist.Cli -c Release --no-build -- train \
+              --output runs/raw28 --hours 1 --features raw --resolution 28 \
+              --train-count 50000 --validation-count 10000 --seed "$SEED" \
+              --population 96 --elite-fraction 0.20 --batch-size 3000 --initial-fan-in 32 \
+              --max-hidden 512 --max-links 8192 --max-fan-in 128 \
+              --activation sigmoid --aggregation sum --weight-step 0.08 --large-weight-step 0.28 \
+              --weight-edit-divisor 128 --structure-rate 0.65 --neuron-birth split \
+              --link-penalty 0.00001 --workers 4 --report-every 1000 \
+              --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee runs/hour-console.log
+          else
+            unzip -q restore/result.zip -d runs/raw28
+            cp runs/raw28/summary.json runs/previous-summary.json
+            test -s runs/raw28/checkpoint.json
+            dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+              --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+              --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee runs/hour-console.log
+          fi
+      - name: Validate continuity and publish hourly metrics
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path('runs/raw28/summary.json')
+          s = json.loads(p.read_text())
+          hour, seed = int(os.environ['HOUR']), int(os.environ['SEED'])
+          assert s['config']['seed'] == seed
+          assert s['config']['resolution'] == 28 and s['config']['population'] == 96
+          assert s['config']['eliteFraction'] == .20 and s['config']['limits']['initialFanIn'] == 32
+          assert s['config']['limits']['maxFanIn'] == 128 and s['config']['mutation']['weightEditDivisor'] == 128
+          assert s['status'] == 'paused-time-limit'
+          assert s['completedGenerations'] > 0
+          assert 3590*hour <= s['runWallSeconds'] <= 3660*hour, s['runWallSeconds']
+          if hour > 1:
+              old = json.loads(pathlib.Path('runs/previous-summary.json').read_text())
+              assert s['config'] == old['config']
+              assert s['trainFingerprint'] == old['trainFingerprint']
+              assert s['completedGenerations'] > old['completedGenerations']
+              assert 3590 <= s['runWallSeconds'] - old['runWallSeconds'] <= 3660
+          print('HOUR_RAW28_SUMMARY ' + json.dumps(s))
+          PY
+      - name: Save hour checkpoint and metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw28-long-s${{ inputs.seed }}-h${{ inputs.hour }}
+          retention-days: 30
+          overwrite: true
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/best-network.svg
+      - name: Evaluate final frozen champion on official test
+        if: inputs.hour == 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --generations "$generation" --workers 4 \
+            --visualize-best --download-test | tee runs/final-test.log
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- visualize --output runs/raw28 --hide-direct
+          python3 - <<'PY'
+          import json, pathlib
+          s=json.loads(pathlib.Path('runs/raw28/summary.json').read_text())
+          assert s['evolvedGraph']['test']['samples'] == 10000
+          print('FINAL_RAW28_SUMMARY ' + json.dumps(s))
+          PY
+      - if: inputs.hour == 4
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw28-long-s${{ inputs.seed }}-final
+          retention-days: 30
+          overwrite: true
+          path: runs/raw28
