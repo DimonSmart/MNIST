@@ -1,0 +1,166 @@
+name: MNIST raw28 extend four-hour populations with reduced penalty
+on:
+  push:
+    branches:
+      - 'experiment/raw28-capacity-fork-20261230'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: raw28-capacity-fork-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  extend:
+    name: ${{ matrix.variant.id }} seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 230
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        seed: [45678, 98765]
+        variant:
+          - { id: control, penalty: '0.00001', fanin: 128 }
+          - { id: zero, penalty: '0', fanin: 128 }
+          - { id: wide, penalty: '0', fanin: 256 }
+    env:
+      SEED: ${{ matrix.seed }}
+      PENALTY: ${{ matrix.variant.penalty }}
+      FANIN: ${{ matrix.variant.fanin }}
+      VARIANT: ${{ matrix.variant.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52724264787
+          name: raw28-long-s${{ matrix.seed }}-h4
+          path: restore
+      - name: Explicit experimental fork, preserve all population genomes
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          unzip -q "$(find restore -name result.zip -print -quit)" -d runs/raw28
+          python3 - <<'PY_FORK'
+          import json, os, pathlib, hashlib, copy
+          path=pathlib.Path('runs/raw28/checkpoint.json')
+          raw=path.read_bytes()
+          checkpoint=json.loads(raw); config=checkpoint['config']
+          assert config['seed']==int(os.environ['SEED'])
+          assert config['resolution']==28 and config['population']==96
+          assert config['linkPenalty']==0.00001 and config['limits']['maxFanIn']==128
+          assert len(checkpoint['population'])==96 and checkpoint['champion']
+          assert 14360 <= checkpoint['runWallSeconds'] <= 14500
+          before=copy.deepcopy(config)
+          config['linkPenalty']=float(os.environ['PENALTY'])
+          config['limits']['maxFanIn']=int(os.environ['FANIN'])
+          meta={
+            'sourceRun':52724264787,'sourceArtifact':f"raw28-long-s{config['seed']}-h4",
+            'sourceCheckpointSha256':hashlib.sha256(raw).hexdigest(),
+            'forkGeneration':checkpoint['nextGeneration'],'forkWallSeconds':checkpoint['runWallSeconds'],
+            'originalConfig':before,'newConfig':config,
+            'note':'Only experiment configuration changes; population, champion and historical progress are retained. Historical objective values precede the fork.'
+          }
+          pathlib.Path('runs/fork.json').write_text(json.dumps(meta,indent=2))
+          print('RAW28_FORK '+json.dumps(meta))
+          path.write_text(json.dumps(checkpoint,separators=(',',':')))
+          PY_FORK
+      - name: Continue hour 5
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json, os
+          a=json.load(open('runs/raw28/summary.json')); b=json.load(open('runs/previous-summary.json'))
+          meta=json.load(open('runs/fork.json'))
+          assert a['config']==meta['newConfig'] and a['trainFingerprint']==b['trainFingerprint']
+          assert a['completedGenerations']>b['completedGenerations']
+          assert 3590 <= a['runWallSeconds']-b['runWallSeconds'] <= 3660
+          assert a['evolvedGraph']['test'] is None
+          print('HOUR_SUMMARY '+json.dumps(a))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-capacity-${{ matrix.variant.id }}-s${{ matrix.seed }}-h5
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/fork.json
+      - name: Continue hour 6
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json, os
+          a=json.load(open('runs/raw28/summary.json')); b=json.load(open('runs/previous-summary.json'))
+          meta=json.load(open('runs/fork.json'))
+          assert a['config']==meta['newConfig'] and a['trainFingerprint']==b['trainFingerprint']
+          assert a['completedGenerations']>b['completedGenerations']
+          assert 3590 <= a['runWallSeconds']-b['runWallSeconds'] <= 3660
+          assert a['evolvedGraph']['test'] is None
+          print('HOUR_SUMMARY '+json.dumps(a))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-capacity-${{ matrix.variant.id }}-s${{ matrix.seed }}-h6
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/fork.json
+      - name: Continue hour 7
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json, os
+          a=json.load(open('runs/raw28/summary.json')); b=json.load(open('runs/previous-summary.json'))
+          meta=json.load(open('runs/fork.json'))
+          assert a['config']==meta['newConfig'] and a['trainFingerprint']==b['trainFingerprint']
+          assert a['completedGenerations']>b['completedGenerations']
+          assert 3590 <= a['runWallSeconds']-b['runWallSeconds'] <= 3660
+          assert a['evolvedGraph']['test'] is None
+          print('HOUR_SUMMARY '+json.dumps(a))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-capacity-${{ matrix.variant.id }}-s${{ matrix.seed }}-h7
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/fork.json
+      - name: Frozen final test including translation robustness
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --generations "$generation" --workers 4 --download-test
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- shift-test --output runs/raw28
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- visualize --output runs/raw28 --hide-direct
+          python3 -c 'import json; print("FINAL_RAW28_SUMMARY "+json.dumps(json.load(open("runs/raw28/summary.json"))))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-capacity-${{ matrix.variant.id }}-s${{ matrix.seed }}-h7-final
+          retention-days: 30
+          path: |
+            runs/raw28
+            runs/fork.json
