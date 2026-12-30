@@ -1,0 +1,134 @@
+name: MNIST raw28 continue locality zero penalty through hour 6
+on:
+  push:
+    branches:
+      - 'experiment/raw28-locality-zero-20261230'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: raw28-locality-zero-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  evolve:
+    name: Locality radius 1 zero penalty seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 155
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [45678, 98765]
+    env:
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52813521134
+          name: raw28-locality-r1-s${{ matrix.seed }}-h4
+          path: restore
+      - name: Restore unchanged validation-selected population and champion
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          unzip -q restore/result.zip -d runs/raw28
+          python3 - <<'PY_FORK'
+          import json, os, pathlib, hashlib, copy
+          path=pathlib.Path('runs/raw28/checkpoint.json')
+          raw=path.read_bytes()
+          checkpoint=json.loads(raw)
+          config=checkpoint['config']
+          assert config['seed']==int(os.environ['SEED'])
+          assert config['resolution']==28 and config['population']==96 and config['trainCount']==50000 and config['validationCount']==10000
+          assert config['linkPenalty']==0 and config['mutation']['localRadius']==1 and config['limits']['maxFanIn']==128
+          assert len(checkpoint['population'])==96 and checkpoint['champion']
+          assert 14360 <= checkpoint['runWallSeconds'] <= 14470
+          before=copy.deepcopy(config)
+          meta={
+            'sourceRun':52813521134,
+            'sourceArtifact':f"raw28-locality-r1-s{config['seed']}-h4",
+            'sourceCheckpointSha256':hashlib.sha256(raw).hexdigest(),
+            'forkGeneration':checkpoint['nextGeneration'],
+            'forkWallSeconds':checkpoint['runWallSeconds'],
+            'originalConfig':before,'newConfig':config,
+            'note':'No parameter changes. Exact continuation of radius 1 zero-penalty population.'
+          }
+          pathlib.Path('runs/fork.json').write_text(json.dumps(meta,indent=2))
+          print('LOCALITY_ZERO_FORK '+json.dumps(meta))
+          path.write_text(json.dumps(checkpoint,separators=(',',':')))
+          PY_FORK
+      - name: Continue hour 5
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --hours 1 --workers 4 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json
+          s=json.load(open('runs/raw28/summary.json')); old=json.load(open('runs/previous-summary.json'))
+          meta=json.load(open('runs/fork.json'))
+          assert s['config']==meta['newConfig'] and s['trainFingerprint']==old['trainFingerprint']
+          assert s['completedGenerations']>old['completedGenerations']
+          assert 3590 <= s['runWallSeconds']-old['runWallSeconds'] <= 3660
+          assert s['status']=='paused-time-limit' and s['evolvedGraph']['test'] is None
+          print('LOCALITY_ZERO_HOUR '+json.dumps(s))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-zero-s${{ matrix.seed }}-h5
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/fork.json
+      - name: Continue hour 6
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --hours 1 --workers 4 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json
+          s=json.load(open('runs/raw28/summary.json')); old=json.load(open('runs/previous-summary.json'))
+          meta=json.load(open('runs/fork.json'))
+          assert s['config']==meta['newConfig'] and s['trainFingerprint']==old['trainFingerprint']
+          assert s['completedGenerations']>old['completedGenerations']
+          assert 3590 <= s['runWallSeconds']-old['runWallSeconds'] <= 3660
+          assert s['status']=='paused-time-limit' and s['evolvedGraph']['test'] is None
+          print('LOCALITY_ZERO_HOUR '+json.dumps(s))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-zero-s${{ matrix.seed }}-h6
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/fork.json
+      - name: Frozen final test including translation robustness
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --generations "$generation" --workers 4 --visualize-best --download-test
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- robustness --output runs/raw28
+          python3 - <<'PY_FINAL'
+          import json
+          s=json.load(open('runs/raw28/summary.json')); r=json.load(open('runs/raw28/robustness.json'))
+          assert s['evolvedGraph']['test']['samples']==10000
+          assert len(r['reports'])==13 and all(a['metrics']['samples']==10000 for a in r['reports'])
+          print('LOCALITY_ZERO_FINAL '+json.dumps(s))
+          print('LOCALITY_ZERO_ROBUSTNESS '+json.dumps(r))
+          PY_FINAL
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-zero-s${{ matrix.seed }}-h6-final
+          retention-days: 30
+          path: |
+            runs/raw28
+            runs/fork.json
