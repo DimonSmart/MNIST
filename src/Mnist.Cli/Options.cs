@@ -11,15 +11,16 @@ internal sealed class Options
     {
         Command = args.Length == 0 ? "help" : args[0];
         if (Command is "-h" or "--help") Command = "help";
-        if (Command is not ("train" or "resume" or "benchmark" or "visualize" or "help"))
+        if (Command is not ("train" or "resume" or "benchmark" or "visualize" or "shift-test" or "help"))
             throw new ArgumentException($"Unknown command: {Command}");
         string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only", "visualize-best"];
         string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size", "elite-fraction",
-            "initial-fan-in", "max-hidden", "max-links", "max-fan-in", "link-penalty", "baseline-hidden", "baseline-epochs",
+            "initial-fan-in", "max-hidden", "max-links", "max-fan-in", "link-penalty", "accuracy-weight", "baseline-hidden", "baseline-epochs",
             "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features", "neuron-birth"];
         var allowed = new HashSet<string>(Command switch
         {
             "visualize" => ["output", "hide-direct"],
+            "shift-test" => ["output", "test-dir", "download-test"],
             "resume" => common,
             _ => common.Concat(defining)
         });
@@ -63,8 +64,9 @@ internal sealed class Options
         };
         Aggregation fixedAggregation = aggregation switch
         {
-            "sum" or "mixed" => Aggregation.Sum, "mean" => Aggregation.Mean,
+            "sum" or "mixed" or "extended" => Aggregation.Sum, "mean" => Aggregation.Mean,
             "max" => Aggregation.Max, "min" => Aggregation.Min,
+            "absdiff" => Aggregation.AbsDifference, "product" => Aggregation.Product,
             _ => throw new ArgumentException("Unknown --aggregation.")
         };
         NeuronBirthMode birth = String("neuron-birth", "split").ToLowerInvariant() switch
@@ -80,7 +82,7 @@ internal sealed class Options
             Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048), Flag("max-fan-in") ? Int("max-fan-in", 0) : null),
             Mutation: new MutationSettings((float)Double("weight-step", 0.22), (float)Double("large-weight-step", 0.8),
                 Int("weight-edit-divisor", 12), (float)Double("structure-rate", 0.65), fixedActivation, activation == "extended",
-                fixedAggregation, aggregation == "mixed", birth),
+                fixedAggregation, aggregation is "mixed" or "extended", birth, aggregation == "extended"),
             Features: String("features", "raw").ToLowerInvariant() switch
             {
                 "raw" => InputFeatureMode.Raw,
@@ -89,7 +91,7 @@ internal sealed class Options
                 "hog" => InputFeatureMode.Hog,
                 "deskew-hog" => InputFeatureMode.DeskewHog,
                 _ => throw new ArgumentException("Unknown --features.")
-            }, EliteFraction: Double("elite-fraction", 0.10));
+            }, EliteFraction: Double("elite-fraction", 0.10), AccuracyWeight: Double("accuracy-weight", 0));
         config.Validate();
         return config;
     }

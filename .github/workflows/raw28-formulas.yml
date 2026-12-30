@@ -1,0 +1,230 @@
+name: MNIST raw28 nonlinear inputs and objective pressure
+on:
+  push:
+    branches:
+      - 'experiment/raw28-formulas-20261230'
+permissions:
+  contents: read
+concurrency:
+  group: raw28-formulas-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  one-hour:
+    name: ${{ matrix.variant.id }} seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        seed: [45678, 98765]
+        variant:
+          - { id: sum-zero, aggregation: sum, penalty: '0', accuracy: '0' }
+          - { id: sum-1e-6, aggregation: sum, penalty: '0.000001', accuracy: '0' }
+          - { id: sum-1e-5, aggregation: sum, penalty: '0.00001', accuracy: '0' }
+          - { id: absdiff, aggregation: absdiff, penalty: '0', accuracy: '0' }
+          - { id: product, aggregation: product, penalty: '0', accuracy: '0' }
+          - { id: extended, aggregation: extended, penalty: '0', accuracy: '0' }
+          - { id: accuracy-1, aggregation: sum, penalty: '0', accuracy: '1' }
+          - { id: accuracy-4, aggregation: sum, penalty: '0', accuracy: '4' }
+    env:
+      SEED: ${{ matrix.seed }}
+      VARIANT: ${{ matrix.variant.id }}
+      AGGREGATION: ${{ matrix.variant.aggregation }}
+      PENALTY: ${{ matrix.variant.penalty }}
+      ACCURACY: ${{ matrix.variant.accuracy }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - name: Evolve for one hour, validation only
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- train \
+            --output runs/raw28 --hours 1 --features raw --resolution 28 \
+            --train-count 50000 --validation-count 10000 --seed "$SEED" \
+            --population 96 --elite-fraction 0.20 --batch-size 3000 --initial-fan-in 32 \
+            --max-hidden 512 --max-links 8192 --max-fan-in 128 \
+            --activation sigmoid --aggregation "$AGGREGATION" --weight-step 0.08 --large-weight-step 0.28 \
+            --weight-edit-divisor 128 --structure-rate 0.65 --neuron-birth split \
+            --link-penalty "$PENALTY" --accuracy-weight "$ACCURACY" --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee runs/hour-console.log
+      - name: Save exact one-hour checkpoint
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-formulas-${{ matrix.variant.id }}-s${{ matrix.seed }}-h1
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/hour-console.log
+      - name: Evaluate frozen one-hour champion
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --generations "$generation" --workers 4 --download-test
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- shift-test --output runs/raw28
+          python3 -c 'import json; print("FINAL_RAW28_SUMMARY "+json.dumps(json.load(open("runs/raw28/summary.json"))))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-formulas-${{ matrix.variant.id }}-s${{ matrix.seed }}-h1-final
+          retention-days: 30
+          path: |
+            runs/raw28/summary.json
+            runs/raw28/shift-test.json
+            runs/raw28/best-network.svg
+
+  select:
+    name: Select two variants by paired mean clean validation only
+    needs: one-hour
+    if: always()
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.rank.outputs.matrix }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw28-formulas-*-h1
+          path: results
+      - id: rank
+        run: |
+          python3 - <<'PY_RANK'
+          import json, pathlib, os, collections
+          groups = collections.defaultdict(list)
+          for f in pathlib.Path('results').rglob('summary.json'):
+              s=json.loads(f.read_text())
+              if s['status'] != 'paused-time-limit' or not 3590 <= s['runWallSeconds'] <= 3660:
+                  continue
+              assert s['evolvedGraph']['test'] is None
+              variant=next(p for p in f.parts if p.startswith('raw28-formulas-')).removeprefix('raw28-formulas-').rsplit('-s',1)[0]
+              groups[variant].append(s)
+          ranks=[]
+          for variant, ss in groups.items():
+              if sorted(s['config']['seed'] for s in ss) != [45678,98765]:
+                  continue
+              v=[s['evolvedGraph']['validation'] for s in ss]
+              ranks.append((sum(x['accuracy'] for x in v)/2, -sum(x['loss'] for x in v)/2, variant))
+          ranks.sort(reverse=True)
+          print('PAIRED_VALIDATION_RANK',json.dumps(ranks))
+          assert ranks, 'No complete paired comparison'
+          selected=[{'variant': v,'seed':seed} for _,_,v in ranks[:2] for seed in [45678,98765]]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('matrix='+json.dumps({'include':selected})+'\n')
+          PY_RANK
+
+  continue-winners:
+    name: Continue ${{ matrix.variant }} seed ${{ matrix.seed }} to 4 hours
+    needs: select
+    if: always() && needs.select.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 230
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw28-formulas-${{ matrix.variant }}-s${{ matrix.seed }}-h1
+          path: restore
+      - name: Restore exact checkpoint
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          unzip -q "$(find restore -name result.zip -print -quit)" -d runs/raw28
+          test -s runs/raw28/checkpoint.json
+      - name: Train hour 2
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json
+          b=json.load(open('runs/previous-summary.json')); a=json.load(open('runs/raw28/summary.json'))
+          assert a['config']==b['config'] and a['trainFingerprint']==b['trainFingerprint']
+          assert a['completedGenerations']>b['completedGenerations']
+          assert 3590<=a['runWallSeconds']-b['runWallSeconds']<=3660
+          assert a['evolvedGraph']['test'] is None
+          print('HOUR_SUMMARY '+json.dumps(a))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-formulas-${{ matrix.variant }}-s${{ matrix.seed }}-h2
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+      - name: Train hour 3
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json
+          b=json.load(open('runs/previous-summary.json')); a=json.load(open('runs/raw28/summary.json'))
+          assert a['config']==b['config'] and a['trainFingerprint']==b['trainFingerprint']
+          assert a['completedGenerations']>b['completedGenerations']
+          assert 3590<=a['runWallSeconds']-b['runWallSeconds']<=3660
+          assert a['evolvedGraph']['test'] is None
+          print('HOUR_SUMMARY '+json.dumps(a))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-formulas-${{ matrix.variant }}-s${{ matrix.seed }}-h3
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+      - name: Train hour 4
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json
+          b=json.load(open('runs/previous-summary.json')); a=json.load(open('runs/raw28/summary.json'))
+          assert a['config']==b['config'] and a['trainFingerprint']==b['trainFingerprint']
+          assert a['completedGenerations']>b['completedGenerations']
+          assert 3590<=a['runWallSeconds']-b['runWallSeconds']<=3660
+          assert a['evolvedGraph']['test'] is None
+          print('HOUR_SUMMARY '+json.dumps(a))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-formulas-${{ matrix.variant }}-s${{ matrix.seed }}-h4
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+      - name: Freeze final test
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --generations "$generation" --workers 4 --download-test
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- shift-test --output runs/raw28
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- visualize --output runs/raw28 --hide-direct
+          python3 -c 'import json; print("FINAL_RAW28_SUMMARY "+json.dumps(json.load(open("runs/raw28/summary.json"))))'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-formulas-${{ matrix.variant }}-s${{ matrix.seed }}-h4-final
+          retention-days: 30
+          path: runs/raw28

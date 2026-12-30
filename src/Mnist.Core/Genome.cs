@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Mnist.Core;
 
 public enum Activation { Linear, Tanh, Relu, LeakyRelu, Softsign, Sigmoid }
-public enum Aggregation { Sum, Mean, Max, Min }
+public enum Aggregation { Sum, Mean, Max, Min, AbsDifference, Product }
 public enum NeuronBirthMode { SplitLink, Parallel }
 public readonly record struct Link(int Source, float Weight);
 public sealed record Neuron(int Id, float Bias, Activation Activation, ImmutableArray<Link> Inputs,
@@ -71,13 +71,14 @@ public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeigh
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ExtendedActivations = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] Aggregation HiddenAggregation = Aggregation.Sum,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool EvolveAggregation = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] NeuronBirthMode BirthMode = NeuronBirthMode.SplitLink)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] NeuronBirthMode BirthMode = NeuronBirthMode.SplitLink,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ExtendedAggregations = false)
 {
     public static MutationSettings Default { get; } = new();
     public void Validate()
     {
         if ((HiddenActivation is Activation activation && !Enum.IsDefined(activation)) || !Enum.IsDefined(HiddenAggregation) || !Enum.IsDefined(BirthMode) ||
-            (HiddenActivation.HasValue && ExtendedActivations) || (EvolveAggregation && HiddenAggregation != Aggregation.Sum) ||
+            (HiddenActivation.HasValue && ExtendedActivations) || (EvolveAggregation && HiddenAggregation != Aggregation.Sum) || (ExtendedAggregations && !EvolveAggregation) ||
             !float.IsFinite(WeightStep) || WeightStep <= 0 || WeightStep > 8 ||
             !float.IsFinite(LargeWeightStep) || LargeWeightStep < WeightStep || LargeWeightStep > 8 ||
             WeightEditDivisor < 1 || WeightEditDivisor > 1024 ||
@@ -214,7 +215,7 @@ public static class GenomeEvolution
                     // Choose one neuron property to evolve. The default retains the historical
                     // random sequence and allowed activation set.
                     if (settings.EvolveAggregation && random.Unit() < 0.5f)
-                        nodes[i] = nodes[i] with { Aggregation = (Aggregation)random.Next(4) };
+                        nodes[i] = nodes[i] with { Aggregation = (Aggregation)random.Next(settings.ExtendedAggregations ? 6 : 4) };
                     else
                     {
                         var activation = (Activation)random.Next(settings.ExtendedActivations ? 6 : 3);

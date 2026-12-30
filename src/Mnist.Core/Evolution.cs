@@ -9,7 +9,8 @@ public sealed record ExperimentConfig(
     int Population = 128, int BatchSize = 1000, double LinkPenalty = 0.00001,
     int BaselineHidden = 32, int BaselineEpochs = 8, GraphLimits? Limits = null, MutationSettings? Mutation = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] InputFeatureMode Features = InputFeatureMode.Raw,
-    double EliteFraction = 0.10)
+    double EliteFraction = 0.10,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double AccuracyWeight = 0)
 {
     public GraphLimits GraphLimits => Limits ?? new GraphLimits();
     public MutationSettings MutationOptions => Mutation ?? MutationSettings.Default;
@@ -19,7 +20,7 @@ public sealed record ExperimentConfig(
         if (Resolution < 1 || Resolution > 28 || TrainCount < 10 || ValidationCount < 10 ||
             TrainCount + (long)ValidationCount > 60000 || Population < 4 || Population > 4096 ||
             BatchSize < 10 || BatchSize > TrainCount || !double.IsFinite(LinkPenalty) || LinkPenalty < 0 ||
-            LinkPenalty > 1 || !double.IsFinite(EliteFraction) || EliteFraction <= 0 || EliteFraction > 0.5 ||
+            LinkPenalty > 1 || !double.IsFinite(AccuracyWeight) || AccuracyWeight < 0 || AccuracyWeight > 100 || !double.IsFinite(EliteFraction) || EliteFraction <= 0 || EliteFraction > 0.5 ||
             EliteCount + Math.Max(1, Population / 20) + 1 >= Population || BaselineHidden < 0 || BaselineHidden > 1024 || BaselineEpochs < 1 || BaselineEpochs > 1000)
             throw new ArgumentException("Invalid experiment configuration.");
         InputFeatures.Validate(Resolution, Features);
@@ -30,7 +31,8 @@ public sealed record ExperimentConfig(
 
 public sealed record Champion(Genome Genome, Metrics Validation, int Generation, int ActiveNeurons, int ActiveLinks)
 {
-    public double Objective(double penalty) => Validation.Loss + penalty * ActiveLinks;
+    public double Objective(double penalty, double accuracyWeight = 0) =>
+        Validation.Loss + penalty * ActiveLinks + accuracyWeight * (1 - Validation.Accuracy);
 }
 
 public sealed record SizeRange(int Min, double Mean, int Max)
@@ -143,8 +145,8 @@ public static class Evolution
         return scores;
     }
 
-    public static int[] Rank(Fitness[] scores, double penalty) => Enumerable.Range(0, scores.Length)
-        .OrderBy(i => scores[i].Objective(penalty)).ThenByDescending(i => scores[i].Accuracy).ThenBy(i => i).ToArray();
+    public static int[] Rank(Fitness[] scores, double penalty, double accuracyWeight = 0) => Enumerable.Range(0, scores.Length)
+        .OrderBy(i => scores[i].Objective(penalty, accuracyWeight)).ThenByDescending(i => scores[i].Accuracy).ThenBy(i => i).ToArray();
 
     public static Sample[] Batch(Sample[] train, int size, ulong seed, int generation)
     {
@@ -170,7 +172,7 @@ public static class Evolution
         Sample[] batch = Batch(data.Train, config.BatchSize, config.Seed, generation);
         // All scores recomputed for the current batch, even for elites.
         Fitness[] scores = EvaluatePopulation(state.Population, batch, workers, token);
-        int[] rank = Rank(scores, config.LinkPenalty);
+        int[] rank = Rank(scores, config.LinkPenalty, config.AccuracyWeight);
         Champion? champion = state.Champion;
         // Only validation selects the retained model. Official test is not accessible here.
         foreach (int i in rank.Take(Math.Min(3, rank.Length)))
@@ -179,7 +181,7 @@ public static class Evolution
             var evaluator = new GraphEvaluator(state.Population[i]);
             Metrics metrics = Scoring.Measure(evaluator, data.Validation, token);
             var candidate = new Champion(state.Population[i], metrics, generation, evaluator.ActiveNeurons, evaluator.ActiveLinks);
-            if (champion == null || candidate.Objective(config.LinkPenalty) < champion.Objective(config.LinkPenalty))
+            if (champion == null || candidate.Objective(config.LinkPenalty, config.AccuracyWeight) < champion.Objective(config.LinkPenalty, config.AccuracyWeight))
                 champion = candidate;
         }
         champion = champion ?? throw new InvalidOperationException("No champion produced.");
@@ -218,7 +220,7 @@ public static class Evolution
             new MutationCounts(mutated, hiddenGrew, hiddenShrank, linksGrew, linksShrank),
             config.GraphLimits.MaxFanIn.HasValue ? SizeRange.Of(state.Population.SelectMany(g => g.Nodes).Select(n => n.Inputs.Length)) : null);
         timer.Stop();
-        var report = new GenerationReport(generation, scores[rank[0]], scores[rank[0]].Objective(config.LinkPenalty),
+        var report = new GenerationReport(generation, scores[rank[0]], scores[rank[0]].Objective(config.LinkPenalty, config.AccuracyWeight),
             champion.Validation, champion.Generation, champion.ActiveNeurons, champion.ActiveLinks,
             champion.Genome.Nodes.Length, champion.Genome.LinkCount, timer.Elapsed.TotalSeconds, structure,
             state.EvolutionSeconds + timer.Elapsed.TotalSeconds);

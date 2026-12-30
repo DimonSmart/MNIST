@@ -22,16 +22,17 @@ internal static class Program
                     train --output runs/experiment --generations 1000 --workers 0 --download-test
                     resume --output runs/experiment --generations 2000 --workers 0 --download-test
                     visualize --output runs/experiment [--hide-direct]
+                    shift-test --output runs/experiment --download-test
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
                        --batch-size 1000 --population 128 --elite-fraction 0.10 --seed 12345 --initial-fan-in 8
                        (elite fraction >0 and <=0.5, at least one mutated child; immigrants remain 5%)
-                       --max-hidden 128 --max-links 2048 --link-penalty 0.00001
+                       --max-hidden 128 --max-links 2048 --link-penalty 0.00001 --accuracy-weight 0
                        --max-fan-in N (optional per-neuron cap)
                        --baseline-hidden 32 --baseline-epochs 8
                        --weight-step 0.22 --large-weight-step 0.8 --weight-edit-divisor 12 --structure-rate 0.65
                        --activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid
-                       --aggregation sum|mean|max|min|mixed
+                       --aggregation sum|mean|max|min|absdiff|product|mixed|extended
                        --neuron-birth split|parallel (default split)
                        --features raw|center|deskew|hog|deskew-hog (HOG requires resolution 14)
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
@@ -42,6 +43,7 @@ internal static class Program
                 return 0;
             }
             if (options.Command == "visualize") return Visualize(options);
+            if (options.Command == "shift-test") return await TranslationTest.Run(options, cancel.Token);
             if (options.Command == "benchmark") return Benchmark(options, cancel.Token);
             return await Run(options, cancel.Token);
         }
@@ -84,7 +86,7 @@ internal static class Program
             var (seq, t1) = sequential;
             var (par, t2) = parallel;
             ratios.Add(t1 / t2);
-            bool same = seq.SequenceEqual(par) && Evolution.Rank(seq, config.LinkPenalty).SequenceEqual(Evolution.Rank(par, config.LinkPenalty));
+            bool same = seq.SequenceEqual(par) && Evolution.Rank(seq, config.LinkPenalty, config.AccuracyWeight).SequenceEqual(Evolution.Rank(par, config.LinkPenalty, config.AccuracyWeight));
             Console.WriteLine($"repeat {repeat}: {population.Length} genomes × {samples.Length} images; workers={workers} CPU={Environment.ProcessorCount} seq={t1:F2}ms par={t2:F2}ms speedup={t1 / t2:F2} same_scores={same}");
             if (!same) return 2;
         }

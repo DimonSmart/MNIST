@@ -50,7 +50,7 @@ public sealed class BestSnapshotWriter
     {
         var current = _pending ?? _saved;
         if (champion != null && (current == null ||
-            champion.Objective(_config.LinkPenalty) < current.Objective(_config.LinkPenalty)))
+            champion.Objective(_config.LinkPenalty, _config.AccuracyWeight) < current.Objective(_config.LinkPenalty, _config.AccuracyWeight)))
         {
             if (_pending == null) _windowStart = _clock.GetTimestamp();
             _pending = champion;
