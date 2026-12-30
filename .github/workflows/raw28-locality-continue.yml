@@ -1,0 +1,97 @@
+name: MNIST raw28 selected locality continuation
+on:
+  workflow_call:
+    inputs:
+      seed:
+        required: true
+        type: number
+      radius:
+        required: true
+        type: number
+      hour:
+        required: true
+        type: number
+      previous_hour:
+        required: true
+        type: number
+permissions:
+  contents: read
+jobs:
+  evolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SEED: ${{ inputs.seed }}
+      RADIUS: ${{ inputs.radius }}
+      HOUR: ${{ inputs.hour }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw28-locality-r${{ inputs.radius }}-s${{ inputs.seed }}-h${{ inputs.previous_hour }}
+          path: restore
+      - name: Continue the exact validation-selected population for one hour
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          unzip -q restore/result.zip -d runs/raw28
+          cp runs/raw28/summary.json runs/previous-summary.json
+          test -s runs/raw28/checkpoint.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --hours 1 --workers 4 --report-every 1000 \
+            --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only | tee runs/hour-console.log
+      - name: Validate uninterrupted configuration and checkpoint continuity
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib
+          s=json.loads(pathlib.Path('runs/raw28/summary.json').read_text())
+          old=json.loads(pathlib.Path('runs/previous-summary.json').read_text())
+          c=s['config']
+          assert c['seed']==int(os.environ['SEED'])
+          assert c['mutation'].get('localRadius',0)==int(os.environ['RADIUS'])
+          assert s['config']==old['config'] and s['trainFingerprint']==old['trainFingerprint']
+          assert s['status']=='paused-time-limit' and s['evolvedGraph']['test'] is None
+          assert s['completedGenerations']>old['completedGenerations']
+          assert 3590 <= s['runWallSeconds']-old['runWallSeconds'] <= 3660
+          print('LOCALITY_CONTINUATION_SUMMARY '+json.dumps(s))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-r${{ inputs.radius }}-s${{ inputs.seed }}-h${{ inputs.hour }}
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/best-network.svg
+      - name: Evaluate final frozen champion
+        if: inputs.hour == 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume \
+            --output runs/raw28 --generations "$generation" --workers 4 --visualize-best --download-test
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- robustness --output runs/raw28
+          python3 - <<'PY'
+          import json,pathlib
+          s=json.loads(pathlib.Path('runs/raw28/summary.json').read_text())
+          r=json.loads(pathlib.Path('runs/raw28/robustness.json').read_text())
+          assert s['evolvedGraph']['test']['samples']==10000
+          assert len(r['reports'])==13 and all(a['metrics']['samples']==10000 for a in r['reports'])
+          print('LOCALITY_FINAL_SUMMARY '+json.dumps(s))
+          print('LOCALITY_ROBUSTNESS '+json.dumps(r))
+          PY
+      - if: inputs.hour == 4
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-r${{ inputs.radius }}-s${{ inputs.seed }}-h4-final
+          retention-days: 30
+          path: runs/raw28

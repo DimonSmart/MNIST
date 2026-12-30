@@ -22,6 +22,7 @@ internal static class Program
                     train --output runs/experiment --generations 1000 --workers 0 --download-test
                     resume --output runs/experiment --generations 2000 --workers 0 --download-test
                     visualize --output runs/experiment [--hide-direct]
+                    robustness --output runs/experiment --download-test (frozen raw 28×28 champion)
                     benchmark --population 64 --train-count 2000 --validation-count 500 --batch-size 500 --workers 0
                     Training configuration: --resolution 14 --train-count 10000 --validation-count 2000
                        --batch-size 1000 --population 128 --elite-fraction 0.10 --seed 12345 --initial-fan-in 8
@@ -33,6 +34,7 @@ internal static class Program
                        --activation mixed|extended|linear|tanh|relu|leakyrelu|softsign|sigmoid
                        --aggregation sum|mean|max|min|mixed
                        --neuron-birth split|parallel (default split)
+                       --local-radius 0 (uniform; positive radius biases raw-pixel links toward local neighbors)
                        --features raw|center|deskew|hog|deskew-hog (HOG requires resolution 14)
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only
@@ -42,6 +44,7 @@ internal static class Program
                 return 0;
             }
             if (options.Command == "visualize") return Visualize(options);
+            if (options.Command == "robustness") return await Robustness(options, cancel.Token);
             if (options.Command == "benchmark") return Benchmark(options, cancel.Token);
             return await Run(options, cancel.Token);
         }
@@ -59,6 +62,37 @@ internal static class Program
         string file = Path.Combine(directory, hideDirect ? "best-network-hidden-paths.svg" : "best-network-view.svg");
         CheckpointStore.WriteText(file, NetworkGraph.RenderSvg(best, features, hideDirect));
         Console.WriteLine($"Generation {best.Generation}: {Results.MetricsLine(best.Validation)}; graph {file}");
+        return 0;
+    }
+
+    private static async Task<int> Robustness(Options options, CancellationToken token)
+    {
+        string directory = Path.GetFullPath(options.String("output", "runs/experiment"));
+        Champion best = BestSnapshotWriter.Read(Path.Combine(directory, "best.json"));
+        if (best.Genome.InputCount != 784 || Results.ReadFeatures(directory) != InputFeatureMode.Raw)
+            throw new ArgumentException("Robustness evaluation requires a raw 28×28 champion.");
+        string testDir = options.String("test-dir", "data/test");
+        if (options.Flag("download-test")) await OfficialTest.Download(testDir, token);
+        if (!OfficialTest.IsVerified(testDir))
+            throw new InvalidDataException("Official test not present/verified; use --download-test.");
+        var dataset = MnistDataset.Load(testDir, "t10k");
+        if (dataset.Count != 10000 || dataset.Rows != 28 || dataset.Columns != 28)
+            throw new InvalidDataException("Unexpected official MNIST test dimensions.");
+        Sample[] samples = dataset.All(28, InputFeatureMode.Raw);
+        var model = new GraphEvaluator(best.Genome);
+        var reports = new List<object>();
+        foreach ((int dx, int dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1),
+            (2, 0), (-2, 0), (0, 2), (0, -2), (3, 0), (-3, 0), (0, 3), (0, -3) })
+        {
+            token.ThrowIfCancellationRequested();
+            Sample[] shifted = dx == 0 && dy == 0 ? samples : samples.Select(s => PixelTranslation.Shift(s, 28, dx, dy)).ToArray();
+            Metrics metrics = Scoring.Measure(model, shifted, token);
+            reports.Add(new { dx, dy, metrics });
+            Console.WriteLine($"shift dx={dx} dy={dy}: {Results.MetricsLine(metrics)}");
+        }
+        CheckpointStore.WriteText(Path.Combine(directory, "robustness.json"),
+            System.Text.Json.JsonSerializer.Serialize(new { championGeneration = best.Generation,
+                testFingerprint = dataset.Fingerprint, reports }, CheckpointStore.Json));
         return 0;
     }
 

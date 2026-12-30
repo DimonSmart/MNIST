@@ -25,6 +25,8 @@ public sealed record ExperimentConfig(
         InputFeatures.Validate(Resolution, Features);
         GraphLimits.Validate(Resolution * Resolution);
         MutationOptions.Validate();
+        if (MutationOptions.LocalRadius > 0 && (Features != InputFeatureMode.Raw || MutationOptions.LocalRadius >= Resolution))
+            throw new ArgumentException("Local-radius requires raw square pixels and a radius smaller than resolution.");
     }
 }
 
@@ -125,7 +127,7 @@ public static class Evolution
         var random = RandomSource.For(config.Seed, 0);
         var population = ImmutableArray.CreateBuilder<Genome>(config.Population);
         for (int i = 0; i < config.Population; i++)
-            population.Add(GenomeEvolution.Create(config.Resolution * config.Resolution, config.GraphLimits, ref random));
+            population.Add(GenomeEvolution.Create(config.Resolution * config.Resolution, config.GraphLimits, ref random, config.MutationOptions.LocalRadius));
         return new Checkpoint(Checkpoint.Version, config, trainFingerprint, 0, population.MoveToImmutable(),
             null, null, ImmutableArray<GenerationReport>.Empty, 0);
     }
@@ -208,7 +210,7 @@ public static class Evolution
             next.Add(child);
         }
         while (next.Count < config.Population)
-            next.Add(GenomeEvolution.Create(config.Resolution * config.Resolution, config.GraphLimits, ref random));
+            next.Add(GenomeEvolution.Create(config.Resolution * config.Resolution, config.GraphLimits, ref random, config.MutationOptions.LocalRadius));
         // Distribution describes the evaluated population, transition counts describe
         // actual mutated offspring generated for the next generation (not selection).
         var structure = new StructureStats(SizeRange.Of(state.Population.Select(g => g.HiddenCount)),

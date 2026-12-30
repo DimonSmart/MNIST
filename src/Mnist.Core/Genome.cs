@@ -71,7 +71,8 @@ public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeigh
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool ExtendedActivations = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] Aggregation HiddenAggregation = Aggregation.Sum,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool EvolveAggregation = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] NeuronBirthMode BirthMode = NeuronBirthMode.SplitLink)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] NeuronBirthMode BirthMode = NeuronBirthMode.SplitLink,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int LocalRadius = 0)
 {
     public static MutationSettings Default { get; } = new();
     public void Validate()
@@ -80,7 +81,7 @@ public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeigh
             (HiddenActivation.HasValue && ExtendedActivations) || (EvolveAggregation && HiddenAggregation != Aggregation.Sum) ||
             !float.IsFinite(WeightStep) || WeightStep <= 0 || WeightStep > 8 ||
             !float.IsFinite(LargeWeightStep) || LargeWeightStep < WeightStep || LargeWeightStep > 8 ||
-            WeightEditDivisor < 1 || WeightEditDivisor > 1024 ||
+            WeightEditDivisor < 1 || WeightEditDivisor > 1024 || LocalRadius < 0 || LocalRadius > 27 ||
             !float.IsFinite(StructureRate) || StructureRate < 0 || StructureRate > 1)
             throw new ArgumentException("Invalid mutation settings.");
     }
@@ -89,9 +90,10 @@ public sealed record MutationSettings(float WeightStep = 0.22f, float LargeWeigh
 public static class GenomeEvolution
 {
     private const float WeightLimit = 8;
-    public static Genome Create(int inputs, GraphLimits limits, ref RandomSource random)
+    public static Genome Create(int inputs, GraphLimits limits, ref RandomSource random, int localRadius = 0)
     {
         limits.Validate(inputs);
+        int side = ValidateLocality(inputs, localRadius);
         var nodes = ImmutableArray.CreateBuilder<Neuron>(Genome.Classes);
         for (int digit = 0; digit < Genome.Classes; digit++)
         {
@@ -99,7 +101,7 @@ public static class GenomeEvolution
             var used = new HashSet<int>();
             while (links.Count < limits.InitialFanIn)
             {
-                int source = random.Next(inputs);
+                int source = ProposePixel(links, inputs, side, localRadius, ref random);
                 if (used.Add(source))
                     links.Add(new Link(source, random.Signed(1f / MathF.Sqrt(limits.InitialFanIn))));
             }
@@ -114,6 +116,7 @@ public static class GenomeEvolution
     {
         settings ??= MutationSettings.Default;
         settings.Validate();
+        int side = ValidateLocality(genome.InputCount, settings.LocalRadius);
         var nodes = genome.Nodes.ToBuilder();
         int nextId = genome.NextId;
         float scale = random.Unit() < 0.1f ? settings.LargeWeightStep : settings.WeightStep;
@@ -145,7 +148,7 @@ public static class GenomeEvolution
                     int available = genome.InputCount + Math.Min(index, hiddenCount);
                     if (node.Inputs.Length >= available) break;
                     int source;
-                    do source = SourceAt(random.Next(available), genome.InputCount, nodes);
+                    do source = ProposeSource(node.Inputs, genome.InputCount, available, nodes, side, settings.LocalRadius, ref random);
                     while (node.Inputs.Any(l => l.Source == source));
                     nodes[index] = node with { Inputs = node.Inputs.Add(new Link(source, random.Signed(0.5f))) };
                     break;
@@ -173,7 +176,7 @@ public static class GenomeEvolution
                         incoming.Add(new Link(first, random.Signed(weightScale)));
                         while (incoming.Count < fanIn)
                         {
-                            int source = SourceAt(random.Next(available), genome.InputCount, nodes);
+                            int source = ProposeSource(incoming, genome.InputCount, available, nodes, side, settings.LocalRadius, ref random);
                             if (used.Add(source)) incoming.Add(new Link(source, random.Signed(weightScale)));
                         }
                         int newId = checked(nextId++);
@@ -225,6 +228,44 @@ public static class GenomeEvolution
             }
         }
         return new Genome(genome.InputCount, nextId, nodes.ToImmutable());
+    }
+
+    // Locality is a proposal prior, not an architectural constraint. Each proposal
+    // has at least a 25% chance of using the original global source distribution.
+    // The disabled path consumes no additional RNG values.
+    private static int ValidateLocality(int inputs, int radius)
+    {
+        if (radius == 0) return 0;
+        int side = (int)Math.Sqrt(inputs);
+        if (side * side != inputs || radius < 0 || radius >= side)
+            throw new ArgumentException("Locality requires a square raw pixel input and radius less than its side.");
+        return side;
+    }
+
+    private static int LocalPixel(IReadOnlyList<Link> incoming, int inputs, int side, int radius, ref RandomSource random)
+    {
+        if (radius == 0 || incoming.Count == 0 || random.Unit() >= 0.75f) return -1;
+        // A uniformly selected existing direct-pixel anchor gives its rectangular
+        // (Chebyshev) neighborhood. A hidden-neuron anchor instead falls back globally.
+        int source = incoming[random.Next(incoming.Count)].Source;
+        if (source >= inputs) return -1;
+        int row = source / side, col = source % side;
+        int minRow = Math.Max(0, row - radius), maxRow = Math.Min(side - 1, row + radius);
+        int minCol = Math.Max(0, col - radius), maxCol = Math.Min(side - 1, col + radius);
+        return (minRow + random.Next(maxRow - minRow + 1)) * side + minCol + random.Next(maxCol - minCol + 1);
+    }
+
+    private static int ProposePixel(IReadOnlyList<Link> incoming, int inputs, int side, int radius, ref RandomSource random)
+    {
+        int local = LocalPixel(incoming, inputs, side, radius, ref random);
+        return local < 0 ? random.Next(inputs) : local;
+    }
+
+    private static int ProposeSource(IReadOnlyList<Link> incoming, int inputs, int available,
+        ImmutableArray<Neuron>.Builder nodes, int side, int radius, ref RandomSource random)
+    {
+        int local = LocalPixel(incoming, inputs, side, radius, ref random);
+        return local < 0 ? SourceAt(random.Next(available), inputs, nodes) : local;
     }
 
     private static int SourceAt(int index, int inputs, ImmutableArray<Neuron>.Builder nodes) =>

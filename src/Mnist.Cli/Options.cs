@@ -11,15 +11,16 @@ internal sealed class Options
     {
         Command = args.Length == 0 ? "help" : args[0];
         if (Command is "-h" or "--help") Command = "help";
-        if (Command is not ("train" or "resume" or "benchmark" or "visualize" or "help"))
+        if (Command is not ("train" or "resume" or "benchmark" or "visualize" or "robustness" or "help"))
             throw new ArgumentException($"Unknown command: {Command}");
         string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only", "visualize-best"];
         string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size", "elite-fraction",
             "initial-fan-in", "max-hidden", "max-links", "max-fan-in", "link-penalty", "baseline-hidden", "baseline-epochs",
-            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features", "neuron-birth"];
+            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features", "neuron-birth", "local-radius"];
         var allowed = new HashSet<string>(Command switch
         {
             "visualize" => ["output", "hide-direct"],
+            "robustness" => ["output", "test-dir", "download-test"],
             "resume" => common,
             _ => common.Concat(defining)
         });
@@ -80,7 +81,7 @@ internal sealed class Options
             Limits: new GraphLimits(Int("initial-fan-in", 8), Int("max-hidden", 128), Int("max-links", 2048), Flag("max-fan-in") ? Int("max-fan-in", 0) : null),
             Mutation: new MutationSettings((float)Double("weight-step", 0.22), (float)Double("large-weight-step", 0.8),
                 Int("weight-edit-divisor", 12), (float)Double("structure-rate", 0.65), fixedActivation, activation == "extended",
-                fixedAggregation, aggregation == "mixed", birth),
+                fixedAggregation, aggregation == "mixed", birth, Int("local-radius", 0)),
             Features: String("features", "raw").ToLowerInvariant() switch
             {
                 "raw" => InputFeatureMode.Raw,
