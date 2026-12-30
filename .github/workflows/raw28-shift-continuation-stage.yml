@@ -104,6 +104,8 @@ jobs:
           t=json.loads((p/'shift-test.json').read_text())
           assert len(t['shifts']) == 13 and all(r['metrics']['samples'] == 10000 for r in t['shifts'])
           assert t['checkpointGeneration'] == s['completedGenerations']
+          assert t['config'] == s['config'] and t['testFingerprint'] == s['testFingerprint']
+          assert len(t['meanByDistance']) == 3 and [r['distance'] for r in t['meanByDistance']] == [1, 2, 3]
           assert t['shifts'][0]['metrics']['correct'] == s['evolvedGraph']['test']['correct']
           print('FINAL_RAW28_SHIFT_SUMMARY ' + json.dumps(s))
           print('FINAL_RAW28_SHIFT_PROFILE ' + json.dumps(t))

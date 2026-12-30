@@ -5,6 +5,11 @@ namespace Mnist.Cli;
 internal static class TranslationTest
 {
     private sealed record ShiftResult(int Dx, int Dy, Metrics Metrics);
+    private sealed record ShiftMean(int Distance, double Accuracy, double MacroF1);
+    // CheckpointStore.Json ignores read-only properties; positional records have
+    // init accessors and preserve all metadata (unlike anonymous types).
+    private sealed record ShiftProfile(ExperimentConfig Config, int CheckpointGeneration,
+        int ChampionGeneration, string TestFingerprint, List<ShiftResult> Shifts, ShiftMean[] MeanByDistance);
 
     public static async Task<int> Run(Options options, CancellationToken token)
     {
@@ -37,19 +42,13 @@ internal static class TranslationTest
             Evaluate(0, -distance); Evaluate(0, distance);
             Evaluate(-distance, 0); Evaluate(distance, 0);
         }
-        CheckpointStore.WriteJson(Path.Combine(directory, "shift-test.json"), new
+        ShiftMean[] means = Enumerable.Range(1, 3).Select(distance =>
         {
-            checkpoint.Config,
-            checkpointGeneration = checkpoint.NextGeneration,
-            championGeneration = champion.Generation,
-            testFingerprint = data.Fingerprint,
-            shifts = results,
-            meanByDistance = Enumerable.Range(1, 3).Select(distance =>
-            {
-                var group = results.Where(r => Math.Abs(r.Dx) + Math.Abs(r.Dy) == distance).ToArray();
-                return new { distance, accuracy = group.Average(r => r.Metrics.Accuracy), macroF1 = group.Average(r => r.Metrics.MacroF1) };
-            })
-        });
+            var group = results.Where(r => Math.Abs(r.Dx) + Math.Abs(r.Dy) == distance).ToArray();
+            return new ShiftMean(distance, group.Average(r => r.Metrics.Accuracy), group.Average(r => r.Metrics.MacroF1));
+        }).ToArray();
+        CheckpointStore.WriteJson(Path.Combine(directory, "shift-test.json"), new ShiftProfile(
+            checkpoint.Config, checkpoint.NextGeneration, champion.Generation, data.Fingerprint, results, means));
         return 0;
     }
 }
