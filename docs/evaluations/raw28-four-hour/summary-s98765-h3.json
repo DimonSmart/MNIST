@@ -1,0 +1,284 @@
+{
+  "status": "paused-time-limit",
+  "completedGenerations": 47232,
+  "config": {
+    "seed": 98765,
+    "resolution": 28,
+    "trainCount": 50000,
+    "validationCount": 10000,
+    "population": 96,
+    "batchSize": 3000,
+    "linkPenalty": 0.00001,
+    "baselineHidden": 32,
+    "baselineEpochs": 8,
+    "limits": {
+      "initialFanIn": 32,
+      "maxHidden": 512,
+      "maxLinks": 8192,
+      "maxFanIn": 128
+    },
+    "mutation": {
+      "weightStep": 0.08,
+      "largeWeightStep": 0.28,
+      "weightEditDivisor": 128,
+      "structureRate": 0.65,
+      "hiddenActivation": "Sigmoid"
+    },
+    "eliteFraction": 0.2
+  },
+  "runtime": ".NET 10.0.16",
+  "os": "Ubuntu 26.04.1 LTS",
+  "buildVersion": "1.0.0+5073cf1ab560c15309a0055479a642cb6af12191",
+  "logicalProcessors": 4,
+  "workers": 4,
+  "reportEvery": 1000,
+  "runWallSeconds": 10800.2925865,
+  "trainFingerprint": "205fff3558bcb18026e1fd98e3ee17a94675ae873e7c6523dcc1c256a0e42ea8:023fd3d4a12cce252fdf1b809238f8db96cef6fcb576f138783be003bd386b7d",
+  "testFingerprint": null,
+  "evolvedGraph": {
+    "name": "evolved sparse DAG",
+    "validation": {
+      "samples": 10000,
+      "correct": 9156,
+      "loss": 0.3050305543222436,
+      "accuracy": 0.9156,
+      "macroPrecision": 0.9147250436436917,
+      "macroRecall": 0.914673610726261,
+      "macroF1": 0.9146352667705328,
+      "perClass": [
+        {
+          "digit": 0,
+          "support": 987,
+          "truePositive": 945,
+          "falsePositive": 42,
+          "falseNegative": 42,
+          "precision": 0.9574468085106383,
+          "recall": 0.9574468085106383,
+          "f1": 0.9574468085106385
+        },
+        {
+          "digit": 1,
+          "support": 1124,
+          "truePositive": 1088,
+          "falsePositive": 66,
+          "falseNegative": 36,
+          "precision": 0.9428076256499134,
+          "recall": 0.9679715302491103,
+          "f1": 0.9552238805970149
+        },
+        {
+          "digit": 2,
+          "support": 993,
+          "truePositive": 876,
+          "falsePositive": 92,
+          "falseNegative": 117,
+          "precision": 0.9049586776859504,
+          "recall": 0.8821752265861027,
+          "f1": 0.8934217236104028
+        },
+        {
+          "digit": 3,
+          "support": 1022,
+          "truePositive": 911,
+          "falsePositive": 103,
+          "falseNegative": 111,
+          "precision": 0.8984220907297831,
+          "recall": 0.8913894324853229,
+          "f1": 0.8948919449901769
+        },
+        {
+          "digit": 4,
+          "support": 974,
+          "truePositive": 902,
+          "falsePositive": 81,
+          "falseNegative": 72,
+          "precision": 0.9175991861648016,
+          "recall": 0.9260780287474333,
+          "f1": 0.9218191108840061
+        },
+        {
+          "digit": 5,
+          "support": 904,
+          "truePositive": 807,
+          "falsePositive": 107,
+          "falseNegative": 97,
+          "precision": 0.8829321663019694,
+          "recall": 0.8926991150442478,
+          "f1": 0.8877887788778879
+        },
+        {
+          "digit": 6,
+          "support": 986,
+          "truePositive": 932,
+          "falsePositive": 72,
+          "falseNegative": 54,
+          "precision": 0.9282868525896414,
+          "recall": 0.9452332657200812,
+          "f1": 0.9366834170854271
+        },
+        {
+          "digit": 7,
+          "support": 1044,
+          "truePositive": 971,
+          "falsePositive": 75,
+          "falseNegative": 73,
+          "precision": 0.9282982791586998,
+          "recall": 0.9300766283524904,
+          "f1": 0.9291866028708133
+        },
+        {
+          "digit": 8,
+          "support": 975,
+          "truePositive": 846,
+          "falsePositive": 102,
+          "falseNegative": 129,
+          "precision": 0.8924050632911392,
+          "recall": 0.8676923076923077,
+          "f1": 0.8798751950078003
+        },
+        {
+          "digit": 9,
+          "support": 991,
+          "truePositive": 878,
+          "falsePositive": 104,
+          "falseNegative": 113,
+          "precision": 0.8940936863543788,
+          "recall": 0.8859737638748738,
+          "f1": 0.8900152052711606
+        }
+      ]
+    },
+    "test": null,
+    "activeNeurons": 23,
+    "activeLinks": 1010,
+    "inferenceMsPerImage": null,
+    "trainingSeconds": 10776.715544400058
+  },
+  "denseBaseline": {
+    "name": "dense MLP baseline",
+    "validation": {
+      "samples": 10000,
+      "correct": 9477,
+      "loss": 0.23567103308129372,
+      "accuracy": 0.9477,
+      "macroPrecision": 0.947626520736341,
+      "macroRecall": 0.9473717752444066,
+      "macroF1": 0.9473393636345067,
+      "perClass": [
+        {
+          "digit": 0,
+          "support": 987,
+          "truePositive": 945,
+          "falsePositive": 30,
+          "falseNegative": 42,
+          "precision": 0.9692307692307692,
+          "recall": 0.9574468085106383,
+          "f1": 0.963302752293578
+        },
+        {
+          "digit": 1,
+          "support": 1124,
+          "truePositive": 1103,
+          "falsePositive": 27,
+          "falseNegative": 21,
+          "precision": 0.9761061946902655,
+          "recall": 0.9813167259786477,
+          "f1": 0.9787045252883763
+        },
+        {
+          "digit": 2,
+          "support": 993,
+          "truePositive": 918,
+          "falsePositive": 69,
+          "falseNegative": 75,
+          "precision": 0.9300911854103343,
+          "recall": 0.9244712990936556,
+          "f1": 0.9272727272727272
+        },
+        {
+          "digit": 3,
+          "support": 1022,
+          "truePositive": 923,
+          "falsePositive": 59,
+          "falseNegative": 99,
+          "precision": 0.939918533604888,
+          "recall": 0.9031311154598826,
+          "f1": 0.9211576846307385
+        },
+        {
+          "digit": 4,
+          "support": 974,
+          "truePositive": 931,
+          "falsePositive": 61,
+          "falseNegative": 43,
+          "precision": 0.938508064516129,
+          "recall": 0.9558521560574949,
+          "f1": 0.9471007121057986
+        },
+        {
+          "digit": 5,
+          "support": 904,
+          "truePositive": 861,
+          "falsePositive": 39,
+          "falseNegative": 43,
+          "precision": 0.9566666666666667,
+          "recall": 0.952433628318584,
+          "f1": 0.9545454545454545
+        },
+        {
+          "digit": 6,
+          "support": 986,
+          "truePositive": 956,
+          "falsePositive": 28,
+          "falseNegative": 30,
+          "precision": 0.9715447154471545,
+          "recall": 0.9695740365111561,
+          "f1": 0.9705583756345177
+        },
+        {
+          "digit": 7,
+          "support": 1044,
+          "truePositive": 1006,
+          "falsePositive": 26,
+          "falseNegative": 38,
+          "precision": 0.9748062015503876,
+          "recall": 0.9636015325670498,
+          "f1": 0.9691714836223507
+        },
+        {
+          "digit": 8,
+          "support": 975,
+          "truePositive": 920,
+          "falsePositive": 122,
+          "falseNegative": 55,
+          "precision": 0.8829174664107485,
+          "recall": 0.9435897435897436,
+          "f1": 0.9122459097669807
+        },
+        {
+          "digit": 9,
+          "support": 991,
+          "truePositive": 914,
+          "falsePositive": 62,
+          "falseNegative": 77,
+          "precision": 0.9364754098360656,
+          "recall": 0.922300706357215,
+          "f1": 0.9293340111845451
+        }
+      ]
+    },
+    "test": null,
+    "activeNeurons": 42,
+    "activeLinks": 25408,
+    "inferenceMsPerImage": null,
+    "trainingSeconds": 17.0611485
+  },
+  "reference": {
+    "name": "Kaggle CNN example",
+    "accuracy": 0.995,
+    "dataset": "Kaggle Digit Recognizer 28,000-image competition test set",
+    "source": "https://www.kaggle.com/competitions/digit-recognizer/discussion/523227",
+    "note": "Notebook author's reported public accuracy; precision/recall/F1 unavailable. Different split, not directly comparable."
+  },
+  "inputPipelineMsPerImage": null
+}
