@@ -54,11 +54,11 @@ def curves(ax, series, metric="validation_accuracy"):
 
 fig, ax = plt.subplots(figsize=(8,4.4))
 curves(ax,[
- ("Unchanged control", ("raw28-long","raw28-capacity-control","raw28-long-batch-control","raw28-long-batch-extend-control")),
+ ("Unchanged control", ("raw28-long","raw28-capacity-control","raw28-long-batch-control","raw28-long-batch-extend-control","raw28-global-batch-h14-control")),
  ("Local links from start",("raw28-locality-r1","raw28-locality-zero")),
- ("Local links at hour 7",("raw28-late-locality","raw28-locality-half-control")),
- ("Batch 6000 at hour 7",("raw28-long-batch-batch6000","raw28-long-batch-extend-batch6000")),
- ("Half mutation at hour 8",("raw28-mutation-scale-half","raw28-mutation-half-extend-half"))])
+ ("Local links at hour 7",("raw28-late-locality","raw28-locality-half-control","raw28-local-control-h14-control")),
+ ("Batch 6000 at hour 7",("raw28-long-batch-batch6000","raw28-long-batch-extend-batch6000","raw28-global-batch-h14-batch6000")),
+ ("Half mutation at hour 8",("raw28-mutation-scale-half","raw28-mutation-half-extend-half","raw28-global-half-h14-half"))])
 ax.set_title("Raw MNIST: paired learning trajectories",fontweight="bold")
 save(fig,"29-raw28-trajectories.png")
 
@@ -76,13 +76,13 @@ axs[1].set_ylim(87,92);axs[1].set_title("Neuron functions and fitness: first hou
 save(fig,"30-raw28-locality-formulas.png")
 
 fig, axs=plt.subplots(1,2,figsize=(10,4.4))
-curves(axs[0],[("Control",("raw28-long-batch-control","raw28-long-batch-extend-control")),
- ("Batch 6000",("raw28-long-batch-batch6000","raw28-long-batch-extend-batch6000")),
- ("Half step",("raw28-mutation-scale-half","raw28-mutation-half-extend-half")),
+curves(axs[0],[("Control",("raw28-long-batch-control","raw28-long-batch-extend-control","raw28-global-batch-h14-control")),
+ ("Batch 6000",("raw28-long-batch-batch6000","raw28-long-batch-extend-batch6000","raw28-global-batch-h14-batch6000")),
+ ("Half step",("raw28-mutation-scale-half","raw28-mutation-half-extend-half","raw28-global-half-h14-half")),
  ("Quarter step",("raw28-mutation-scale-quarter",))])
 axs[0].set_title("Forks from mature global graph")
-curves(axs[1],[("Unchanged locality",("raw28-late-locality","raw28-locality-half-control")),
- ("Batch 6000",("raw28-locality-mature-batch6000",)),
+curves(axs[1],[("Unchanged locality",("raw28-late-locality","raw28-locality-half-control","raw28-local-control-h14-control")),
+ ("Batch 6000",("raw28-locality-mature-batch6000","raw28-locality-batch-extend-batch6000")),
  ("Quarter step",("raw28-locality-mature-quarter",)),
  ("Half step",("raw28-locality-half-half",))])
 axs[1].set_title("Forks from mature local graph")
