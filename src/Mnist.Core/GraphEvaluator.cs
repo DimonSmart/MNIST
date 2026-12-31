@@ -62,36 +62,51 @@ public sealed class GraphEvaluator : IClassifier
         for (int i = 0; i < _steps.Length; i++)
         {
             Step step = _steps[i];
-            // Preserve the original floating-point accumulation order for sum.
-            float combined = step.Aggregation switch
+            // Most evolved raw-pixel graphs contain only Sum nodes. Hoist
+            // aggregation dispatch out of their inner link loop; preserve
+            // multiplication/addition order and float precision exactly.
+            float combined;
+            if (step.Aggregation == Aggregation.Sum)
             {
-                Aggregation.Max => float.NegativeInfinity,
-                Aggregation.Min => float.PositiveInfinity,
-                Aggregation.Sum => step.Bias,
-                Aggregation.Product => 1,
-                _ => 0
-            };
-            int end = step.Offset + step.Length;
-            for (int j = step.Offset; j < end; j++)
+                combined = step.Bias;
+                int end = step.Offset + step.Length;
+                for (int j = step.Offset; j < end; j++)
+                {
+                    var link = _links[j];
+                    float value = link.Source < InputCount ? input[link.Source] : _values[link.Source - InputCount];
+                    float weighted = value * link.Weight;
+                    combined += weighted;
+                }
+            }
+            else
             {
-                var link = _links[j];
-                float value = link.Source < InputCount ? input[link.Source] : _values[link.Source - InputCount];
-                float weighted = value * link.Weight;
                 combined = step.Aggregation switch
                 {
-                    Aggregation.Max => Math.Max(combined, weighted),
-                    Aggregation.Min => Math.Min(combined, weighted),
-                    // One input is a pass-through, preserving the split-link starting point.
-                    Aggregation.AbsDifference => j == step.Offset
-                        ? weighted : combined - weighted / (step.Length - 1),
-                    // Bound each multiply to keep even long products finite.
-                    Aggregation.Product => Math.Clamp(combined * weighted, -32f, 32f),
-                    _ => combined + weighted
+                    Aggregation.Max => float.NegativeInfinity,
+                    Aggregation.Min => float.PositiveInfinity,
+                    Aggregation.Product => 1,
+                    _ => 0
                 };
+                int end = step.Offset + step.Length;
+                for (int j = step.Offset; j < end; j++)
+                {
+                    var link = _links[j];
+                    float value = link.Source < InputCount ? input[link.Source] : _values[link.Source - InputCount];
+                    float weighted = value * link.Weight;
+                    combined = step.Aggregation switch
+                    {
+                        Aggregation.Max => Math.Max(combined, weighted),
+                        Aggregation.Min => Math.Min(combined, weighted),
+                        Aggregation.AbsDifference => j == step.Offset
+                            ? weighted : combined - weighted / (step.Length - 1),
+                        Aggregation.Product => Math.Clamp(combined * weighted, -32f, 32f),
+                        _ => combined + weighted
+                    };
+                }
+                if (step.Aggregation == Aggregation.Mean) combined /= step.Length;
+                if (step.Aggregation == Aggregation.AbsDifference && step.Length > 1) combined = Math.Abs(combined);
+                combined += step.Bias;
             }
-            if (step.Aggregation == Aggregation.Mean) combined /= step.Length;
-            if (step.Aggregation == Aggregation.AbsDifference && step.Length > 1) combined = Math.Abs(combined);
-            if (step.Aggregation != Aggregation.Sum) combined += step.Bias;
             // Prevent overflow for arbitrarily deep graphs.
             float z = Math.Clamp(combined, -32f, 32f);
             _values[i] = step.Activation switch

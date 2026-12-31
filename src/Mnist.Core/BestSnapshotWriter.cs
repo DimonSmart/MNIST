@@ -45,12 +45,12 @@ public sealed class BestSnapshotWriter
     }
 
     // Called at complete-generation boundaries. The best criterion is exactly the
-    // evolutionary validation objective, not a separately selected accuracy peak.
+    // configured evolutionary validation criterion, including accuracy-first.
     public void Observe(Champion? champion)
     {
         var current = _pending ?? _saved;
         if (champion != null && (current == null ||
-            champion.Objective(_config.LinkPenalty, _config.AccuracyWeight) < current.Objective(_config.LinkPenalty, _config.AccuracyWeight)))
+            Evolution.PreferChampion(champion, current, _config)))
         {
             if (_pending == null) _windowStart = _clock.GetTimestamp();
             _pending = champion;

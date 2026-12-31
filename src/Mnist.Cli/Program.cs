@@ -36,6 +36,8 @@ internal static class Program
                        --neuron-birth split|parallel (default split)
                        --local-radius 0 (raw pixels: positive radius biases new links locally)
                        --training-shift-pixels 0 (raw 28x28: shift approximately half of training batch)
+                       --hard-example-fraction 0 (up to 0.5; training examples only)
+                       --adaptive-mutation --accuracy-first-champion (optional research modes)
                        --features raw|center|deskew|hog|deskew-hog (HOG requires resolution 14)
                     Run controls: --data-dir legacy/Mnist --test-dir data/test --checkpoint-every 100
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only

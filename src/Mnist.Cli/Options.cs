@@ -16,7 +16,7 @@ internal sealed class Options
         string[] common = ["output", "data-dir", "generations", "workers", "checkpoint-every", "checkpoint-seconds", "report-every", "hours", "test-dir", "download-test", "validation-only", "visualize-best"];
         string[] defining = ["seed", "resolution", "train-count", "validation-count", "population", "batch-size", "elite-fraction",
             "initial-fan-in", "max-hidden", "max-links", "max-fan-in", "link-penalty", "accuracy-weight", "baseline-hidden", "baseline-epochs",
-            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features", "neuron-birth", "local-radius", "training-shift-pixels"];
+            "weight-step", "large-weight-step", "weight-edit-divisor", "structure-rate", "activation", "aggregation", "features", "neuron-birth", "local-radius", "training-shift-pixels", "hard-example-fraction", "adaptive-mutation", "accuracy-first-champion"];
         var allowed = new HashSet<string>(Command switch
         {
             "visualize" => ["output", "hide-direct"],
@@ -30,7 +30,7 @@ internal sealed class Options
             string name = args[i][2..];
             if (!allowed.Contains(name) || _values.ContainsKey(name))
                 throw new ArgumentException($"Unknown, duplicate or immutable option --{name}.");
-            if (name is "download-test" or "validation-only" or "visualize-best" or "hide-direct") { _values.Add(name, "true"); continue; }
+            if (name is "download-test" or "validation-only" or "visualize-best" or "hide-direct" or "adaptive-mutation" or "accuracy-first-champion") { _values.Add(name, "true"); continue; }
             if (++i == args.Length || args[i].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException($"Missing value for --{name}.");
             _values.Add(name, args[i]);
@@ -91,7 +91,9 @@ internal sealed class Options
                 "hog" => InputFeatureMode.Hog,
                 "deskew-hog" => InputFeatureMode.DeskewHog,
                 _ => throw new ArgumentException("Unknown --features.")
-            }, EliteFraction: Double("elite-fraction", 0.10), AccuracyWeight: Double("accuracy-weight", 0), TrainingShiftPixels: Int("training-shift-pixels", 0));
+            }, EliteFraction: Double("elite-fraction", 0.10), AccuracyWeight: Double("accuracy-weight", 0), TrainingShiftPixels: Int("training-shift-pixels", 0),
+            HardExampleFraction: Double("hard-example-fraction", 0), AdaptiveMutation: Flag("adaptive-mutation"),
+            AccuracyFirstChampion: Flag("accuracy-first-champion"));
         config.Validate();
         return config;
     }
