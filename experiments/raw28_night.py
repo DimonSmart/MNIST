@@ -94,7 +94,8 @@ def validate_state(folder, seed, variant, *, allow_test=False):
     assert summary["config"] == state["config"]
     assert summary["evolvedGraph"]["validation"] == state["champion"]["validation"]
     assert summary["evolvedGraph"]["validation"]["samples"] == 10000
-    assert not summary["evolvedGraph"]["test"] if not allow_test else True
+    if not allow_test:
+        assert summary["evolvedGraph"]["test"] is None
     return state, summary
 
 
@@ -169,7 +170,7 @@ def hour(args):
     subprocess.run(["dotnet", str(CLI), "resume", "--output", str(folder), *budget,
                     "--workers", str(args.workers), "--report-every", "1000",
                     "--checkpoint-every", "10000", "--checkpoint-seconds", "120",
-                    "--visualize-best", "--validation-only"], check=True, cwd=ROOT)
+                    "--visualize-best", "--validation-only", *(["--packed-batch"] if args.packed_batch else [])], check=True, cwd=ROOT)
     state, summary = validate_state(folder, args.seed, args.variant)
     assert state["config"] == before["config"] and state["baseline"] == before["baseline"]
     assert state["nextGeneration"] > start
@@ -189,7 +190,8 @@ def hour(args):
                 "generation": state["nextGeneration"], "previousGeneration": start,
                 "elapsedSeconds": elapsed, "validation": state["champion"]["validation"]["accuracy"],
                 "loss": state["champion"]["validation"]["loss"],
-                "nodes": state["champion"]["activeNeurons"], "links": state["champion"]["activeLinks"]}
+                "nodes": state["champion"]["activeNeurons"], "links": state["champion"]["activeLinks"],
+                "packedBatch": args.packed_batch}
     write(folder / "evidence.json", evidence)
     print("NIGHT_HOUR " + json.dumps(evidence), flush=True)
 
@@ -340,6 +342,7 @@ def main():
     parser.add_argument("--hour", type=int)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--smoke-generations", type=int)
+    parser.add_argument("--packed-batch", action="store_true")
     args = parser.parse_args()
     globals()[args.command](args)
 

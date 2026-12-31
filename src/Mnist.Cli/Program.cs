@@ -43,6 +43,7 @@ internal static class Program
                        --checkpoint-seconds 60 --workers 0 (auto; 1 sequential) --validation-only
                        --hours 24 (stop at generation boundary) --report-every 1000
                        --visualize-best (save a refreshed best-network.svg with best.json)
+                       --packed-batch (experimental exact SIMD across independent training images)
                     """);
                 return 0;
             }
@@ -78,8 +79,9 @@ internal static class Program
         samples = PixelTranslation.TrainingBatch(samples, config.Resolution, config.TrainingShiftPixels, config.Seed, 0);
         // Warm both execution modes before taking two matched measurements.
         int workers = options.Workers();
-        _ = Evolution.EvaluatePopulation(population, samples, 1, token);
-        _ = Evolution.EvaluatePopulation(population, samples, workers, token);
+        bool packedBatch = options.Flag("packed-batch");
+        _ = Evolution.EvaluatePopulation(population, samples, 1, token, packedBatch);
+        _ = Evolution.EvaluatePopulation(population, samples, workers, token, packedBatch);
         // Full-workload warmup for tiered compilation, alternate ordering.
         var ratios = new List<double>();
         for (int repeat = 1; repeat <= 3; repeat++)
@@ -92,7 +94,7 @@ internal static class Program
             var (par, t2) = parallel;
             ratios.Add(t1 / t2);
             bool same = seq.SequenceEqual(par) && Evolution.Rank(seq, config.LinkPenalty, config.AccuracyWeight).SequenceEqual(Evolution.Rank(par, config.LinkPenalty, config.AccuracyWeight));
-            Console.WriteLine($"repeat {repeat}: {population.Length} genomes × {samples.Length} images; workers={workers} CPU={Environment.ProcessorCount} seq={t1:F2}ms par={t2:F2}ms speedup={t1 / t2:F2} same_scores={same}");
+            Console.WriteLine($"repeat {repeat}: {population.Length} genomes × {samples.Length} images; workers={workers} packedBatch={packedBatch} CPU={Environment.ProcessorCount} seq={t1:F2}ms par={t2:F2}ms speedup={t1 / t2:F2} same_scores={same}");
             if (!same) return 2;
         }
         Console.WriteLine($"median speedup={ratios.Order().ElementAt(1):F2}");
@@ -100,7 +102,7 @@ internal static class Program
         (Fitness[], double) Measure(int count)
         {
             var sw = Stopwatch.StartNew();
-            Fitness[] result = Evolution.EvaluatePopulation(population, samples, count, token);
+            Fitness[] result = Evolution.EvaluatePopulation(population, samples, count, token, packedBatch);
             return (result, sw.Elapsed.TotalMilliseconds);
         }
     }
@@ -117,6 +119,7 @@ internal static class Program
             throw new IOException("Output contains experiment files but no checkpoint. Use another output directory.");
         if (resume != File.Exists(file))
             throw new IOException(resume ? "No checkpoint in output directory." : "Output already has a checkpoint; use resume or another output directory.");
+        bool packedBatch = options.Flag("packed-batch");
         int workers = options.Workers(), every = options.Int("checkpoint-every", 100), seconds = options.Int("checkpoint-seconds", 60);
         if (every < 1 || seconds < 1) throw new ArgumentException("Checkpoint intervals must be positive.");
         Checkpoint? state = resume ? CheckpointStore.Load(file) : null;
@@ -143,7 +146,7 @@ internal static class Program
         var best = new BestSnapshotWriter(directory, config, visualize);
         best.Observe(state.Champion);
         Results.Save(directory, state, workers);
-        Console.WriteLine($"seed={config.Seed} resolution={config.Resolution} features={config.Features} inputs={config.Resolution * config.Resolution} train={data.Train.Length} validation={data.Validation.Length} pop={config.Population} batch={config.BatchSize} workers={workers} CPU={Environment.ProcessorCount} start={state.NextGeneration} target={target}");
+        Console.WriteLine($"seed={config.Seed} resolution={config.Resolution} features={config.Features} inputs={config.Resolution * config.Resolution} train={data.Train.Length} validation={data.Validation.Length} pop={config.Population} batch={config.BatchSize} workers={workers} packedBatch={packedBatch} SIMD lanes={System.Numerics.Vector<float>.Count} CPU={Environment.ProcessorCount} start={state.NextGeneration} target={target}");
         Console.WriteLine($"External orientation (*): {Results.Reference.Name} accuracy={Results.Reference.Accuracy:P2}; P/R/F1=n/a; different test set, non-comparable.");
         var sinceSave = Stopwatch.StartNew();
         var runTime = Stopwatch.StartNew();
@@ -164,7 +167,7 @@ internal static class Program
                 token.ThrowIfCancellationRequested();
                 // Commit only a fully completed generation. Cancellation inside Advance
                 // leaves the previous immutable state intact.
-                state = Evolution.Advance(state, data, workers, token).StampWall(priorWall + runTime.Elapsed.TotalSeconds);
+                state = Evolution.Advance(state, data, workers, token, packedBatch).StampWall(priorWall + runTime.Elapsed.TotalSeconds);
                 best.Observe(state.Champion);
                 GenerationReport g = state.Latest!;
                 if (g.Generation == 1 || g.Generation % state.ReportEvery == 0 || g.Generation == target)

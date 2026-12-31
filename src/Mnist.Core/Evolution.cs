@@ -143,12 +143,19 @@ public static class Evolution
             null, null, ImmutableArray<GenerationReport>.Empty, 0);
     }
 
-    public static Fitness[] EvaluatePopulation(ImmutableArray<Genome> population, Sample[] samples, int workers, CancellationToken token = default)
+    public static Fitness[] EvaluatePopulation(ImmutableArray<Genome> population, Sample[] samples, int workers, CancellationToken token = default, bool packedBatch = false)
     {
         if (workers < 1) throw new ArgumentOutOfRangeException(nameof(workers));
         var scores = new Fitness[population.Length];
+        // Pack once; the same immutable transpose is safely shared by workers.
+        using PackedSamples? packed = packedBatch && System.Numerics.Vector.IsHardwareAccelerated
+            ? new PackedSamples(samples, token) : null;
         // Score slot i is exclusively owned by iteration i. No scheduler-dependent RNG.
-        void Evaluate(int i) => scores[i] = Scoring.Evaluate(new GraphEvaluator(population[i]), samples, token);
+        void Evaluate(int i)
+        {
+            var evaluator = new GraphEvaluator(population[i]);
+            scores[i] = packed == null ? Scoring.Evaluate(evaluator, samples, token) : evaluator.EvaluatePacked(packed, token);
+        }
         if (workers == 1)
             for (int i = 0; i < population.Length; i++) Evaluate(i);
         else
@@ -247,7 +254,7 @@ public static class Evolution
             incumbent.Objective(config.LinkPenalty, config.AccuracyWeight);
     }
 
-    public static Checkpoint Advance(Checkpoint state, DataSplit data, int workers, CancellationToken token = default)
+    public static Checkpoint Advance(Checkpoint state, DataSplit data, int workers, CancellationToken token = default, bool packedBatch = false)
     {
         var config = state.Config;
         if (data.Fingerprint != state.TrainFingerprint || data.Train.Length != config.TrainCount ||
@@ -259,7 +266,7 @@ public static class Evolution
             state.Champion, config.HardExampleFraction, token);
         batch = PixelTranslation.TrainingBatch(batch, config.Resolution, config.TrainingShiftPixels, config.Seed, generation);
         // All scores recomputed for the current batch, even for elites.
-        Fitness[] scores = EvaluatePopulation(state.Population, batch, workers, token);
+        Fitness[] scores = EvaluatePopulation(state.Population, batch, workers, token, packedBatch);
         int[] rank = Rank(scores, config.LinkPenalty, config.AccuracyWeight);
         Champion? champion = state.Champion;
         // Only validation selects the retained model. Official test is not accessible here.
