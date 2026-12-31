@@ -37,7 +37,8 @@ public sealed record Metrics(int Samples, int Correct, double Loss, double Accur
 
 public readonly record struct Fitness(double Loss, double Accuracy, int ActiveNeurons, int ActiveLinks)
 {
-    public double Objective(double linkPenalty) => Loss + linkPenalty * ActiveLinks;
+    public double Objective(double linkPenalty, double accuracyWeight = 0) =>
+        Loss + linkPenalty * ActiveLinks + accuracyWeight * (1 - Accuracy);
 }
 
 public static class Scoring

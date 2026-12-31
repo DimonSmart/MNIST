@@ -68,6 +68,7 @@ public sealed class GraphEvaluator : IClassifier
                 Aggregation.Max => float.NegativeInfinity,
                 Aggregation.Min => float.PositiveInfinity,
                 Aggregation.Sum => step.Bias,
+                Aggregation.Product => 1,
                 _ => 0
             };
             int end = step.Offset + step.Length;
@@ -80,10 +81,16 @@ public sealed class GraphEvaluator : IClassifier
                 {
                     Aggregation.Max => Math.Max(combined, weighted),
                     Aggregation.Min => Math.Min(combined, weighted),
+                    // One input is a pass-through, preserving the split-link starting point.
+                    Aggregation.AbsDifference => j == step.Offset
+                        ? weighted : combined - weighted / (step.Length - 1),
+                    // Bound each multiply to keep even long products finite.
+                    Aggregation.Product => Math.Clamp(combined * weighted, -32f, 32f),
                     _ => combined + weighted
                 };
             }
             if (step.Aggregation == Aggregation.Mean) combined /= step.Length;
+            if (step.Aggregation == Aggregation.AbsDifference && step.Length > 1) combined = Math.Abs(combined);
             if (step.Aggregation != Aggregation.Sum) combined += step.Bias;
             // Prevent overflow for arbitrarily deep graphs.
             float z = Math.Clamp(combined, -32f, 32f);

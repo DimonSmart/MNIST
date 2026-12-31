@@ -162,3 +162,43 @@ The Python 3 helper runs the actual CLI, records the complete per-run checkpoint
 ## Illustrated essay
 
 [Нейросеть без этажей (Russian, with English figures)](docs/book/mnist-neural-graph.md) explains the idea, measurements and microcontroller hypothesis. See [PDF rendering instructions](docs/book/README.md).
+
+### Reproduce the raw28 research continuations
+
+The current CLI understands checkpoints from the December raw28 experiments.
+The following settings remain explicit so an experiment can be reproduced without
+changing the defaults of earlier experiments:
+
+- `--elite-fraction 0.20`: keep the highest-ranked 20% each generation.
+- `--neuron-birth split|parallel`: split-link or parallel hidden-neuron birth.
+- `--local-radius 1`: bias new direct pixel links toward neighboring pixels,
+  while retaining global proposals. Zero disables locality without consuming
+  additional random numbers.
+- `--training-shift-pixels 1`: translate approximately half of each training
+  batch by a random nonzero offset in the specified square. Validation remains
+  unmodified. Zero disables augmentation.
+- `--accuracy-weight 0`: optional additional fitness term for classification
+  error; the default retains validation loss plus active-link penalty.
+- `--aggregation sum|mean|max|min|absdiff|product|mixed|extended`: the
+  chosen input aggregation, independently of the activation function.
+
+A GitHub Actions artifact is an outer ZIP that may contain another
+`result.zip`. After downloading, extract the inner archive into the output
+folder so `checkpoint.json` is directly inside it (not in a nested folder).
+Then run:
+
+```bash
+dotnet run -c Release --project src/Mnist.Cli -- resume --output runs/restored --hours 1 --workers 0 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+```
+
+Evaluate shift sensitivity of an already selected raw28 champion without
+training or changing its checkpoint:
+
+```bash
+dotnet run -c Release --project src/Mnist.Cli -- shift-test --output runs/restored --download-test
+```
+
+The output `shift-test.json` includes the clean official result and four
+horizontal/vertical translations at each distance of one, two and three
+pixels, with zeros filling the exposed edge. Report these separately from
+validation and clean test accuracy.

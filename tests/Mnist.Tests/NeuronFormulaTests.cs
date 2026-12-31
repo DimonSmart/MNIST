@@ -11,6 +11,8 @@ public sealed class NeuronFormulaTests
     [InlineData(Aggregation.Mean, -0.5f)]
     [InlineData(Aggregation.Max, 1.5f)]
     [InlineData(Aggregation.Min, -2.5f)]
+    [InlineData(Aggregation.AbsDifference, 4.5f)]
+    [InlineData(Aggregation.Product, -2.5f)]
     public void AggregationCombinesSignedProductsThenAddsBias(Aggregation aggregation, float expected)
     {
         // Weighted products 1 and -3, bias 0.5.
@@ -42,6 +44,8 @@ public sealed class NeuronFormulaTests
     [Theory]
     [InlineData(Activation.Sigmoid, Aggregation.Mean)]
     [InlineData(Activation.LeakyRelu, Aggregation.Min)]
+    [InlineData(Activation.Sigmoid, Aggregation.AbsDifference)]
+    [InlineData(Activation.Sigmoid, Aggregation.Product)]
     public void FixedFormulaSurvivesMutation(Activation activation, Aggregation aggregation)
     {
         var limits = new GraphLimits(3, 10, 100);
@@ -68,12 +72,14 @@ public sealed class NeuronFormulaTests
         Assert.True(hasHidden);
     }
 
-    [Fact]
-    public void MixedFormulaCanEvolveBothProperties()
+    [Theory]
+    [InlineData(false, 4)]
+    [InlineData(true, 6)]
+    public void MixedFormulaCanEvolveBothProperties(bool extended, int expectedAggregations)
     {
         var limits = new GraphLimits(3, 20, 200);
         var random = new RandomSource(21);
-        var settings = new MutationSettings(ExtendedActivations: true, EvolveAggregation: true);
+        var settings = new MutationSettings(ExtendedActivations: true, EvolveAggregation: true, ExtendedAggregations: extended);
         Genome genome = GenomeEvolution.Create(16, limits, ref random);
         var activations = new HashSet<Activation>();
         var aggregations = new HashSet<Aggregation>();
@@ -87,7 +93,24 @@ public sealed class NeuronFormulaTests
             }
         }
         Assert.Equal(6, activations.Count);
-        Assert.Equal(4, aggregations.Count);
+        Assert.Equal(expectedAggregations, aggregations.Count);
+    }
+
+    [Theory]
+    [InlineData(Aggregation.AbsDifference)]
+    [InlineData(Aggregation.Product)]
+    public void SingleLinkStartingPointMatchesSum(Aggregation aggregation)
+    {
+        var node = new Neuron(12, 0.5f, Activation.Linear, [new Link(0, -2)], aggregation);
+        Assert.Equal(-1.5f, Evaluate(node, [1, 0]));
+    }
+
+    [Fact]
+    public void AccuracyWeightCanPreferHigherAccuracyDespiteHigherCrossEntropy()
+    {
+        Fitness[] scores = [new(0.30, 0.88, 20, 500), new(0.34, 0.93, 20, 500)];
+        Assert.Equal(0, Evolution.Rank(scores, 0)[0]);
+        Assert.Equal(1, Evolution.Rank(scores, 0, 1)[0]);
     }
 
     private static float Evaluate(Neuron hidden, float[] input)
