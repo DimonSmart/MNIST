@@ -1,5 +1,6 @@
 """Generate charts from the verified raw-pixel experiment artifacts."""
 import csv
+import json
 from pathlib import Path
 from statistics import mean
 import matplotlib
@@ -106,7 +107,8 @@ fig,axs=plt.subplots(1,2,figsize=(10,4.2))
 for r in finals:
     axs[0].scatter(r["links"],100*r["test_accuracy"],s=23,color=colors[0],alpha=.45)
 axs[0].scatter(best["links"],100*best["test_accuracy"],s=55,marker="*",color=colors[1],label="Best by validation")
-axs[0].scatter(25408,94.77,s=60,marker="D",color=colors[2],label="Dense MLP")
+baseline = json.loads((data.parent / "raw28-three-hour/summary-3000.json").read_text())["denseBaseline"]
+axs[0].scatter(baseline["activeLinks"],100*baseline["test"]["accuracy"],s=60,marker="D",color=colors[2],label="Dense MLP")
 axs[0].set_xscale("log");axs[0].set_xlabel("Active connections (log scale)");axs[0].set_ylabel("Official test accuracy (%)")
 axs[0].legend(fontsize=8);axs[0].set_title("Accuracy versus graph size")
 digits=sorted([r for r in csv.DictReader((data/"test-per-digit.csv").open()) if int(r["artifact_id"])==int(best["id"])],key=lambda r:int(r["digit"]))
