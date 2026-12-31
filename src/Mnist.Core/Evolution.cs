@@ -11,7 +11,10 @@ public sealed record ExperimentConfig(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] InputFeatureMode Features = InputFeatureMode.Raw,
     double EliteFraction = 0.10,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double AccuracyWeight = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int TrainingShiftPixels = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int TrainingShiftPixels = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double HardExampleFraction = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool AdaptiveMutation = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool AccuracyFirstChampion = false)
 {
     public GraphLimits GraphLimits => Limits ?? new GraphLimits();
     public MutationSettings MutationOptions => Mutation ?? MutationSettings.Default;
@@ -25,6 +28,8 @@ public sealed record ExperimentConfig(
             EliteCount + Math.Max(1, Population / 20) + 1 >= Population || BaselineHidden < 0 || BaselineHidden > 1024 || BaselineEpochs < 1 || BaselineEpochs > 1000)
             throw new ArgumentException("Invalid experiment configuration.");
         InputFeatures.Validate(Resolution, Features);
+        if (!double.IsFinite(HardExampleFraction) || HardExampleFraction < 0 || HardExampleFraction > 0.5)
+            throw new ArgumentException("Hard example fraction must be in [0, 0.5].");
         if (TrainingShiftPixels < 0 || TrainingShiftPixels > 3 ||
             (TrainingShiftPixels > 0 && (Features != InputFeatureMode.Raw || Resolution != 28)))
             throw new ArgumentException("Training translations require raw 28x28 input; choose 0–3 pixels.");
@@ -138,12 +143,19 @@ public static class Evolution
             null, null, ImmutableArray<GenerationReport>.Empty, 0);
     }
 
-    public static Fitness[] EvaluatePopulation(ImmutableArray<Genome> population, Sample[] samples, int workers, CancellationToken token = default)
+    public static Fitness[] EvaluatePopulation(ImmutableArray<Genome> population, Sample[] samples, int workers, CancellationToken token = default, bool packedBatch = false)
     {
         if (workers < 1) throw new ArgumentOutOfRangeException(nameof(workers));
         var scores = new Fitness[population.Length];
+        // Pack once; the same immutable transpose is safely shared by workers.
+        using PackedSamples? packed = packedBatch && System.Numerics.Vector.IsHardwareAccelerated
+            ? new PackedSamples(samples, token) : null;
         // Score slot i is exclusively owned by iteration i. No scheduler-dependent RNG.
-        void Evaluate(int i) => scores[i] = Scoring.Evaluate(new GraphEvaluator(population[i]), samples, token);
+        void Evaluate(int i)
+        {
+            var evaluator = new GraphEvaluator(population[i]);
+            scores[i] = packed == null ? Scoring.Evaluate(evaluator, samples, token) : evaluator.EvaluatePacked(packed, token);
+        }
         if (workers == 1)
             for (int i = 0; i < population.Length; i++) Evaluate(i);
         else
@@ -167,7 +179,82 @@ public static class Evolution
         return order.Take(size).Select(i => train[i]).ToArray();
     }
 
-    public static Checkpoint Advance(Checkpoint state, DataSplit data, int workers, CancellationToken token = default)
+    // The first uniform portion comes from the exact historical sampler. The
+    // remaining slots pick difficult examples from a larger disjoint TRAINING
+    // candidate pool, scored by the prior validation champion (no gradients).
+    // Recomputed each generation from checkpoint state; no extra mutable RNG.
+    public static Sample[] HardExampleBatch(Sample[] train, int size, ulong seed, int generation,
+        Champion? champion, double fraction, CancellationToken token = default)
+    {
+        int hard = (int)Math.Floor(size * fraction);
+        if (champion is null || hard == 0 || size == train.Length)
+            return Batch(train, size, seed, generation);
+        int uniform = size - hard;
+        int poolSize = (int)Math.Min(train.Length, (long)size * 2);
+        Sample[] pool = Batch(train, poolSize, seed, generation);
+        // When a pool covers the entire train set Batch returns its original
+        // order; explicitly shuffle that exceptional case deterministically.
+        if (poolSize == train.Length)
+        {
+            pool = (Sample[])pool.Clone();
+            var random = RandomSource.For(seed, checked(generation * 2 + 1));
+            random.Shuffle(pool.AsSpan());
+        }
+        var evaluator = new GraphEvaluator(champion.Genome);
+        Span<float> logits = stackalloc float[Genome.Classes];
+        var ranked = new (double Loss, int Index)[poolSize - uniform];
+        for (int i = uniform; i < poolSize; i++)
+        {
+            if ((i & 63) == 0) token.ThrowIfCancellationRequested();
+            Sample sample = pool[i];
+            evaluator.Predict(sample.Pixels.Span, logits);
+            ranked[i - uniform] = (Scoring.CrossEntropy(logits, sample.Label), i);
+        }
+        Array.Sort(ranked, static (a, b) =>
+        {
+            int byLoss = b.Loss.CompareTo(a.Loss);
+            return byLoss != 0 ? byLoss : a.Index.CompareTo(b.Index);
+        });
+        var result = new Sample[size];
+        Array.Copy(pool, result, uniform);
+        for (int i = 0; i < hard; i++) result[uniform + i] = pool[ranked[i].Index];
+        return result;
+    }
+
+    // A deterministic scale ladder: mostly refinement while still improving,
+    // and more broad-search offspring after a validation-objective plateau.
+    // Existing structural mutation probabilities/topology remain untouched.
+    public static MutationSettings MutationForChild(MutationSettings basis, bool adaptive,
+        int generationsSinceChampion, int child)
+    {
+        if (!adaptive) return basis;
+        float factor = generationsSinceChampion < 5000
+            ? (child % 4 == 3 ? 1f : 0.5f)
+            : ((child % 4) switch { 0 => 0.5f, 3 => 2f, _ => 1f });
+        return basis with
+        {
+            WeightStep = Math.Min(8f, basis.WeightStep * factor),
+            LargeWeightStep = Math.Min(8f, basis.LargeWeightStep * factor)
+        };
+    }
+
+    public static bool PreferChampion(Champion candidate, Champion incumbent, ExperimentConfig config)
+    {
+        if (config.AccuracyFirstChampion)
+        {
+            // Accuracy is primary; smooth cross-entropy guides ties. Size is
+            // deliberately tertiary and cannot beat a more accurate model.
+            int byCorrect = candidate.Validation.Correct.CompareTo(incumbent.Validation.Correct);
+            if (byCorrect != 0) return byCorrect > 0;
+            int byLoss = candidate.Validation.Loss.CompareTo(incumbent.Validation.Loss);
+            if (byLoss != 0) return byLoss < 0;
+            return candidate.ActiveLinks < incumbent.ActiveLinks;
+        }
+        return candidate.Objective(config.LinkPenalty, config.AccuracyWeight) <
+            incumbent.Objective(config.LinkPenalty, config.AccuracyWeight);
+    }
+
+    public static Checkpoint Advance(Checkpoint state, DataSplit data, int workers, CancellationToken token = default, bool packedBatch = false)
     {
         var config = state.Config;
         if (data.Fingerprint != state.TrainFingerprint || data.Train.Length != config.TrainCount ||
@@ -175,10 +262,11 @@ public static class Evolution
             throw new InvalidDataException("The data split does not match the checkpoint.");
         var timer = Stopwatch.StartNew();
         int generation = checked(state.NextGeneration + 1);
-        Sample[] batch = Batch(data.Train, config.BatchSize, config.Seed, generation);
+        Sample[] batch = HardExampleBatch(data.Train, config.BatchSize, config.Seed, generation,
+            state.Champion, config.HardExampleFraction, token);
         batch = PixelTranslation.TrainingBatch(batch, config.Resolution, config.TrainingShiftPixels, config.Seed, generation);
         // All scores recomputed for the current batch, even for elites.
-        Fitness[] scores = EvaluatePopulation(state.Population, batch, workers, token);
+        Fitness[] scores = EvaluatePopulation(state.Population, batch, workers, token, packedBatch);
         int[] rank = Rank(scores, config.LinkPenalty, config.AccuracyWeight);
         Champion? champion = state.Champion;
         // Only validation selects the retained model. Official test is not accessible here.
@@ -188,7 +276,7 @@ public static class Evolution
             var evaluator = new GraphEvaluator(state.Population[i]);
             Metrics metrics = Scoring.Measure(evaluator, data.Validation, token);
             var candidate = new Champion(state.Population[i], metrics, generation, evaluator.ActiveNeurons, evaluator.ActiveLinks);
-            if (champion == null || candidate.Objective(config.LinkPenalty, config.AccuracyWeight) < champion.Objective(config.LinkPenalty, config.AccuracyWeight))
+            if (champion == null || PreferChampion(candidate, champion, config))
                 champion = candidate;
         }
         champion = champion ?? throw new InvalidOperationException("No champion produced.");
@@ -206,7 +294,8 @@ public static class Evolution
             token.ThrowIfCancellationRequested();
             int a = random.Next(rank.Length / 2), b = random.Next(rank.Length / 2);
             Genome parent = state.Population[rank[Math.Min(a, b)]];
-            Genome child = GenomeEvolution.Mutate(parent, config.GraphLimits, ref random, config.MutationOptions);
+            var mutation = MutationForChild(config.MutationOptions, config.AdaptiveMutation, generation - champion.Generation, mutated);
+            Genome child = GenomeEvolution.Mutate(parent, config.GraphLimits, ref random, mutation);
             // Validate at compilation too; fail loudly rather than repair malformed topology.
             child.Validate(config.GraphLimits.MaxHidden, config.GraphLimits.MaxLinks, config.GraphLimits.FanInLimit);
             mutated++;

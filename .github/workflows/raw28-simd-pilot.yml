@@ -1,0 +1,89 @@
+name: "MNIST raw28 exact SIMD pilot"
+on:
+  push:
+    branches:
+      - 'research/raw28-simd-20270101'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: raw28-simd-pilot-20270101
+  cancel-in-progress: false
+jobs:
+  pilot:
+    name: ${{ matrix.mode }} / seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        seed: [45678, 98765]
+        mode: [scalar, packed]
+        include:
+          - seed: 45678
+            source_run: 52875116247
+            source_artifact: raw28-long-batch-extend-batch6000-s45678-h13
+          - seed: 98765
+            source_run: 52894696130
+            source_artifact: raw28-locality-batch-extend-batch6000-s98765-h14
+    env:
+      SEED: ${{ matrix.seed }}
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.source_run }}
+          name: ${{ matrix.source_artifact }}
+          path: restore
+      - name: Restore exact source, unchanged evolutionary configuration
+        run: python3 experiments/raw28_night.py fork --seed "$SEED" --variant control --source restore --output runs/raw28
+      - name: Paired validation-only hour (runtime SIMD toggle only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          lscpu > runs/cpu.txt
+          free -h > runs/memory.txt
+          extra=()
+          if [[ "$MODE" == packed ]]; then extra=(--packed-batch); fi
+          /usr/bin/time -v -o runs/resources.txt python3 experiments/raw28_night.py hour --seed "$SEED" --variant control --hour 1 --output runs/raw28 --workers 4 "${extra[@]}" | tee runs/console.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-simd-${{ matrix.mode }}-s${{ matrix.seed }}
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+            runs/cpu.txt
+            runs/memory.txt
+            runs/resources.txt
+            runs/console.log
+  compare:
+    name: Compare throughput, memory and overlapping generation trajectories
+    needs: pilot
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw28-simd-*-s*
+          path: runs/pairs
+      - run: python3 experiments/raw28_speed_report.py --source runs/pairs --output runs/report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-simd-comparison
+          retention-days: 30
+          path: runs/report
