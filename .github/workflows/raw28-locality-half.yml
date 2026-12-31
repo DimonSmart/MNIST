@@ -1,0 +1,168 @@
+name: MNIST raw28 extend mature locality and compare half mutation scale
+on:
+  push:
+    branches:
+      - 'experiment/raw28-locality-half-20261231'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: raw28-locality-half-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  evolve:
+    name: Locality ${{ matrix.variant }} seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 230
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [45678, 98765]
+        variant: [control, half]
+    env:
+      SEED: ${{ matrix.seed }}
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52848916300
+          name: raw28-late-locality-s${{ matrix.seed }}-h10
+          path: restore
+      - name: Restore exact locality control or halve mutation scale
+        run: |
+          set -euo pipefail
+          mkdir -p runs/raw28
+          unzip -q "$(find restore -name result.zip -print -quit)" -d runs/raw28
+          python3 - <<'PY_FORK'
+          import json, os, pathlib, hashlib, copy
+          path=pathlib.Path('runs/raw28/checkpoint.json')
+          raw=path.read_bytes()
+          checkpoint=json.loads(raw)
+          config=checkpoint['config']
+          assert config['seed']==int(os.environ['SEED'])
+          assert config['resolution']==28 and config['population']==96 and config['trainCount']==50000 and config['validationCount']==10000
+          assert config['linkPenalty']==1e-5 and config['mutation'].get('localRadius',0)==1 and config['limits']['maxFanIn']==128
+          assert len(checkpoint['population'])==96 and checkpoint['champion']
+          assert 35960 <= checkpoint['runWallSeconds'] <= 36100
+          before=copy.deepcopy(config)
+          assert config['batchSize']==3000 and config['mutation']['weightStep']==0.08 and config['mutation']['largeWeightStep']==0.28
+          if os.environ['VARIANT']=='half':
+            config['mutation']['weightStep']=0.04
+            config['mutation']['largeWeightStep']=0.14
+          else:
+            assert os.environ['VARIANT']=='control'
+          meta={
+            'sourceRun':52848916300,
+            'sourceArtifact':f"raw28-late-locality-s{config['seed']}-h10",
+            'sourceCheckpointSha256':hashlib.sha256(raw).hexdigest(),
+            'forkGeneration':checkpoint['nextGeneration'],
+            'forkWallSeconds':checkpoint['runWallSeconds'],
+            'originalConfig':before,'newConfig':config,
+            'variant':os.environ['VARIANT'],
+            'note':'Control unchanged; half changes only the two mutation scales from the exact same H10 source.'
+          }
+          pathlib.Path('runs/fork.json').write_text(json.dumps(meta,indent=2))
+          print('LOCALITY_HALF_FORK '+json.dumps(meta))
+          if config!=before:
+            path.write_text(json.dumps(checkpoint,separators=(',',':')))
+          PY_FORK
+      - name: Continue hour 11
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --hours 1 --workers 4 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json
+          s=json.load(open('runs/raw28/summary.json')); old=json.load(open('runs/previous-summary.json'))
+          meta=json.load(open('runs/fork.json'))
+          assert s['config']==meta['newConfig'] and s['trainFingerprint']==old['trainFingerprint']
+          assert s['completedGenerations']>old['completedGenerations']
+          assert 3590 <= s['runWallSeconds']-old['runWallSeconds'] <= 3660
+          assert s['status']=='paused-time-limit' and s['evolvedGraph']['test'] is None
+          print('LOCALITY_HALF_HOUR '+json.dumps(s))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-half-${{ matrix.variant }}-s${{ matrix.seed }}-h11
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/fork.json
+      - name: Continue hour 12
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --hours 1 --workers 4 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json
+          s=json.load(open('runs/raw28/summary.json')); old=json.load(open('runs/previous-summary.json'))
+          meta=json.load(open('runs/fork.json'))
+          assert s['config']==meta['newConfig'] and s['trainFingerprint']==old['trainFingerprint']
+          assert s['completedGenerations']>old['completedGenerations']
+          assert 3590 <= s['runWallSeconds']-old['runWallSeconds'] <= 3660
+          assert s['status']=='paused-time-limit' and s['evolvedGraph']['test'] is None
+          print('LOCALITY_HALF_HOUR '+json.dumps(s))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-half-${{ matrix.variant }}-s${{ matrix.seed }}-h12
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/fork.json
+      - name: Continue hour 13
+        run: |
+          set -euo pipefail
+          cp runs/raw28/summary.json runs/previous-summary.json
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --hours 1 --workers 4 --report-every 1000 --checkpoint-every 10000 --checkpoint-seconds 120 --visualize-best --validation-only
+          python3 - <<'PY_HOUR'
+          import json
+          s=json.load(open('runs/raw28/summary.json')); old=json.load(open('runs/previous-summary.json'))
+          meta=json.load(open('runs/fork.json'))
+          assert s['config']==meta['newConfig'] and s['trainFingerprint']==old['trainFingerprint']
+          assert s['completedGenerations']>old['completedGenerations']
+          assert 3590 <= s['runWallSeconds']-old['runWallSeconds'] <= 3660
+          assert s['status']=='paused-time-limit' and s['evolvedGraph']['test'] is None
+          print('LOCALITY_HALF_HOUR '+json.dumps(s))
+          PY_HOUR
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-half-${{ matrix.variant }}-s${{ matrix.seed }}-h13
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/fork.json
+      - name: Frozen final test including translation robustness
+        run: |
+          set -euo pipefail
+          generation=$(python3 -c 'import json; print(json.load(open("runs/raw28/checkpoint.json"))["nextGeneration"])')
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- resume --output runs/raw28 --generations "$generation" --workers 4 --visualize-best --download-test
+          dotnet run --project src/Mnist.Cli -c Release --no-build -- robustness --output runs/raw28
+          python3 - <<'PY_FINAL'
+          import json
+          s=json.load(open('runs/raw28/summary.json')); r=json.load(open('runs/raw28/robustness.json'))
+          assert s['evolvedGraph']['test']['samples']==10000
+          assert len(r['reports'])==13 and all(a['metrics']['samples']==10000 for a in r['reports'])
+          print('LOCALITY_HALF_FINAL '+json.dumps(s))
+          print('LOCALITY_HALF_ROBUSTNESS '+json.dumps(r))
+          PY_FINAL
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-locality-half-${{ matrix.variant }}-s${{ matrix.seed }}-h13-final
+          retention-days: 30
+          path: |
+            runs/raw28
+            runs/fork.json
