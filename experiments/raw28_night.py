@@ -32,6 +32,7 @@ VARIANTS = {
     "accuracy-first": {"accuracyFirstChampion": True},
 }
 ARTIFACT_PREFIX = "raw28-jan1"
+HOURS = 10
 FILES = ("checkpoint.json", "best.json", "baseline.json", "progress.csv", "summary.json")
 
 
@@ -206,7 +207,7 @@ def svg_plot(rows, output, key, title, ylabel, multiplier=1):
     span = max(hi - lo, 0.001 if key == "validation" else 1)
     lo -= span * 0.08; hi += span * 0.08
     def xy(h, v):
-        return x0 + h / 10 * (x1 - x0), y1 - (v - lo) / (hi - lo) * (y1 - y0)
+        return x0 + h / HOURS * (x1 - x0), y1 - (v - lo) / (hi - lo) * (y1 - y0)
     elements = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
                 f'<rect width="{width}" height="{height}" fill="white"/>',
                 f'<text x="{width / 2}" y="30" text-anchor="middle" font-size="21" font-family="sans-serif">{html.escape(title)}</text>']
@@ -215,7 +216,7 @@ def svg_plot(rows, output, key, title, ylabel, multiplier=1):
         _, y = xy(0, val)
         elements.append(f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="#ddd"/>'
                         f'<text x="{x0-9}" y="{y+4}" text-anchor="end" font-size="12" font-family="sans-serif">{val:.2f}</text>')
-    for h in range(11):
+    for h in range(HOURS + 1):
         x, _ = xy(h, lo)
         elements.append(f'<text x="{x}" y="{y1+25}" text-anchor="middle" font-family="sans-serif" font-size="12">{h}</text>')
     elements += [f'<line x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}" stroke="#555"/>',
@@ -256,7 +257,7 @@ def select(args):
         if not m:
             continue
         variant, seed, hour_ = m.group(1), int(m.group(2)), int(m.group(3))
-        assert 0 <= hour_ <= 10
+        assert 0 <= hour_ <= HOURS
         archive = result_zip(folder)
         with zipfile.ZipFile(archive) as z:
             summary = json.loads(z.read("summary.json"))
@@ -287,7 +288,7 @@ def select(args):
         writer.writeheader(); writer.writerows(rows)
     # Preregistered, validation-only rank across actual uploaded endpoints.
     winner = min(rows, key=lambda r: (-r["validation"], r["loss"], r["links"], r["artifact"]))
-    expected = {f"{ARTIFACT_PREFIX}-{v}-s{s}-h{h:02}" for s in SOURCES for v in VARIANTS for h in range(1, 11)}
+    expected = {f"{ARTIFACT_PREFIX}-{v}-s{s}-h{h:02}" for s in SOURCES for v in VARIANTS for h in range(1, HOURS + 1)}
     observed = {r["artifact"] for r in rows}
     selection = {"winner": winner, "expectedHourly": len(expected), "observedHourly": len(observed & expected),
                  "missing": sorted(expected-observed), "method": "validation accuracy, then lower loss, then fewer links, then artifact name"}
@@ -336,7 +337,7 @@ def freeze(args):
 
 
 def main():
-    global SOURCES, VARIANTS, ARTIFACT_PREFIX
+    global SOURCES, VARIANTS, ARTIFACT_PREFIX, HOURS
     plan_parser = argparse.ArgumentParser(add_help=False)
     plan_parser.add_argument("--plan", type=pathlib.Path)
     options, _ = plan_parser.parse_known_args()
@@ -345,6 +346,8 @@ def main():
         SOURCES = {int(seed): source for seed, source in plan["sources"].items()}
         VARIANTS = plan["variants"]
         ARTIFACT_PREFIX = plan["artifactPrefix"]
+        HOURS = plan.get("hours", 10)
+        assert isinstance(HOURS, int) and 1 <= HOURS <= 24
         assert "control" in VARIANTS and 1 <= len(VARIANTS) <= 4
     parser = argparse.ArgumentParser(description=__doc__, parents=[plan_parser])
     parser.add_argument("command", choices=["fork", "restore", "hour", "select", "freeze"])

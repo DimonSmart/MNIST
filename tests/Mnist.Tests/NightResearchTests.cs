@@ -23,8 +23,10 @@ public sealed class NightResearchTests
         ValidationCount: 20, Population: 12, BatchSize: 30, BaselineHidden: 0, BaselineEpochs: 1,
         Limits: new GraphLimits(3, 12, 100));
 
-    [Fact]
-    public void HardBatchPreservesUniformExamplesAndRanksOnlyTrainingPool()
+    [Theory]
+    [InlineData(0.3)]
+    [InlineData(0.75)]
+    public void HardBatchPreservesUniformExamplesAndRanksOnlyTrainingPool(double fraction)
     {
         var data = Data();
         var state = Evolution.Advance(Evolution.Initialize(Config, data.Fingerprint), data, 1);
@@ -32,10 +34,12 @@ public sealed class NightResearchTests
         Assert.Equal(plain, Evolution.HardExampleBatch(data.Train, 30, Config.Seed, 2, state.Champion, 0));
         Assert.Equal(plain, Evolution.HardExampleBatch(data.Train, 30, Config.Seed, 2, null, 0.3));
         var pool = Evolution.Batch(data.Train, 60, Config.Seed, 2);
-        var hard = Evolution.HardExampleBatch(data.Train, 30, Config.Seed, 2, state.Champion, 0.3);
+        int hardCount = (int)Math.Floor(30 * fraction);
+        int uniformCount = 30 - hardCount;
+        var hard = Evolution.HardExampleBatch(data.Train, 30, Config.Seed, 2, state.Champion, fraction);
         Assert.Equal(30, hard.Length);
         Assert.Equal(30, hard.Distinct().Count());
-        Assert.Equal(plain.Take(21), hard.Take(21));
+        Assert.Equal(plain.Take(uniformCount), hard.Take(uniformCount));
         Assert.All(hard, example => Assert.Contains(example, data.Train));
         Assert.DoesNotContain(hard, example => data.Validation.Contains(example));
         var model = new GraphEvaluator(state.Champion!.Genome);
@@ -45,7 +49,7 @@ public sealed class NightResearchTests
             model.Predict(sample.Pixels.Span, logits);
             return Scoring.CrossEntropy(logits, sample.Label);
         }
-        Assert.Equal(pool.Skip(21).OrderByDescending(Loss).Take(9), hard.Skip(21));
+        Assert.Equal(pool.Skip(uniformCount).OrderByDescending(Loss).Take(hardCount), hard.Skip(uniformCount));
     }
 
     [Fact]
@@ -77,6 +81,7 @@ public sealed class NightResearchTests
 
     [Theory]
     [InlineData(0.25, false, false)]
+    [InlineData(0.75, false, false)]
     [InlineData(0, true, false)]
     [InlineData(0, false, true)]
     public void ResearchForksResumeExactlyAcrossWorkerCounts(double hard, bool adaptive, bool accuracy)

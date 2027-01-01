@@ -1,0 +1,113 @@
+name: "MNIST raw28 overnight setup smoke"
+on:
+  push:
+    branches:
+      - 'research/raw28-next-night-prep-20270102'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: raw28-next-night-smoke
+  cancel-in-progress: false
+
+jobs:
+  stage1:
+    name: Stage 1 / ${{ matrix.variant }} / seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        seed: [45678, 98765]
+        variant: [control, hard75, batch12000, accuracy-first]
+        include:
+          - seed: 45678
+            source_run: 53082688358
+            source_artifact: raw28-jan1-day-hard50-s45678-h05
+          - seed: 98765
+            source_run: 53082688358
+            source_artifact: raw28-jan1-day-hard50-s98765-h05
+    env:
+      SEED: ${{ matrix.seed }}
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.source_run }}
+          name: ${{ matrix.source_artifact }}
+          path: restore
+      - name: Verify exact validation-selected source and make one-factor fork
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_next_night_plan.json fork --seed "$SEED" --variant "$VARIANT" --source restore --output runs/raw28
+      - uses: actions/upload-artifact@v4
+        if: matrix.variant == 'control'
+        with:
+          name: raw28-jan2-night-control-s${{ matrix.seed }}-h00
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/fork.json
+      - name: Additional hour 1 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_next_night_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 1 --output runs/raw28 --workers 4 --packed-batch --smoke-generations 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan2-night-${{ matrix.variant }}-s${{ matrix.seed }}-h01
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Verify exact hour-one restoration before the next smoke
+        run: |
+          python3 experiments/raw28_night.py --plan experiments/raw28_next_night_plan.json restore --seed "$SEED" --variant "$VARIANT" --hour 1 --source runs/raw28 --output runs/restored
+          cmp runs/raw28/checkpoint.json runs/restored/checkpoint.json
+          mv runs/raw28 runs/original
+          mv runs/restored runs/raw28
+      - name: Additional hour 2 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_next_night_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 2 --output runs/raw28 --workers 4 --packed-batch --smoke-generations 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan2-night-${{ matrix.variant }}-s${{ matrix.seed }}-h02
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+  select-smoke:
+    name: Verify partial endpoint selection and 15-hour chart
+    needs: stage1
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw28-jan2-night-*-h*
+          path: all-hours
+      - name: Record observed endpoints and choose a single winner without official test
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_next_night_plan.json select --source all-hours --output runs/report
+      - name: Require all sixteen smoke endpoints and 120 planned hourly endpoints
+        run: python3 -c 'import json; d=json.load(open("runs/report/selection.json")); assert d["observedHourly"] == 16 and d["expectedHourly"] == 120'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-jan2-night-selection-smoke
+          retention-days: 30
+          path: runs/report

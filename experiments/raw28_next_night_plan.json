@@ -1,0 +1,40 @@
+{
+  "sources": {
+    "45678": {
+      "run": 53082688358,
+      "id": 18390903811,
+      "name": "raw28-jan1-day-hard50-s45678-h05",
+      "sha256": "1b1b6d98be61633c36501377d922aa4dab2fa8f3e1c0e7519c34deab73079b91",
+      "generation": 269544,
+      "accuracy": 0.9503,
+      "radius": 0
+    },
+    "98765": {
+      "run": 53082688358,
+      "id": 18390943669,
+      "name": "raw28-jan1-day-hard50-s98765-h05",
+      "sha256": "28b7e8af96b02b49903aabfb607db38cff32d7b85fa38c03e9eebb84295d9934",
+      "generation": 284640,
+      "accuracy": 0.9527,
+      "radius": 1
+    }
+  },
+  "variants": {
+    "control": {
+      "hardExampleFraction": 0.5
+    },
+    "hard75": {
+      "hardExampleFraction": 0.75
+    },
+    "batch12000": {
+      "hardExampleFraction": 0.5,
+      "batchSize": 12000
+    },
+    "accuracy-first": {
+      "hardExampleFraction": 0.5,
+      "accuracyFirstChampion": true
+    }
+  },
+  "artifactPrefix": "raw28-jan2-night",
+  "hours": 15
+}
