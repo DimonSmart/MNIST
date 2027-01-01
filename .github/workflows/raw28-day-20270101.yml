@@ -1,0 +1,231 @@
+name: "MNIST raw28 New Year day: hard sampling and batch"
+on:
+  push:
+    branches:
+      - 'experiment/raw28-day-20270101'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: raw28-day-20270101
+  cancel-in-progress: false
+
+jobs:
+  stage1:
+    name: Stage 1 / ${{ matrix.variant }} / seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        seed: [45678, 98765]
+        variant: [control, hard10, hard50, batch12000]
+        include:
+          - seed: 45678
+            source_run: 53006772315
+            source_artifact: raw28-jan1-hard25-s45678-h10
+          - seed: 98765
+            source_run: 53006772315
+            source_artifact: raw28-jan1-hard25-s98765-h10
+    env:
+      SEED: ${{ matrix.seed }}
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.source_run }}
+          name: ${{ matrix.source_artifact }}
+          path: restore
+      - name: Verify exact validation-selected source and make one-factor fork
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json fork --seed "$SEED" --variant "$VARIANT" --source restore --output runs/raw28
+      - uses: actions/upload-artifact@v4
+        if: matrix.variant == 'control'
+        with:
+          name: raw28-jan1-day-control-s${{ matrix.seed }}-h00
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/fork.json
+      - name: Additional hour 1 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 1 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h01
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Additional hour 2 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 2 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h02
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Additional hour 3 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 3 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h03
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Additional hour 4 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 4 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h04
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Additional hour 5 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 5 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h05
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+  stage2:
+    name: Stage 2 / ${{ matrix.variant }} / seed ${{ matrix.seed }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    needs: stage1
+    if: ${{ always() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        seed: [45678, 98765]
+        variant: [control, hard10, hard50, batch12000]
+    env:
+      SEED: ${{ matrix.seed }}
+      VARIANT: ${{ matrix.variant }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - run: dotnet test Mnist.slnx -c Release --no-build
+      - uses: actions/download-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h05
+          path: restore
+      - name: Verify exact hour-five checkpoint SHA, generation and lineage
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json restore --seed "$SEED" --variant "$VARIANT" --hour 5 --source restore --output runs/raw28
+      - name: Additional hour 6 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 6 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h06
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Additional hour 7 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 7 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h07
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Additional hour 8 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 8 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h08
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Additional hour 9 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 9 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h09
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+      - name: Additional hour 10 (validation only)
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json hour --seed "$SEED" --variant "$VARIANT" --hour 10 --output runs/raw28 --workers 4 --packed-batch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw28-jan1-day-${{ matrix.variant }}-s${{ matrix.seed }}-h10
+          retention-days: 30
+          path: |
+            runs/raw28/result.zip
+            runs/raw28/summary.json
+            runs/raw28/progress.csv
+            runs/raw28/fork.json
+            runs/raw28/evidence.json
+  freeze:
+    name: Select by validation; one frozen official test
+    needs: [stage1, stage2]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build Mnist.slnx -c Release
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: raw28-jan1-day-*-h*
+          path: all-hours
+      - name: Record observed endpoints and choose a single winner without official test
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json select --source all-hours --output runs/report
+      - name: Evaluate frozen selected model, with no further evolution
+        run: python3 experiments/raw28_night.py --plan experiments/raw28_day_plan.json freeze --output runs/report --workers 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw28-jan1-day-selected-final
+          retention-days: 30
+          path: runs/report
