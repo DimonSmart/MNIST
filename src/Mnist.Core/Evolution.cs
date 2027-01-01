@@ -28,8 +28,8 @@ public sealed record ExperimentConfig(
             EliteCount + Math.Max(1, Population / 20) + 1 >= Population || BaselineHidden < 0 || BaselineHidden > 1024 || BaselineEpochs < 1 || BaselineEpochs > 1000)
             throw new ArgumentException("Invalid experiment configuration.");
         InputFeatures.Validate(Resolution, Features);
-        if (!double.IsFinite(HardExampleFraction) || HardExampleFraction < 0 || HardExampleFraction > 0.5)
-            throw new ArgumentException("Hard example fraction must be in [0, 0.5].");
+        if (!double.IsFinite(HardExampleFraction) || HardExampleFraction < 0 || HardExampleFraction > 0.75)
+            throw new ArgumentException("Hard example fraction must be in [0, 0.75].");
         if (TrainingShiftPixels < 0 || TrainingShiftPixels > 3 ||
             (TrainingShiftPixels > 0 && (Features != InputFeatureMode.Raw || Resolution != 28)))
             throw new ArgumentException("Training translations require raw 28x28 input; choose 0–3 pixels.");
