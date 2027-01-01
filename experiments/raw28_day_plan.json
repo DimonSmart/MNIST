@@ -1,0 +1,38 @@
+{
+  "sources": {
+    "45678": {
+      "run": 53006772315,
+      "id": 18378635313,
+      "name": "raw28-jan1-hard25-s45678-h10",
+      "sha256": "8d8753e8d1648c4d42c00713b64d30220225243d3cab99e7359b9acc900edae8",
+      "generation": 206320,
+      "accuracy": 0.9477,
+      "radius": 0
+    },
+    "98765": {
+      "run": 53006772315,
+      "id": 18377239155,
+      "name": "raw28-jan1-hard25-s98765-h10",
+      "sha256": "a1ed8426cc1889623669278f5fb21affcc87929c4deeb56cd997b4b28d7ed072",
+      "generation": 220102,
+      "accuracy": 0.9472,
+      "radius": 1
+    }
+  },
+  "variants": {
+    "control": {
+      "hardExampleFraction": 0.25
+    },
+    "hard10": {
+      "hardExampleFraction": 0.1
+    },
+    "hard50": {
+      "hardExampleFraction": 0.5
+    },
+    "batch12000": {
+      "hardExampleFraction": 0.25,
+      "batchSize": 12000
+    }
+  },
+  "artifactPrefix": "raw28-jan1-day"
+}
