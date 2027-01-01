@@ -31,6 +31,7 @@ VARIANTS = {
     "adaptive": {"adaptiveMutation": True},
     "accuracy-first": {"accuracyFirstChampion": True},
 }
+ARTIFACT_PREFIX = "raw28-jan1"
 FILES = ("checkpoint.json", "best.json", "baseline.json", "progress.csv", "summary.json")
 
 
@@ -68,7 +69,7 @@ def check_config(config, seed, variant):
     expected = SOURCES[seed]
     assert config["seed"] == seed and config["resolution"] == 28 and config.get("features", "Raw") == "Raw"
     assert config["trainCount"] == 50000 and config["validationCount"] == 10000
-    assert config["population"] == 96 and config["batchSize"] == 6000 and config["eliteFraction"] == 0.2
+    assert config["population"] == 96 and config["batchSize"] == VARIANTS[variant].get("batchSize", 6000) and config["eliteFraction"] == 0.2
     assert config["linkPenalty"] == 1e-5 and config.get("accuracyWeight", 0) == 0
     assert config.get("trainingShiftPixels", 0) == 0
     assert config["limits"] == {"initialFanIn": 32, "maxHidden": 512, "maxLinks": 8192, "maxFanIn": 128}
@@ -112,10 +113,10 @@ def fork(args):
     original = copy.deepcopy(state)
     state["config"].update(VARIANTS[args.variant])
     check_config(state["config"], args.seed, args.variant)
-    if VARIANTS[args.variant]:
-        # The only persisted change is the one prespecified research toggle.
-        different = {k: v for k, v in state["config"].items() if original["config"].get(k) != v}
-        assert different == VARIANTS[args.variant]
+    different = {k: v for k, v in state["config"].items() if original["config"].get(k) != v}
+    if different:
+        # Exactly one persisted research parameter may change per fork.
+        assert len(different) == 1 and all(VARIANTS[args.variant].get(k) == v for k, v in different.items())
         old_config = state["config"]
         state["config"] = original["config"]
         assert state == original
@@ -220,7 +221,7 @@ def svg_plot(rows, output, key, title, ylabel, multiplier=1):
     elements += [f'<line x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}" stroke="#555"/>',
                  f'<text x="{(x0+x1)/2}" y="{y1+49}" text-anchor="middle" font-family="sans-serif">Additional training hours</text>',
                  f'<text transform="translate(24,{(y0+y1)/2}) rotate(-90)" text-anchor="middle" font-family="sans-serif">{html.escape(ylabel)}</text>']
-    colors = {"control": "#555555", "hard25": "#2563eb", "adaptive": "#049669", "accuracy-first": "#b45309"}
+    colors = dict(zip(VARIANTS, ("#555555", "#2563eb", "#049669", "#b45309")))
     legend = 0
     for seed in SOURCES:
         for variant in VARIANTS:
@@ -249,7 +250,9 @@ def select(args):
     rows = []
     archive_by_name = {}
     for folder in sorted(args.source.iterdir()):
-        m = re.fullmatch(r"raw28-jan1-(control|hard25|adaptive|accuracy-first)-s(45678|98765)-h(\d\d)", folder.name)
+        variants = "|".join(re.escape(v) for v in VARIANTS)
+        seeds = "|".join(str(s) for s in SOURCES)
+        m = re.fullmatch(rf"{re.escape(ARTIFACT_PREFIX)}-({variants})-s({seeds})-h(\d\d)", folder.name)
         if not m:
             continue
         variant, seed, hour_ = m.group(1), int(m.group(2)), int(m.group(3))
@@ -284,9 +287,9 @@ def select(args):
         writer.writeheader(); writer.writerows(rows)
     # Preregistered, validation-only rank across actual uploaded endpoints.
     winner = min(rows, key=lambda r: (-r["validation"], r["loss"], r["links"], r["artifact"]))
-    expected = {f"raw28-jan1-{v}-s{s}-h{h:02}" for s in SOURCES for v in VARIANTS for h in range(1, 11)}
+    expected = {f"{ARTIFACT_PREFIX}-{v}-s{s}-h{h:02}" for s in SOURCES for v in VARIANTS for h in range(1, 11)}
     observed = {r["artifact"] for r in rows}
-    selection = {"winner": winner, "expectedHourly": 80, "observedHourly": len(observed & expected),
+    selection = {"winner": winner, "expectedHourly": len(expected), "observedHourly": len(observed & expected),
                  "missing": sorted(expected-observed), "method": "validation accuracy, then lower loss, then fewer links, then artifact name"}
     write(out / "selection.json", selection)
     extract(archive_by_name[winner["artifact"]], out / "winner")
@@ -333,7 +336,17 @@ def freeze(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    global SOURCES, VARIANTS, ARTIFACT_PREFIX
+    plan_parser = argparse.ArgumentParser(add_help=False)
+    plan_parser.add_argument("--plan", type=pathlib.Path)
+    options, _ = plan_parser.parse_known_args()
+    if options.plan:
+        plan = read(options.plan)
+        SOURCES = {int(seed): source for seed, source in plan["sources"].items()}
+        VARIANTS = plan["variants"]
+        ARTIFACT_PREFIX = plan["artifactPrefix"]
+        assert "control" in VARIANTS and 1 <= len(VARIANTS) <= 4
+    parser = argparse.ArgumentParser(description=__doc__, parents=[plan_parser])
     parser.add_argument("command", choices=["fork", "restore", "hour", "select", "freeze"])
     parser.add_argument("--seed", type=int, choices=SOURCES)
     parser.add_argument("--variant", choices=VARIANTS)
