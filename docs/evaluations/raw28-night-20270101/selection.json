@@ -1,0 +1,19 @@
+{
+  "winner": {
+    "artifact": "raw28-jan1-hard25-s45678-h10",
+    "seed": 45678,
+    "variant": "hard25",
+    "hour": 10,
+    "generation": 206320,
+    "wallSeconds": 82805.6985144,
+    "validation": 0.9477,
+    "loss": 0.17941346190248725,
+    "nodes": 77,
+    "links": 1694,
+    "checkpointSha256": "8d8753e8d1648c4d42c00713b64d30220225243d3cab99e7359b9acc900edae8"
+  },
+  "expectedHourly": 80,
+  "observedHourly": 80,
+  "missing": [],
+  "method": "validation accuracy, then lower loss, then fewer links, then artifact name"
+}
