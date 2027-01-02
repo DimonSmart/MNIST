@@ -1,0 +1,19 @@
+{
+  "winner": {
+    "artifact": "raw28-jan2-night-accuracy-first-s98765-h15",
+    "seed": 98765,
+    "variant": "accuracy-first",
+    "hour": 15,
+    "generation": 361106,
+    "wallSeconds": 176414.48286720004,
+    "validation": 0.9588,
+    "loss": 0.16155748371594134,
+    "nodes": 57,
+    "links": 2364,
+    "checkpointSha256": "2180e0b8a93f92761ea7fae00b5a5f922e87eca466e76f532df92ee6bbd5ba24"
+  },
+  "expectedHourly": 120,
+  "observedHourly": 120,
+  "missing": [],
+  "method": "validation accuracy, then lower loss, then fewer links, then artifact name"
+}
