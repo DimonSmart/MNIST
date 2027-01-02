@@ -1,0 +1,48 @@
+{
+  "sources": {
+    "45678": {
+      "run": 53148841306,
+      "id": 18446739265,
+      "name": "raw28-jan2-night-accuracy-first-s45678-h15",
+      "sha256": "0cf1a2484016a75c314b21746b977c0e8b5cd344e79a3ff9154228c8ba711d42",
+      "generation": 331588,
+      "accuracy": 0.9546,
+      "radius": 0
+    },
+    "98765": {
+      "run": 53148841306,
+      "id": 18446863689,
+      "name": "raw28-jan2-night-accuracy-first-s98765-h15",
+      "sha256": "2180e0b8a93f92761ea7fae00b5a5f922e87eca466e76f532df92ee6bbd5ba24",
+      "generation": 361106,
+      "accuracy": 0.9588,
+      "radius": 1
+    }
+  },
+  "variants": {
+    "control": {
+      "hardExampleFraction": 0.25,
+      "batchSize": 12000,
+      "accuracyFirstChampion": true
+    },
+    "batch24000": {
+      "hardExampleFraction": 0.25,
+      "batchSize": 24000,
+      "accuracyFirstChampion": true
+    },
+    "adaptive": {
+      "hardExampleFraction": 0.25,
+      "batchSize": 12000,
+      "accuracyFirstChampion": true,
+      "adaptiveMutation": true
+    },
+    "low-penalty": {
+      "hardExampleFraction": 0.25,
+      "batchSize": 12000,
+      "accuracyFirstChampion": true,
+      "linkPenalty": 0.000001
+    }
+  },
+  "artifactPrefix": "raw28-jan3-24h",
+  "hours": 24
+}

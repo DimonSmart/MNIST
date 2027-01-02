@@ -71,7 +71,7 @@ def check_config(config, seed, variant):
     assert config["seed"] == seed and config["resolution"] == 28 and config.get("features", "Raw") == "Raw"
     assert config["trainCount"] == 50000 and config["validationCount"] == 10000
     assert config["population"] == 96 and config["batchSize"] == VARIANTS[variant].get("batchSize", 6000) and config["eliteFraction"] == 0.2
-    assert config["linkPenalty"] == 1e-5 and config.get("accuracyWeight", 0) == 0
+    assert config["linkPenalty"] == VARIANTS[variant].get("linkPenalty", 1e-5) and config.get("accuracyWeight", 0) == 0
     assert config.get("trainingShiftPixels", 0) == 0
     assert config["limits"] == {"initialFanIn": 32, "maxHidden": 512, "maxLinks": 8192, "maxFanIn": 128}
     mutation = config["mutation"]
@@ -184,7 +184,7 @@ def hour(args):
         assert state["nextGeneration"] == start + args.smoke_generations
         assert summary["status"] == "complete-validation-only"
     archive_check(folder, state)
-    if args.variant == "accuracy-first":
+    if state["config"].get("accuracyFirstChampion", False):
         assert state["champion"]["validation"]["correct"] >= before["champion"]["validation"]["correct"]
     evidence = {"seed": args.seed, "variant": args.variant, "hour": args.hour,
                 "previousCheckpointSha256": sha(before_raw),
